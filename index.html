@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.4・更新 2026-12-07<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.5・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -762,7 +762,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.4・更新 2026-12-07<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.5・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -5893,6 +5893,7 @@ function calcRangedWeapon(u, w) {
   if (u.extraKey === 'hammerhead' && T.mv) { xh.push(1); xhn.push('裝甲獵手 命中 +1'); }
   if (u.extraKey === 'razorshark' && !T.fly) { xh.push(1); xhn.push('對地掃射 命中 +1'); }
   if (upgOn('precision_hunter', u.id)) { xh.push(1); xhn.push('耐心獵手的精準 命中 +1'); }
+  if (typeof SFX_HIT !== 'undefined' && SFX_HIT) { xh.push(SFX_HIT); xhn.push(`計謀 命中 +${SFX_HIT}`); }
   u._xh = xh.reduce((a, b) => a + b, 0); u._xhn = xhn;
   let c;
   try { c = calcRangedWeaponBase(u, w); } finally { u._xh = 0; u._xhn = []; }
@@ -6186,6 +6187,7 @@ function renderUnitCard(u, phaseId) {
       badges += `<span class="badge good">${mm[us.moveStatus]}</span>`;
     }
     if (us.inMelee) badges += `<span class="badge warn" onclick="event.stopPropagation(); openGlossary('bgnt')">⚔️ 纏鬥</span>`;
+    if (typeof SFX_badges === 'function') badges += SFX_badges(u);
   }
 
   let bodyHtml = '';
@@ -6294,7 +6296,7 @@ function renderUnitCard(u, phaseId) {
                 <span class="stat-pill">穿甲 ${c.ap}</span>
                 <span class="stat-pill">傷害 ${c.d}</span>
               </div>
-              ${modTxt}${noteTxt}
+              ${modTxt}${c.sfxLine || ''}${noteTxt}
               ${c.lockReason ? `<div class="lock-reason">🔒 ${c.lockReason}</div>` : ''}
             </div>
             ${kwHtml ? `<div class="kw-row">${kwHtml}</div>` : ''}
@@ -6322,7 +6324,7 @@ function renderUnitCard(u, phaseId) {
               <div style="font-size:10.5px; color:#86efac; margin-top:4px;">已揮擊（點可取消）</div>
             </div>`;
         }
-        const mv = IS_TAU ? null : G_meleeView(u, w);
+        const mv = (IS_TAU && !(typeof SFX_has === 'function' && SFX_has(u, 'm'))) ? null : G_meleeView(u, w);
         const effWs = isDamaged(u) ? Math.min(6, w.ws + 1) : w.ws;
         const wsTxt = mv ? mv.txt : (isDamaged(u) ? `命中 ${w.ws}+→${effWs}+` : `命中 ${w.ws}+`);
         const kwHtml = (mv ? mv.kws : w.kws).map(k => `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${GLOSSARY[k] ? GLOSSARY[k].short : k}</button>`).join('') + (mv && w.extraNote ? `<span class="kw-btn" style="cursor:default;">${w.extraNote}</span>` : '');
@@ -6331,14 +6333,14 @@ function renderUnitCard(u, phaseId) {
             <div>
               <div class="weapon-top">
                 <div class="weapon-name-wrap"><span class="chk-box"></span><span class="weapon-name">${w.name}</span></div>
-                <span class="weapon-qty">${w.getAttacks(u)} 次</span>
+                <span class="weapon-qty">${mv && mv.a != null ? mv.a : w.getAttacks(u)} 次</span>
               </div>
               <div class="stat-line">
                 <span class="stat-pill ${mv ? mv.cls : (isDamaged(u)?'hit-bad':'hit-neutral')}">${wsTxt}</span>
-                <button class="stat-pill s-btn" onclick="event.stopPropagation(); openWoundTable('${w.name}', ${w.s})">力量 ${w.s} ⓘ</button>
-                <span class="stat-pill">穿甲 ${w.ap}</span>
+                <button class="stat-pill s-btn" onclick="event.stopPropagation(); openWoundTable('${w.name}', ${mv && mv.s != null ? mv.s : w.s})">力量 ${mv && mv.s != null ? mv.s : w.s} ⓘ</button>
+                <span class="stat-pill">穿甲 ${mv && mv.ap != null ? mv.ap : w.ap}</span>
                 <span class="stat-pill">傷害 ${w.d}</span>
-              </div>
+              </div>${mv && mv.sfxLine ? mv.sfxLine : ''}
             </div>
             ${kwHtml ? `<div class="kw-row">${kwHtml}</div>` : ''}
           </div>`;
@@ -6926,6 +6928,465 @@ function extraBuilderHtml(id) {
   h += `<div class="cfg-opt-stat">數據：Wahapedia 11 版（${META_DATA.dataVersions ? META_DATA.dataVersions.points : ''}）。</div>`;
   return h;
 }
+
+// ==========================================
+// v12.5：計謀效果——依效果指定單位（或 N 個單位）、擴散全軍，並改變相應數值
+// 效果依計謀抽屜中的第 11 版計謀文字（Wahapedia）整理；移動、重新部署、反應移動、致命傷擲骰等工具無法模擬者「僅說明」：施放只扣指揮點。
+// lv：full＝攻擊數值完整套用；partial＝已記錄在單位上（防禦／狀態提示或條件工具無法判斷）；desc＝僅說明
+// ==========================================
+var SFX_HIT = 0;
+const SFX_U = {
+  cat: u => ((typeof UNIT_CATALOG !== 'undefined' && u && UNIT_CATALOG[u.extraKey]) || {}),
+  tags: u => SFX_U.cat(u).tags || [],
+  char: u => !!SFX_U.cat(u).char,
+  tag: (...t) => u => t.some(x => SFX_U.tags(u).includes(x)),
+  inf: u => u.type === 'infantry',
+  veh: u => u.type === 'vehicle',
+  any: () => true
+};
+const SFX_D = (nt, sc, extra) => Object.assign({ sc: sc || 'none', lv: 'desc', nt }, extra || {});
+const SFX_HALF = (w, dist) => dist <= rangeNum(w.range) / 2;
+const SFX_DEATH = '尚未戰鬥的模型被摧毀時擲 D6';
+const STRAT_FX_V125 = {
+  // ── 核心計謀（各陣營共用）──
+  command_reroll: SFX_D('重骰單顆骰為即時操作，請直接重擲。'),
+  epic_challenge: { sc: 'one', el: u => IS_TAU || SFX_U.char(u), en: () => IS_TAU ? '須為含角色模型的單位' : '', on: 'm', mods: { kws: ['precision'] }, lv: 'full' },
+  insane_bravery: SFX_D('戰震檢定自動成功（每場 1 次）；工具不擲戰震骰。', 'unit'),
+  explosives: SFX_D('擲 6D6 致命傷，請直接擲骰。', 'enemy'),
+  tank_shock: SFX_D('擲骰造成致命傷，請直接擲骰。', 'enemy'),
+  rapid_ingress: SFX_D('預備隊入場移動，工具不模擬。', 'unit', { noR: [1] }),
+  fire_overwatch: SFX_D('對手移動階段的快速射擊（只有未修正的 6 命中）；工具的武器卡只在射擊階段顯示，請手動處理。', 'unit'),
+  smokescreen: { sc: 'one', el: SFX_U.any, en: () => '須有【煙幕】關鍵字', def: ['被攻擊時視為處於掩體'], lv: 'partial' },
+  heroic_intervention: SFX_D('衝鋒移動，工具不模擬。', 'unit'),
+  counteroffensive: { sc: 'one', el: SFX_U.any, on: 'm', mods: { notes: ['獲【先攻】，且必須是你下一個戰鬥的單位'] }, lv: 'partial' },
+  // ── 鈦：蒙特卡 ──
+  focused_fire: { sc: 'n', n: 2, el: SFX_U.any, on: 'r', mods: { ap: 1, notes: ['兩隊只能以同一個敵方單位為目標'] }, noR: [4, 5], lv: 'full' },
+  pinpoint: { sc: 'army', el: SFX_U.any, en: () => '不含克魯特（本工具未收錄）', on: 'b', dur: 'battle', mods: { rr: ['攻擊「摧毀該單位的敵方單位」時重骰命中'] }, lv: 'partial' },
+  aggressive_mobility: SFX_D('衝刺改為移動 +6"，工具不模擬移動。', 'unit'),
+  combat_debarkation: { sc: 'one', el: SFX_U.inf, en: () => '須為本回合剛下車的步兵', on: 'r', mods: { rr: ['攻擊最近的敵方單位時重骰造傷'] }, lv: 'partial' },
+  pulse_onslaught: SFX_D('壓制敵方單位（移動與衝刺／衝鋒 -2），工具不模擬敵方移動。', 'enemy'),
+  counter_fire: { sc: 'one', el: SFX_U.any, def: ['分配到本單位的攻擊傷害 -1'], lv: 'partial' },
+  // ── 鈦：考勇 ──
+  k_trap: { sc: 'one', el: SFX_U.any, on: 'r', mods: { wound: 1 }, cond: (u, w, T) => !!T.obj, ct: '目標需在陷阱據點範圍內（目標條件按「在據點內」）', noR: [1, 2], lv: 'full' },
+  k_ambush: { sc: 'one', el: SFX_U.any, on: 'r', mods: { ap: 1 }, cond: (u, w, T, d) => d <= 9, ct: '目標需在 9" 內（目標條件選距離）', noR: [1, 2], lv: 'full' },
+  k_coord: { sc: 'one', el: SFX_U.any, en: () => '須為剛被選為觀測單位的單位', on: 'r', mods: { hit: 1, notes: ['僅限攻擊受標記單位；有標記光束者另獲【無視掩體】'] }, lv: 'partial' },
+  k_embark: SFX_D('登上運輸載具，工具不模擬。', 'unit'),
+  k_photon: SFX_D('敵方戰震檢定與衝鋒 -2，工具不模擬敵方。', 'enemy'),
+  k_wall: SFX_D('移入戰略預備隊，工具不模擬。', 'unit'),
+  // ── 鈦：先攻搶佔／實驗原型／報復 ──
+  p_beacon: SFX_D('據點鞏固，工具不模擬據點。', 'unit'),
+  p_micro: SFX_D('行動不影響射擊，工具不模擬行動。', 'unit'),
+  p_camo: { sc: 'one', el: u => u.id === 'pathfinders' || u.id === 'stealth', en: () => '須處於隱藏（Hidden）', def: ['被攻擊時護甲豁免 +1'], stat: { sv: 1 }, lv: 'partial' },
+  e_ammo: { sc: 'one', el: u => typeof isCharSuitU === 'function' && isCharSuitU(u), on: 'r', opts: [{ l: '力量 +1', mods: { s: 1 } }, { l: '力量 +1、穿甲改善 1、【危險】', mods: { s: 1, ap: 1, kws: ['hazardous'] } }], lv: 'full' },
+  r_failsafe: SFX_D('致命毀滅／致命傷擲骰，請直接處理。', 'unit'),
+  r_stimm: { sc: 'one', el: u => typeof isSuitU === 'function' && isSuitU(u), def: ['忽略痛苦 6+'], lv: 'partial' },
+  r_blade: SFX_D('深度打擊部署距離，工具不模擬。', 'unit'),
+  r_arrokon: { sc: 'one', el: u => typeof isSuitU === 'function' && isSuitU(u), on: 'r', opts: [{ l: '目標 6–10 名模型：持續命中 1', mods: { kws: ['sustained_hits'] } }, { l: '目標 11 名以上模型：持續命中 2', mods: { kws: ['sustained_hits'], notes: ['持續命中 2'] } }], lv: 'full' },
+  r_torch: SFX_D('射擊後普通移動，工具不模擬移動。', 'unit'),
+  r_grav: SFX_D('敵方戰震檢定與致命傷擲骰，請直接處理。', 'enemy'),
+  // ── 死亡守衛 ──
+  territorial: { sc: 'one', el: u => SFX_U.char(u), dur: 'turn', def: ['OC +1（至回合結束）'], stat: { oc: 1 }, lv: 'partial' },
+  aggravus: SFX_D('敵單位偵測範圍 +6"，工具不模擬。', 'enemy'),
+  simul_contam: SFX_D('行動不影響射擊，工具不模擬行動。', 'unit'),
+  grip_pox: { sc: 'one', el: SFX_U.tag('poxwalkers'), def: ['攻擊後每名被殺行屍擲 D6，6＝攻擊方受 1 致命傷'], lv: 'partial' },
+  smeared_filth: SFX_D('讓敵單位受折磨，請在目標條件按「受折磨」。', 'enemy'),
+  gnawing_hunger: { sc: 'one', el: SFX_U.tag('poxwalkers'), on: 'm', dur: 'turn', mods: { a: 1, s: 1 }, def: ['M +1"（至回合結束）'], lv: 'full' },
+  hidden_dead: SFX_D('本階段獲深度打擊，工具不模擬部署。', 'unit'),
+  shock_horror: SFX_D('敵方戰震檢定 -1，工具不模擬敵方。', 'enemy'),
+  shambling_wall: SFX_D('攻擊改由行屍承受，請手動移除行屍。', 'unit'),
+  fresh_vectors: { sc: 'one', el: SFX_U.tag('engine'), on: 'b', mods: { rr: ['造傷擲 1 可重骰'] }, lv: 'full' },
+  bloodrust: { sc: 'one', el: SFX_U.tag('engine'), on: 'r', mods: { afflicted: true }, lv: 'full' },
+  soulrot_flux: SFX_D('敵方撤退時擲致命傷，請直接擲骰。', 'enemy'),
+  putrid_det: SFX_D('致命毀滅直接生效，請直接處理。', 'unit'),
+  disgust_resil: { sc: 'one', el: SFX_U.any, def: ['分配到本單位的攻擊傷害 -1'], lv: 'partial' },
+  plaguesurge: { sc: 'army', el: SFX_U.any, dur: 'turn', fx: { surge: true }, def: ['全軍傳染範圍 +3"'], lv: 'full' },
+  leechspore: SFX_D('擲骰造成致命傷並回血，請直接處理。', 'enemy'),
+  overwhelming_gen: { sc: 'army', el: SFX_U.any, on: 'r', mods: { rr: ['射擊被選定的敵單位時可重骰攻擊次數骰'] }, lv: 'partial' },
+  creeping_blight: { sc: 'one', el: SFX_U.inf, on: 'r', mods: { rr: ['重骰命中與造傷'] }, cond: (u, w, T) => !!T.afflicted, ct: '目標需受折磨（目標條件按「受折磨」）', lv: 'full' },
+  blessings_filth: { sc: 'one', el: SFX_U.any, en: () => '須為附屬單位（工具不判斷領袖附屬）', on: 'b', mods: { notes: ['命中擲 5+ 即暴擊（會觸發致命打擊／持續命中）'] }, lv: 'full' },
+  malig_magnified: { sc: 'one', el: SFX_U.any, en: () => '須為附屬單位（工具不判斷領袖附屬）', on: 'b', mods: { rr: ['重骰命中與造傷'] }, cond: (u, w, T) => !T.full, ct: '目標需低於起始兵力（目標條件不要選「滿編」）', lv: 'full' },
+  grotesque_fort: { sc: 'one', el: SFX_U.any, en: () => '須為附屬單位（工具不判斷領袖附屬）', def: ['T +2'], stat: { t: 2 }, lv: 'partial' },
+  rabid_infusion: { sc: 'one', el: SFX_U.any, en: () => '須含 2 名角色', on: 'm', mods: { notes: ['獲【先攻】'] }, lv: 'partial' },
+  mobile_vector: SFX_D('角色加入友軍單位，工具不模擬附屬。', 'unit'),
+  deaths_heads: SFX_D('敵單位承受所有瘟疫，請在橫幅／目標條件處理。', 'enemy'),
+  blighted_land: SFX_D('地形附近敵單位受折磨，請在目標條件按「受折磨」。', 'enemy'),
+  relentless_grind: SFX_D('移動穿過地形，工具不模擬移動。', 'unit'),
+  drawn_despair: { sc: 'one', el: SFX_U.any, on: 'r', mods: { rr: ['攻擊對手部署區內的敵單位（飛機除外）時重骰命中'] }, lv: 'partial' },
+  font_filth: { sc: 'one', el: SFX_U.veh, on: 'r', mods: { kws: ['assault'] }, lv: 'full' },
+  eyestinger: SFX_D('敵方戰震檢定，工具不模擬敵方。', 'enemy'),
+  stinking_mire: SFX_D('敵方衝鋒 -1，工具不模擬敵方。', 'enemy'),
+  blooming_pest: { sc: 'one', el: SFX_U.tag('terminator'), def: ['本階段傳染範圍 +3"'], lv: 'partial' },
+  grim_reapers: { sc: 'one', el: SFX_U.tag('terminator'), on: 'm', mods: { rr: ['重骰命中'] }, cond: (u, w, T) => !T.mv, ct: '目標需為非怪獸／載具', lv: 'full' },
+  undying_spite: { sc: 'one', el: SFX_U.tag('terminator'), def: [SFX_DEATH + '，4+ 可先反擊再移除'], lv: 'partial' },
+  signal_pox: SFX_D('據點內敵單位受折磨，請在目標條件按「受折磨」。', 'enemy'),
+  mortarion_teach: { sc: 'one', el: SFX_U.tag('terminator'), on: 'r', mods: { kws: ['assault', 'heavy'] }, lv: 'full' },
+  sickening_impact: SFX_D('擲骰造成致命傷，請直接擲骰。', 'enemy'),
+  persistent_pests: SFX_D('納垢小魔重新加入預備隊（本工具未收錄）。', 'unit'),
+  clutching_corr: { sc: 'one', el: SFX_U.any, on: 'm', mods: { rr: ['攻擊與惡魔軍團交戰中的敵單位時重骰命中'] }, lv: 'partial' },
+  all_is_rot: SFX_D('惡魔軍團單位（本工具未收錄）。', 'unit'),
+  fleshy_aval: SFX_D('移動穿過地形，工具不模擬移動。', 'unit'),
+  avatars_decay: SFX_D('惡魔軍團單位 6" 內敵人受折磨（本工具未收錄惡魔單位）。', 'unit'),
+  mireslick: SFX_D('敵方撤退時 Ld 檢定，工具不模擬敵方。', 'enemy'),
+  nauseating: SFX_D('敵方戰震擲骰 -1，工具不模擬敵方。', 'enemy'),
+  droning_horror: { sc: 'one', el: SFX_U.tag('plague_marines'), on: 'r', mods: { rr: ['命中擲 1 可重骰'], crr: [{ f: (u, w, T, d) => SFX_HALF(w, d), t: '半射程內：造傷擲 1 可重骰' }] }, lv: 'full' },
+  eye_swarm: { sc: 'one', el: SFX_U.tag('plague_marines'), on: 'r', mods: { kws: ['close_quarters'] }, lv: 'full' },
+  // ── 歐克 ──
+  breakin_heads: SFX_D('受 D3 致命傷並解除戰震，請直接處理。', 'unit'),
+  hit_harder: { sc: 'one', el: SFX_U.any, on: 'm', mods: { kws: ['lethal_hits'] }, lv: 'full' },
+  orks_never_beaten: { sc: 'one', el: SFX_U.any, def: [SFX_DEATH + '（激昂 +1），4+ 可先戰鬥再移除'], lv: 'partial' },
+  mow_em_down: { sc: 'one', el: u => SFX_U.veh(u) && !SFX_U.tags(u).includes('walker'), en: () => '須為本回合有衝鋒的載具（非步行者）', on: 'm', mods: { kws: ['cleave'], notes: ['劈砍 1（已有劈砍則數值 +1）'] }, lv: 'full' },
+  fungus_fuel: SFX_D('M +2"，工具不模擬移動。', 'unit'),
+  close_range_dakka: { sc: 'one', el: SFX_U.any, on: 'r', mods: { rf: 1 }, lv: 'full' },
+  unbridled_carnage: { sc: 'one', el: SFX_U.tag('boyz'), en: () => '須為本回合有衝鋒的小子', on: 'm', mods: { a: 1 }, lv: 'full' },
+  mob_mentality: SFX_D('友軍戰震擲骰自動成功，工具不擲戰震骰。', 'unit'),
+  ere_we_go: SFX_D('衝刺擲骰 +2，工具不模擬移動。', 'unit'),
+  too_arrogant: { sc: 'one', el: SFX_U.tag('nobz'), def: [SFX_DEATH + '（激昂 +1），4+ 可先戰鬥再移除'], lv: 'partial' },
+  armed_teef: { sc: 'one', el: SFX_U.tag('nobz'), on: 'b', mods: { rr: ['命中擲 1 可重骰'], crr: [{ f: u => !!(FX.riled && FX.riled(u)), t: '激昂：可重骰全部命中' }] }, lv: 'full' },
+  hulking_brutes: { sc: 'one', el: SFX_U.tag('nobz'), opts: [{ l: 'S 大於本單位 T 的遠程攻擊：造傷 -1', def: ['被 S 大於本單位 T 的遠程攻擊時，造傷 -1'] }, { l: '再 +1CP：所有遠程攻擊造傷 -1', cp: 1, def: ['被遠程攻擊時，造傷 -1'] }], lv: 'partial' },
+  infested: SFX_D('格雷欽重新加入預備隊，工具不模擬。', 'unit'),
+  scarper: SFX_D('一般移動 D6"，工具不模擬移動。', 'unit'),
+  grot_shields: SFX_D('命中改由格雷欽承受致命傷，請手動處理。', 'unit'),
+  kustom_dakka: { sc: 'one', el: SFX_U.inf, on: 'r', mods: { wound: 1 }, cond: (u, w, T) => !T.mv, ct: '目標需為非怪獸／載具', lv: 'full' },
+  glowin_dakka: { sc: 'one', el: SFX_U.inf, on: 'r', mods: { ap: 1 }, cond: (u, w, T, d) => d <= 9, ct: '目標需在 9" 內（目標條件選距離）', lv: 'full' },
+  never_enough: { sc: 'one', el: SFX_U.inf, on: 'r', mods: { kws: ['sustained_hits'] }, lv: 'full' },
+  dubious_restraint: SFX_D('據點鞏固，工具不模擬據點。', 'unit'),
+  mind_mission: SFX_D('衝刺／撤退後仍可行動，工具不模擬行動。', 'unit'),
+  backs_turned: SFX_D('一般移動至多 6"，工具不模擬移動。', 'unit'),
+  drive_by: { sc: 'one', el: SFX_U.tag('transport'), on: 'r', mods: { notes: ['射擊甲板選用的武器命中 +1（工具未建模射擊甲板，請手動套用）'] }, lv: 'partial' },
+  grab_it: SFX_D('射擊後移動到據點，工具不模擬移動。', 'unit'),
+  gun_crazy: SFX_D('立刻反擊射擊，請在射擊階段處理。', 'unit'),
+  where_ya_going: SFX_D('敵方撤退須絕望逃脫，工具不模擬敵方。', 'enemy'),
+  goaded: SFX_D('突進移動 D6"，工具不模擬移動。', 'unit'),
+  instinctive_hunters: SFX_D('放回戰略預備隊，工具不模擬。', 'unit'),
+  vindictive_art: { sc: 'one', el: SFX_U.tag('mek_gunz'), on: 'r', opts: [{ l: '【致命打擊】', mods: { kws: ['lethal_hits'] } }, { l: '【持續命中 1】', mods: { kws: ['sustained_hits'] } }, { l: '【危險】＋【致命打擊】＋【持續命中 1】', mods: { kws: ['hazardous', 'lethal_hits', 'sustained_hits'] } }], lv: 'full' },
+  crazed_rampage: { sc: 'one', el: SFX_U.tag('walker'), def: [SFX_DEATH + '（死亡無畏 +3），4+ 可先戰鬥再移除'], lv: 'partial' },
+  dread_power: { sc: 'one', el: SFX_U.tag('walker'), dur: 'turn', riled: true, def: ['激昂至你下回合開始'], lv: 'full' },
+  stomping: SFX_D('獲【MOBILE】，工具不模擬移動。', 'unit'),
+  keep_runnin: SFX_D('直接上車，工具不模擬。', 'unit'),
+  readied_brawlers: SFX_D('搭載單位突擊下車，工具不模擬。', 'unit'),
+  impending_krunch: SFX_D('敵方戰震擲骰 -1，工具不模擬敵方。', 'enemy'),
+  eating_squigs: SFX_D('鬆鼠越野車（本工具未收錄）。', 'unit'),
+  dakkastorm: { sc: 'one', el: SFX_U.tag('speed_freeks'), on: 'r', mods: { kws: ['sustained_hits'] }, lv: 'full' },
+  speediest: { sc: 'one', el: SFX_U.tag('speed_freeks'), def: ['被遠程攻擊時，命中原始擲骰 1–3 直接失敗'], lv: 'partial' },
+  flyin_headbutt: SFX_D('取消致命毀滅改擲 8D6，請直接擲骰。', 'enemy'),
+  long_bursts: { sc: 'one', el: SFX_U.tag('aircraft', 'deffkoptas'), en: () => '飛機／戰鬥直升機', on: 'r', mods: { rr: ['重骰命中'] }, cond: (u, w, T) => !!T.fly, ct: '目標需有飛行（目標條件按「飛行」）', lv: 'full' },
+  whirligig: SFX_D('一般移動 D6"，工具不模擬移動。', 'unit')
+};
+const SFX_PH = () => PHASES[state.phaseIdx] ? PHASES[state.phaseIdx].name : '';
+function SFX_list() { if (!Array.isArray(state.sfx)) state.sfx = []; return state.sfx; }
+function SFX_spec(id) { return STRAT_FX_V125[id] || null; }
+function SFX_opt(sp, i) { return (sp.opts && sp.opts[i || 0]) || {}; }
+function SFX_mods(sp, i) { return Object.assign({}, sp.mods || {}, SFX_opt(sp, i).mods || {}); }
+function SFX_defs(sp, i) { return [...(sp.def || []), ...(SFX_opt(sp, i).def || [])]; }
+function SFX_now(e) {
+  if (e.dur === 'battle') return true;
+  if (e.dur === 'turn') return e.round === state.round;
+  return e.round === state.round && e.ph === state.phaseIdx;
+}
+function SFX_pending(e) { return e.dur === 'phase' && e.round === state.round && e.ph > state.phaseIdx; }
+function SFX_expired(e) { return !SFX_now(e) && !SFX_pending(e); }
+function SFX_unitEffects(u) { return SFX_list().filter(e => e.units.includes(u.id)); }
+function SFX_collect(u, kind, w) {
+  const es = SFX_unitEffects(u).filter(SFX_now); if (!es.length) return null;
+  const T = state.tgt || {}, dist = Number(T.dist) || 18;
+  const M = { hit: 0, s: 0, ap: 0, wound: 0, a: 0, rf: 0, kws: [], rr: [], notes: [], afflicted: false, names: [] };
+  let any = false;
+  es.forEach(e => {
+    const sp = SFX_spec(e.sid); if (!sp || !sp.on) return;
+    if (sp.on !== 'b' && sp.on !== kind) return;
+    const m = SFX_mods(sp, e.opt), nm = e.name.split('（')[0];
+    any = true;
+    if (sp.cond && w && !sp.cond(u, w, T, dist)) { M.notes.push(`⏸ ${nm}：條件未達——${sp.ct}`); return; }
+    M.names.push(nm);
+    ['hit', 's', 'ap', 'wound', 'a', 'rf'].forEach(k => { M[k] += m[k] || 0; });
+    (m.kws || []).forEach(k => { if (!M.kws.includes(k)) M.kws.push(k); });
+    M.rr.push(...(m.rr || []));
+    (m.crr || []).forEach(x => { if (w && x.f(u, w, T, dist)) M.rr.push(x.t); });
+    M.notes.push(...(m.notes || []));
+    if (m.afflicted) M.afflicted = true;
+  });
+  return any ? M : null;
+}
+function SFX_hasKind(u, kind) { return SFX_unitEffects(u).filter(SFX_now).some(e => { const sp = SFX_spec(e.sid); return sp && sp.on && (sp.on === 'b' || sp.on === kind); }); }
+function SFX_wcopy(w, M) {
+  const add = M.kws.slice();
+  if (!add.length && !M.rf) return w;
+  const w2 = Object.assign({}, w);
+  const addK = list => { const k = [...(list || [])]; add.forEach(x => { if (!k.includes(x)) k.push(x); }); if (M.rf) { if (!k.includes('rapid_fire')) k.push('rapid_fire'); } return k; };
+  w2.kws = addK(w.kws);
+  if (M.rf) w2.rf = (w.kws || []).includes('rapid_fire') ? (w.rf || 1) + M.rf : M.rf;
+  if (w.overcharge) w2.overcharge = Object.assign({}, w.overcharge, { kws: addK(w.overcharge.kws) });
+  if (w.altMode) w2.altMode = Object.assign({}, w.altMode, { kws: addK(w.altMode.kws) });
+  return w2;
+}
+const SFX_KW = k => (GLOSSARY[k] ? GLOSSARY[k].short : k);
+function SFX_line(M, diffs) {
+  const parts = [...diffs, ...M.rr, ...M.notes];
+  if (!parts.length) return '';
+  return `<div class="sfx-line">⚡ ${M.names.length ? M.names.join('＋') + '：' : ''}${parts.join('・')}</div>`;
+}
+const _sfxCRW = calcRangedWeapon;
+calcRangedWeapon = function (u, w) {
+  const M = SFX_collect(u, 'r', w);
+  if (!M) return _sfxCRW(u, w);
+  const before = _sfxCRW(u, w);
+  if (!before || before.hidden) return before;
+  const T0 = state.tgt;
+  let c;
+  try {
+    if (M.afflicted) state.tgt = Object.assign({}, T0, { afflicted: true });
+    SFX_HIT = M.hit;
+    c = _sfxCRW(u, SFX_wcopy(w, M));
+  } finally { SFX_HIT = 0; state.tgt = T0; }
+  if (!c || c.hidden) return c;
+  if (M.s) c.s += M.s;
+  if (M.ap) c.ap -= M.ap;
+  if (M.wound) c.woundMod = Math.max(-1, Math.min(1, (c.woundMod || 0) + M.wound));
+  const d = [];
+  if (!c.isTorrent && c.effHit !== before.effHit) d.push(`命中 ${before.effHit}+→${c.effHit}+`);
+  if (c.attacks !== before.attacks) d.push(`攻擊 ${before.attacks}→${c.attacks} 發`);
+  if (c.s !== before.s) d.push(`力量 ${before.s}→${c.s}`);
+  if (c.ap !== before.ap) d.push(`穿甲 ${before.ap}→${c.ap}`);
+  if ((c.woundMod || 0) !== (before.woundMod || 0)) d.push(`造傷 ${(before.woundMod || 0) >= 0 ? '+' : ''}${before.woundMod || 0}→${c.woundMod >= 0 ? '+' : ''}${c.woundMod}`);
+  c.kws.filter(k => !before.kws.includes(k)).forEach(k => d.push(`＋【${SFX_KW(k)}】`));
+  if (before.lockReason && !c.lockReason) d.push(`解除限制（原：${before.lockReason}）`);
+  if (M.afflicted) d.push('目標視為受折磨');
+  c.sfxBefore = { effHit: before.effHit, s: before.s, ap: before.ap, attacks: before.attacks, woundMod: before.woundMod || 0, kws: before.kws.slice() };
+  c.sfxNames = M.names.slice();
+  c.sfxLine = SFX_line(M, d);
+  return c;
+};
+const _sfxGMV = G_meleeView;
+G_meleeView = function (u, w) {
+  const M = SFX_collect(u, 'm', w);
+  if (!M) return _sfxGMV(u, w);
+  const mv = _sfxGMV(u, SFX_wcopy(w, M)), before = _sfxGMV(u, w);
+  let mod = 0; if (isDamaged(u)) mod -= 1; if (u.us.fxHit) mod += 1; mod += M.hit; mod = Math.max(-1, Math.min(1, mod));
+  const ws = Math.max(2, Math.min(6, w.ws - mod));
+  mv.ws = ws; mv.cls = ws < w.ws ? 'hit-good' : (ws > w.ws ? 'hit-bad' : 'hit-neutral'); mv.txt = ws !== w.ws ? `命中 ${w.ws}+→${ws}+` : `命中 ${w.ws}+`;
+  const a0 = w.getAttacks(u);
+  const q = Math.max(1, Number(w.getQty(u)) || 1);
+  mv.a = M.a ? (typeof a0 === 'number' ? a0 + M.a * q : `${a0}+${M.a * q}`) : a0;
+  mv.s = w.s + M.s; mv.ap = w.ap - M.ap; mv.d = w.d;
+  const d = [];
+  if (mv.ws !== before.ws) d.push(`命中 ${before.ws}+→${mv.ws}+`);
+  if (mv.a !== a0) d.push(`攻擊 ${a0}→${mv.a} 次（每名模型 A +${M.a}）`);
+  if (mv.s !== w.s) d.push(`力量 ${w.s}→${mv.s}`);
+  if (mv.ap !== w.ap) d.push(`穿甲 ${w.ap}→${mv.ap}`);
+  mv.kws.filter(k => !before.kws.includes(k)).forEach(k => d.push(`＋【${SFX_KW(k)}】`));
+  mv.sfxBefore = { ws: before.ws, a: a0, s: w.s, ap: w.ap, kws: before.kws.slice() };
+  mv.sfxNames = M.names.slice();
+  mv.sfxLine = SFX_line(M, d);
+  return mv;
+};
+function SFX_has(u, kind) { return SFX_hasKind(u, kind); }
+const _sfxDN = defenseNotes;
+defenseNotes = function (u) {
+  const base = _sfxDN(u);
+  const t = SFX_unitEffects(u).filter(SFX_now).flatMap(e => { const sp = SFX_spec(e.sid); return sp ? SFX_defs(sp, e.opt).map(x => `${e.name.split('（')[0]}：${x}`) : []; });
+  const st = SFX_unitEffects(u).filter(SFX_now).reduce((a, e) => { const x = (SFX_spec(e.sid) || {}).stat || {}; Object.keys(x).forEach(k => { a[k] = (a[k] || 0) + x[k]; }); return a; }, {});
+  const sub = String(u.sub || ''), sd = [];
+  const mt = sub.match(/\bT(\d+)\b/), mo = sub.match(/\bOC(\d+)\b/), ms = sub.match(/\bSv(\d)\+/);
+  if (st.t && mt) sd.push(`T ${mt[1]}→${Number(mt[1]) + st.t}`);
+  if (st.oc && mo) sd.push(`OC ${mo[1]}→${Number(mo[1]) + st.oc}`);
+  if (st.sv && ms) sd.push(`Sv ${ms[1]}+→${Math.max(2, Number(ms[1]) - st.sv)}+`);
+  if (sd.length) t.push(`數值：${sd.join('、')}`);
+  return t.length ? `${base}<br><span class="sfx-def">⚡ ${t.join('・')}</span>` : base;
+};
+function SFX_badges(u) {
+  return SFX_unitEffects(u).filter(e => SFX_now(e) || SFX_pending(e)).map(e => `<span class="badge sfx ${SFX_now(e) ? '' : 'pend'}" onclick="event.stopPropagation(); openStratDrawer()">${SFX_now(e) ? '⚡' : '⏳'} ${e.name.split('（')[0]}</span>`).join('');
+}
+if (typeof FX_PACKS !== 'undefined' && FX_PACKS.orks) {
+  const _sfxRiled = FX_PACKS.orks.riled;
+  FX_PACKS.orks.riled = function (u) { return _sfxRiled(u) || !!(u && u.id && SFX_unitEffects(u).filter(SFX_now).some(e => (SFX_spec(e.sid) || {}).riled)); };
+}
+// ---------- 施放流程 ----------
+const SFX_SCOPE = { one: '🎯 指定 1 個單位', n: n => `🎯 指定 ${n} 個單位`, army: '🌐 全軍', enemy: '🎯 敵方單位・僅說明', unit: '📖 僅說明', none: '📖 僅說明' };
+function SFX_scopeLabel(sp) { if (!sp) return SFX_SCOPE.none; if (sp.lv === 'desc') return sp.sc === 'enemy' ? SFX_SCOPE.enemy : SFX_SCOPE.none; return sp.sc === 'n' ? SFX_SCOPE.n(sp.n) : SFX_SCOPE[sp.sc]; }
+const SFX_DUR = { phase: '本階段結束', turn: '本回合結束（進入下一輪時清除）', battle: '整場戰鬥（需手動結束）' };
+function SFX_effText(sp, i) {
+  const m = SFX_mods(sp, i), t = [];
+  const on = sp.on === 'r' ? '遠程攻擊' : (sp.on === 'm' ? '近戰攻擊' : '攻擊');
+  if (m.hit) t.push(`${on}命中 +${m.hit}`);
+  if (m.s) t.push(`${on}力量 +${m.s}`);
+  if (m.ap) t.push(`${on}穿甲改善 ${m.ap}`);
+  if (m.wound) t.push(`${on}造傷 +${m.wound}`);
+  if (m.a) t.push(`近戰 A +${m.a}（每名模型）`);
+  if (m.rf) t.push('遠程獲【速射 1】（已有速射則 +1）');
+  (m.kws || []).forEach(k => t.push(`${on}獲【${SFX_KW(k)}】`));
+  t.push(...(m.rr || []), ...(m.crr || []).map(x => x.t), ...(m.notes || []));
+  if (m.afflicted) t.push('本單位攻擊時目標視為受折磨');
+  if (sp.riled) t.push('激昂（5+ 特保・遠程【突擊】・衝刺後可衝鋒）');
+  t.push(...SFX_defs(sp, i));
+  if (sp.cond) t.push(`條件：${sp.ct}`);
+  return t.join('；');
+}
+function SFX_cands(sp) {
+  return UNITS_DEF.map(d => getHydratedUnit(d)).filter(u => !isDestroyed(u)).map(u => { let ok = false; try { ok = !!sp.el(u); } catch (_) {} return { u, ok }; });
+}
+function SFX_uname(id) {
+  const d = UNITS_DEF.find(u => u.id === id); if (!d) return '';
+  const same = UNITS_DEF.filter(u => u.name === d.name);
+  return same.length > 1 ? `${d.name} #${same.indexOf(d) + 1}` : d.name;
+}
+let SFX_SEL = null;
+function SFX_ensureModal() {
+  if (document.getElementById('sfx-modal')) return;
+  const st = document.createElement('style');
+  st.textContent = `#sfx-modal{z-index:80;}
+  .sfx-line{font-size:10.5px;color:#fde68a;margin-top:4px;padding:3px 6px;border-radius:6px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);}
+  .sfx-def{color:#fde68a;}
+  .badge.sfx{background:rgba(245,158,11,.22);color:#fde68a;border-color:rgba(245,158,11,.6);cursor:pointer;}
+  .badge.sfx.pend{opacity:.7;border-style:dashed;}
+  .sfx-scope{display:inline-block;margin-left:6px;font-size:10.5px;padding:1px 6px;border-radius:6px;background:rgba(56,189,248,.14);color:#7dd3fc;font-weight:700;}
+  .sfx-scope.lv-desc{background:rgba(148,163,184,.14);color:#cbd5e1;}
+  .sfx-unit{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:11px 12px;margin-bottom:6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:13.5px;font-weight:700;min-height:44px;}
+  .sfx-unit.on{border-color:var(--ochre);background:rgba(245,158,11,.14);color:#fff;}
+  .sfx-unit.off{opacity:.4;}
+  .sfx-act{padding:8px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.08);margin-bottom:6px;font-size:12px;}
+  .sfx-act .sfx-btns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}`;
+  document.head.appendChild(st);
+  const m = document.createElement('div');
+  m.className = 'modal-backdrop'; m.id = 'sfx-modal';
+  m.setAttribute('onclick', "closeModalOnBackdrop(event, 'sfx-modal')");
+  m.innerHTML = `<div class="modal-card"><div class="modal-head"><div class="modal-title" id="sfx-title"></div><button class="btn-chip" onclick="closeModal('sfx-modal')">取消 ✕</button></div><div id="sfx-body"></div><div id="sfx-foot" style="display:flex;gap:8px;margin-top:12px;"></div></div>`;
+  document.body.appendChild(m);
+}
+function SFX_cost(s, sp, i) { return s.cp + (SFX_opt(sp, i).cp || 0); }
+function SFX_openPicker(id) {
+  const s = activeStrats().find(x => x.id === id), sp = SFX_spec(id); if (!s || !sp) return;
+  SFX_ensureModal();
+  const cs = SFX_cands(sp);
+  SFX_SEL = { id, sel: sp.sc === 'army' ? cs.filter(x => x.ok).map(x => x.u.id) : [], opt: 0 };
+  SFX_renderPicker();
+  document.getElementById('sfx-modal').classList.add('open');
+}
+function SFX_renderPicker() {
+  const P = SFX_SEL; if (!P) return;
+  const s = activeStrats().find(x => x.id === P.id), sp = SFX_spec(P.id);
+  if (!s || !sp) { SFX_SEL = null; closeModal('sfx-modal'); return; }
+  P.sel = P.sel.filter(id => UNITS_DEF.some(u => u.id === id));
+  const cs = SFX_cands(sp), elig = cs.filter(x => x.ok), bad = cs.filter(x => !x.ok);
+  const cost = SFX_cost(s, sp, P.opt), en = sp.en ? sp.en() : '';
+  const need = sp.sc === 'one' ? 1 : (sp.sc === 'n' ? sp.n : elig.length);
+  document.getElementById('sfx-title').innerHTML = `⚡ ${s.name}`;
+  let h = `<div class="modal-summary">${SFX_effText(sp, P.opt)}</div>`;
+  h += `<div class="cfg-opt-stat" style="margin-bottom:8px;">${SFX_scopeLabel(sp)}・持續：${SFX_DUR[sp.dur || 'phase']}・${sp.lv === 'full' ? '數值自動套用' : '記錄在單位上（部分需手動判斷）'}${(!IS_TAU && GLOSSARY['strat_' + s.id]) ? ` <button class="kw-btn" onclick="openGlossary('strat_${s.id}')">ⓘ 詳解</button>` : ''}</div>`;
+  if (sp.opts) h += `<div class="cfg-title"><span>選擇效果</span></div>` + sp.opts.map((o, i) => `<button class="sfx-unit ${P.opt === i ? 'on' : ''}" onclick="SFX_setOpt(${i})"><span>${P.opt === i ? '● ' : '○ '}${o.l}</span><span>${o.cp ? `+${o.cp}CP` : ''}</span></button>`).join('');
+  h += `<div class="cfg-title" style="margin-top:8px;"><span>${sp.sc === 'army' ? `受影響單位（${elig.length} 隊）` : `選擇目標單位（${P.sel.length}／${need}）`}</span></div>`;
+  if (en) h += `<div class="cfg-opt-stat" style="margin-bottom:6px;">⚠️ ${en}</div>`;
+  h += elig.map(x => `<button class="sfx-unit ${P.sel.includes(x.u.id) ? 'on' : ''}" ${sp.sc === 'army' ? 'disabled' : `onclick="SFX_toggle('${x.u.id}')"`}><span>${P.sel.includes(x.u.id) ? '✓ ' : ''}${SFX_uname(x.u.id)}</span><span class="cfg-opt-stat">${x.u.pts} 分</span></button>`).join('') || '<div class="cfg-opt-stat">目前軍表沒有符合條件的單位（可能本工具未收錄）。</div>';
+  if (bad.length) h += `<div class="cfg-opt-stat" style="margin-top:6px;">不符合條件（已排除）：${bad.map(x => SFX_uname(x.u.id)).join('、')}</div>`;
+  document.getElementById('sfx-body').innerHTML = h;
+  const ok = sp.sc === 'army' ? true : P.sel.length === need;
+  const noElig = !elig.length;
+  document.getElementById('sfx-foot').innerHTML = noElig
+    ? `<button class="btn-primary" id="sfx-confirm" onclick="SFX_confirm(true)">仍施放（-${cost}，只記錄）</button>`
+    : `<button class="btn-primary" id="sfx-confirm" ${ok ? '' : 'disabled style="opacity:.45;"'} onclick="SFX_confirm()">施放（-${cost} 指揮點）</button>`;
+}
+function SFX_setOpt(i) { if (SFX_SEL) { SFX_SEL.opt = i; SFX_renderPicker(); } }
+function SFX_toggle(uid) {
+  const P = SFX_SEL; if (!P) return; const sp = SFX_spec(P.id);
+  const max = sp.sc === 'one' ? 1 : sp.n;
+  if (P.sel.includes(uid)) P.sel = P.sel.filter(x => x !== uid);
+  else if (max === 1) P.sel = [uid];
+  else if (P.sel.length < max) P.sel.push(uid);
+  else showToast(`最多選 ${max} 個單位`);
+  SFX_renderPicker();
+}
+function SFX_phaseFor(s) {
+  const cur = PHASES[state.phaseIdx].id;
+  if (s.phases.includes(cur)) return state.phaseIdx;
+  const later = PHASES.findIndex((p, i) => i > state.phaseIdx && s.phases.includes(p.id));
+  return later >= 0 ? later : state.phaseIdx;
+}
+function SFX_confirm(logOnly) {
+  const P = SFX_SEL; if (!P) return;
+  const s = activeStrats().find(x => x.id === P.id), sp = SFX_spec(P.id); if (!s || !sp) { SFX_SEL = null; closeModal('sfx-modal'); showToast('此計謀已不在目前分遣隊'); return; }
+  P.sel = P.sel.filter(id => UNITS_DEF.some(u => u.id === id));
+  const cost = SFX_cost(s, sp, P.opt);
+  if (state.cp < cost) { showToast(`指揮點不足！需要 ${cost} 點`); return; }
+  const need = sp.sc === 'one' ? 1 : (sp.sc === 'n' ? sp.n : 0);
+  if (!logOnly && need && P.sel.length !== need) { showToast(`請選擇 ${need} 個單位`); return; }
+  state.cp = Math.max(0, state.cp - cost);
+  const names = P.sel.map(SFX_uname).filter(Boolean);
+  const optL = sp.opts ? `【${SFX_opt(sp, P.opt).l}】` : '';
+  state.stratLog.push(`第 ${state.round} 回合 ${SFX_PH()}階段：${s.name}${optL}（-${cost} 指揮點）${names.length ? '→ ' + (sp.sc === 'army' ? `全軍 ${names.length} 隊` : names.join('、')) : ''}`);
+  if (!logOnly && P.sel.length) {
+    SFX_list().push({ k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sid: s.id, name: s.name, cp: cost, units: P.sel.slice(), round: state.round, ph: SFX_phaseFor(s), dur: sp.dur || 'phase', opt: P.opt, scope: sp.sc });
+    if (sp.fx) { state.fx = state.fx || {}; Object.assign(state.fx, sp.fx); }
+  }
+  SFX_SEL = null;
+  closeModal('sfx-modal');
+  saveState(); render();
+  if (document.getElementById('strat-modal').classList.contains('open')) openStratDrawer();
+  showToast(`已施放 ${s.name}${names.length ? (sp.sc === 'army' ? `（全軍 ${names.length} 隊）` : `→ ${names.join('、')}`) : ''}`);
+}
+function SFX_fxCleanup() {
+  const fx = state.fx || {};
+  Object.keys(STRAT_FX_V125).forEach(id => { const sp = STRAT_FX_V125[id]; if (!sp.fx) return; if (!SFX_list().some(e => e.sid === id)) Object.keys(sp.fx).forEach(k => { if (fx[k] === sp.fx[k]) fx[k] = false; }); });
+}
+function SFX_remove(k, refund) {
+  const e = SFX_list().find(x => x.k === k); if (!e) return;
+  state.sfx = SFX_list().filter(x => x.k !== k);
+  if (refund) { state.cp += e.cp; state.stratLog.push(`第 ${state.round} 回合 ${SFX_PH()}階段：撤銷 ${e.name}（退回 ${e.cp} 指揮點）`); }
+  SFX_fxCleanup(); saveState(); render();
+  if (document.getElementById('strat-modal').classList.contains('open')) openStratDrawer();
+  showToast(refund ? `已撤銷 ${e.name.split('（')[0]}，退回 ${e.cp} 指揮點` : `已結束 ${e.name.split('（')[0]} 效果`);
+}
+function SFX_clearAll() {
+  if (!SFX_list().length) return;
+  state.sfx = []; SFX_fxCleanup(); saveState(); render();
+  if (document.getElementById('strat-modal').classList.contains('open')) openStratDrawer();
+  showToast('已清除所有計謀效果');
+}
+function SFX_prune() {
+  const gone = SFX_list().filter(SFX_expired);
+  if (!gone.length) return false;
+  state.sfx = SFX_list().filter(e => !SFX_expired(e));
+  SFX_fxCleanup();
+  showToast(`計謀效果結束：${gone.map(e => e.name.split('（')[0]).join('、')}`);
+  return true;
+}
+['setPhase', 'prevPhase', 'nextPhase', 'changeRound'].forEach(fn => {
+  const orig = window[fn]; if (typeof orig !== 'function') return;
+  window[fn] = function (...a) { const r = orig.apply(this, a); if (SFX_prune()) { saveState(); render(); } return r; };
+});
+const _sfxCast = castStrat;
+castStrat = function (id) {
+  const s = activeStrats().find(x => x.id === id); if (!s) return;
+  const sp = SFX_spec(id);
+  if (sp && sp.noR && sp.noR.includes(state.round)) { showToast(`第 ${state.round} 回合不可使用 ${s.name.split('（')[0]}`); return; }
+  if (!sp || sp.lv === 'desc') {
+    if (state.cp < s.cp) { showToast(`指揮點不足！需要 ${s.cp} 點`); return; }
+    _sfxCast(id);
+    showToast(`已施放 ${s.name.split('（')[0]}（僅扣指揮點：效果依說明手動處理）`);
+    return;
+  }
+  if (state.cp < s.cp) { showToast(`指揮點不足！需要 ${s.cp} 點`); return; }
+  SFX_openPicker(id);
+};
+const _sfxOSD = openStratDrawer;
+openStratDrawer = function () {
+  _sfxOSD();
+  SFX_ensureModal();
+  const list = document.getElementById('strat-list');
+  list.querySelectorAll('.strat-card').forEach(card => {
+    const b = card.querySelector('button[onclick^="castStrat("]'); if (!b) return;
+    const id = (b.getAttribute('onclick').match(/castStrat\('([^']+)'\)/) || [])[1];
+    const sp = SFX_spec(id), ph = card.querySelector('.strat-phase');
+    if (ph && !ph.querySelector('.sfx-scope')) ph.insertAdjacentHTML('beforeend', `<span class="sfx-scope ${!sp || sp.lv === 'desc' ? 'lv-desc' : ''}">${SFX_scopeLabel(sp)}</span>`);
+  });
+  let box = document.getElementById('sfx-active');
+  if (!box) { box = document.createElement('div'); box.id = 'sfx-active'; list.parentNode.insertBefore(box, list); }
+  const es = SFX_list();
+  box.innerHTML = es.length ? `<div class="cfg-title" style="margin-bottom:6px;"><span>⚡ 生效中的計謀（${es.length}）</span><button class="btn-chip" onclick="SFX_clearAll()">全部清除</button></div>` + es.map(e => {
+    const un = e.units.map(SFX_uname).filter(Boolean);
+    const st = SFX_now(e) ? '生效中' : (SFX_pending(e) ? `⏳ 待 ${PHASES[e.ph].name}階段生效` : '已過期');
+    return `<div class="sfx-act"><div><strong>${e.name}</strong>・${st}</div><div class="cfg-opt-stat">${e.scope === 'army' ? `全軍 ${un.length} 隊` : un.join('、')}・持續到：${SFX_DUR[e.dur] || ''}</div><div class="sfx-btns"><button class="btn-chip" onclick="SFX_remove('${e.k}')">結束效果</button><button class="btn-chip" onclick="SFX_remove('${e.k}', true)">↺ 撤銷並退回 ${e.cp} 指揮點</button></div></div>`;
+  }).join('') : '';
+};
+try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (raw && Array.isArray(raw.sfx)) state.sfx = raw.sfx.filter(e => e && e.sid && Array.isArray(e.units)); } catch (_) {}
 
 applyFactionChrome();
 render();

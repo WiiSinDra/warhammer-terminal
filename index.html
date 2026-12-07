@@ -340,6 +340,7 @@
   }
   .modal-backdrop.open { display: flex; }
   #glossary-modal { z-index: 95; } /* v12.3：可從計謀／軍表視窗上方開啟詞條 */
+  #glossary-modal a { color: #7cc7ff; text-decoration: underline; word-break: break-all; } /* v12.4：來源連結 */
   .modal-card {
     width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
     background: var(--panel); border: 1px solid var(--border);
@@ -519,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.3・更新 2026-12-07<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.4・更新 2026-12-07<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -761,7 +762,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.3・更新 2026-12-07<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.4・更新 2026-12-07<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1064,10 +1065,10 @@ const DETS = {
   shamblerot: { name: '蹣跚腐爛媒介', en: 'Shamblerot Vectorium', dp: 2, desc: '無盡屍潮：第 2、3 輪（Incursion）／2–4 輪（Strike Force）的指揮階段，各加入 1 隊 10 人行屍到戰略預備隊；行屍獲【戰線】', short: 'SV' },
   engines: { name: '傳染引擎', en: 'Contagion Engines', dp: 1, tag: 'ENGINES', desc: '扭曲鏽蝕之魂：膨脹無人機／地獄獸／枯萎運輸者獲「傳染引擎」；傳染引擎遠程攻擊獲【突擊】', short: 'CE' },
   virulent: { name: '劇毒媒介', en: 'Virulent Vectorium', dp: 3, desc: '世界枯萎：指揮階段結束時，友軍 DG 控制的據點被鞏固；你保有控制期間，位在該據點範圍內的敵單位受折磨', short: 'VV' },
-  champions: { name: '傳染勇士', en: 'Champions of Contagion', dp: 2, tag: 'FLYBLOWN', tagNote: '標籤來源 Goonhammer 2026-06-10（待確認）', desc: '多重疾病：每輪開始時可改選 1 種瘟疫作為全軍選定瘟疫', short: 'CoC' },
-  hammer: { name: '莫塔里安之錘', en: 'Mortarion’s Hammer', dp: 2, tag: 'ENGINES', tagNote: '標籤來源 Goonhammer 2026-06-10（待確認）', desc: '瘴氣轟炸：每輪開始選距我方所有模型 >12" 的敵單位受折磨至輪結束（Incursion 1 隊／Strike Force 2 隊）', short: 'MH' },
+  champions: { name: '傳染勇士', en: 'Champions of Contagion', dp: 2, desc: '多重疾病：每輪開始時可改選 1 種瘟疫作為全軍選定瘟疫', short: 'CoC' },
+  hammer: { name: '莫塔里安之錘', en: 'Mortarion’s Hammer', dp: 2, desc: '瘴氣轟炸：每輪開始選距我方所有模型 >12" 的敵單位受折磨至輪結束（Incursion 1 隊／Strike Force 2 隊／Onslaught 3 隊）', short: 'MH' },
   deathlord: { name: '死亡領主之選', en: 'Death Lord’s Chosen', dp: 2, desc: '致命媒介：對手指揮階段，每個受折磨敵單位擲 2D6（半損 -1），≤6 受 D3 致命傷', short: 'DLC' },
-  tallyband: { name: '計數群召喚者', en: 'Tallyband Summoners', dp: 2, desc: '迴響腐臭：可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7" 內互相增益（DG 傳染範圍 +3"）。本工具未收錄惡魔單位（待確認）', short: 'TS' },
+  tallyband: { name: '計數群召喚者', en: 'Tallyband Summoners', dp: 2, desc: '迴響腐臭：可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7" 內互相增益（DG 傳染範圍 +3"）；惡魔軍團總點數上限 500／1000／1500（Incursion／Strike Force／Onslaught），且不能擔任戰帥。本工具未收錄惡魔單位', short: 'TS' },
   flyblown: { name: '蠅群大軍', en: 'Flyblown Host', dp: 1, tag: 'FLYBLOWN', desc: '害蟲迷霧：宣告戰鬥編組時選至多 2 隊瘟疫戰士獲【滲透】', short: 'FH' }
 };
 const E = (det, id, name, en, pts, desc, req, unitOnly) => ({ det, id, name: `${name}（${pts} 分${unitOnly ? '・單位升級' : ''}）`, en, pts, desc, req, unitOnly: !!unitOnly });
@@ -1075,7 +1076,7 @@ const isChar = c => c.char && !c.lg, tagIs = t => c => (c.tags || []).includes(t
 const ENH = [
   E('paragons', 'rejuv_swarm', '再生蟲群', 'Rejuvenating Swarm', 20, '僅限 DG 步兵（非終結者）：S 大於本單位 T 的攻擊造傷 -1', c => isChar(c) && c.t === 'infantry' && !tagIs('terminator')(c)),
   E('paragons', 'hybrid_pox', '混種瘟疫宿主', 'Host of the Hybridised Pox', 40, '僅限 DG 步兵：每場全軍 1 次，指揮階段選 1 種瘟疫，傳染範圍內敵單位同時承受該瘟疫至戰鬥結束', c => isChar(c) && c.t === 'infantry'),
-  E('shamblerot', 'witherbone', '枯骨笛', 'Witherbone Pipes', 25, '僅限有害枯萎傳播者（本工具未收錄，待確認）', () => false),
+  E('shamblerot', 'witherbone', '枯骨笛', 'Witherbone Pipes', 25, '僅限毒瘴報喪者：帶領行屍時，該單位 OC +1，且戰震與領導力檢定 +1', c => c.en === 'Noxious Blightbringer'),
   E('shamblerot', 'lord_pox', '行屍之主', 'Lord of the Walking Pox', 15, '帶領行屍且在戰略預備隊時，部署時視為第 3 輪', c => isChar(c)),
   E('shamblerot', 'sorrowsyphon', '哀傷虹吸', 'Sorrowsyphon', 10, '僅限瘟疫術士：帶領行屍時瘟疫之風 D +1；每次使用後本單位 D3 名護衛被摧毀', tagIs('plaguecaster')),
   E('shamblerot', 'talisman_burgeoning', '繁衍護符', 'Talisman of Burgeoning', 25, '帶領時，單位中行屍模型 T +1', c => isChar(c)),
@@ -1087,7 +1088,7 @@ const ENH = [
   E('virulent', 'revolting_regen', '噁心再生', 'Revolting Regeneration', 30, '持有者獲忽略痛苦 5+', isChar),
   E('champions', 'final_ingredient', '最後原料', 'Final Ingredient', 20, '僅限腐化生物學家：每場 1 次，戰鬥後若擊殺角色，選 1 種瘟疫，受折磨敵單位額外承受', c => c.en === 'Biologus Putrifier'),
   E('champions', 'visions_virulence', '毒疫幻象', 'Visions of Virulence', 15, '僅限瘟疫術士：被瘟疫落塵削弱的敵單位同時受折磨', tagIs('plaguecaster')),
-  E('champions', 'needle_nurgle', '納垢之針', 'Needle of Nurgle', 25, '僅限瘟疫軍醫（本工具未收錄，待確認）', () => false),
+  E('champions', 'needle_nurgle', '納垢之針', 'Needle of Nurgle', 25, '僅限瘟疫軍醫（本工具未收錄該單位）：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個）', () => false),
   E('champions', 'cornucophagus', '豐饒吞噬器', 'Cornucophagus', 35, '僅限膿瘡領主：宣告編組時選 1 種瘟疫，其傳染範圍內敵單位額外承受', c => c.en === 'Lord of Poxes'),
   E('hammer', 'eye_affliction', '折磨之眼', 'Eye of Affliction', 20, '所屬單位遠程攻擊受折磨敵單位時獲【忽略掩體】', isChar),
   E('hammer', 'bilemaw', '膽汁之口枯萎', 'Bilemaw Blight', 10, '僅限瘟疫術士：射擊階段開始時，瘟疫之風射程 +12"', tagIs('plaguecaster')),
@@ -1097,10 +1098,10 @@ const ENH = [
   E('deathlord', 'vile_vigour', '邪惡活力', 'Vile Vigour', 15, '僅限終結者：帶領時單位 M +1"，可重擲衝刺', c => isChar(c) && tagIs('terminator')(c)),
   E('deathlord', 'warprot', '亞空間腐爛護符', 'Warprot Talisman', 30, '僅限終結者：每場 1 次，對手回合結束時若未交戰，可回到戰略預備隊', c => isChar(c) && tagIs('terminator')(c)),
   E('deathlord', 'helm_fly_king', '蒼蠅王頭盔', 'Helm of the Fly King', 20, '僅限終結者：帶領時，只有 18" 內的攻擊模型能以遠程攻擊選此單位', c => isChar(c) && tagIs('terminator')(c)),
-  E('tallyband', 'beckoning_blight', '召喚枯萎', 'Beckoning Blight', 20, '惡魔軍團在持有者 12" 內深度打擊時可距敵 6"（待確認：本工具未收錄惡魔單位）', isChar),
+  E('tallyband', 'beckoning_blight', '召喚枯萎', 'Beckoning Blight', 20, '僅限 DG 模型：惡魔軍團單位在持有者 12" 內以深度打擊進場時，可距所有敵模型水平 6" 以上（取代 8"）；本工具未收錄惡魔單位', isChar),
   E('tallyband', 'fell_harvester', '邪惡收割者', 'Fell Harvester', 10, '持有者近戰武器 A +2', isChar),
-  E('tallyband', 'entropic_knell', '熵之喪鐘', 'Entropic Knell', 15, '僅限大不潔者（本工具未收錄，待確認）', () => false),
-  E('tallyband', 'tome_blessings', '豐饒祝福之書', 'Tome of Bounteous Blessings', 20, '僅限瘟疫術士：12" 內惡魔軍團戰震檢定 +1，成功時回復 D3 血', tagIs('plaguecaster')),
+  E('tallyband', 'entropic_knell', '熵之喪鐘', 'Entropic Knell', 15, '僅限大不潔者（本工具未收錄）：對手指揮階段的戰震步驟，其 6" 內低於起始兵力的敵單位做戰震檢定 -1', () => false),
+  E('tallyband', 'tome_blessings', '豐饒祝福之書', 'Tome of Bounteous Blessings', 20, '僅限瘟疫術士：12" 內惡魔軍團戰震檢定 +1，成功時回復 D3 血（戰線單位可改為歸還至多 D3 個被摧毀模型）', tagIs('plaguecaster')),
   E('flyblown', 'murmuration', '昆蟲群舞', 'Insectile Murmuration', 15, '僅限瘟疫戰士單位：攻擊位於友軍傳染範圍內的單位時，造傷擲 1 可重擲', tagIs('plague_marines'), true),
   E('flyblown', 'plagueveil', '瘟疫面紗', 'Plagueveil', 15, '僅限瘟疫戰士單位：偵測範圍 -3"', tagIs('plague_marines'), true)
 ];
@@ -1171,7 +1172,7 @@ const PRESETS = {
       lo.xcfg = { poxwalkers_1: { size: 20 }, poxwalkers_2: { size: 10 }, deathshroud_1: { icon: true, extraG: true }, plague_marines_1: { ...pm }, plague_marines_2: { ...pm }, plague_marines_3: { ...pm }, plague_marines_4: { ...pm }, knight_despoiler_1: { melta: 'stubber', arm1: 'bc', arm2: 'bc', shoulder: 'ruinspear' } };
       lo.warlord = 'x_typhus_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }]; } },
   meta_scotland_2000: { name: '【賽事 5-0・2000 分】蘇格蘭公開團體賽：Innes Wilson（莫塔里安）', det: 'shamblerot', det2: ['paragons'], size: 2000,
-    desc: '來源：Goonhammer／Tabletop Battles〈Detachment Focus: Shamblerot Vectorium〉範例名單（2026-10-21 發表），選手 Innes Wilson 於 Scottish Open Team Championship 5-0（賽事日期、人數待確認），蹣跚腐爛媒介＋腐敗典範（3 DP）・Priority Assets・戰帥莫塔里安・2000 分。編組：泰風斯＋毒瘴報喪者（再生蟲群）帶行屍 20、瘟疫術士（哀傷虹吸）帶行屍 10、瘟疫術士＋莫塔里安＋行屍 10、犀牛（派對巴士）、褻瀆者、膨脹無人機、枯萎運輸者×2、騎士毀滅者（盟友）。連結：https://www.tabletopbattles.com/detachment-focus-shamblerot-vectorium',
+    desc: '來源：Goonhammer／Tabletop Battles〈Detachment Focus: Shamblerot Vectorium〉範例名單（2026-10-21 發表），選手 Innes Wilson 於 Scottish Open Team Championship（2026-10-17，鄧弗姆林，140 人，Metascribe 賽果 https://metascribe.gg/tournaments/scottish-open-team-championship/）5-0，蹣跚腐爛媒介＋腐敗典範（3 DP）・Priority Assets・戰帥莫塔里安・2000 分。編組：泰風斯＋毒瘴報喪者（再生蟲群）帶行屍 20、瘟疫術士（哀傷虹吸）帶行屍 10、瘟疫術士＋莫塔里安＋行屍 10、犀牛（派對巴士）、褻瀆者、膨脹無人機、枯萎運輸者×2、騎士毀滅者（盟友）。連結：https://www.tabletopbattles.com/detachment-focus-shamblerot-vectorium',
     lo: lo => { lo.extras = ['mortarion', 'typhus', 'blightbringer', 'poxwalkers', 'poxwalkers', 'poxwalkers', 'plaguecaster', 'plaguecaster', 'rhino', 'defiler', 'bloat_drone', 'blight_hauler', 'blight_hauler', 'knight_despoiler'];
       lo.xcfg = { poxwalkers_1: { size: 20 }, poxwalkers_2: { size: 10 }, poxwalkers_3: { size: 10 }, rhino_1: { extra: 'cb', havoc: 'add' }, defiler_1: { flamer: 'hra', hml: 'hra' }, bloat_drone_1: { arm: 'mower' }, knight_despoiler_1: { melta: 'stubber', arm1: 'bc', arm2: 'bc', shoulder: 'ruinspear' } };
       lo.warlord = 'x_mortarion_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }]; } }
@@ -1385,23 +1386,23 @@ const ENH = [
   E('runt_swarm', 'minefield', '佈雷小組', 'Minefield Detail', 10, '僅限格雷欽單位：未搭載時獲斥候 6"', tg('gretchin'), true),
   E('shoota_boyz', 'supa_glowy', '超亮亮的東西', 'Supa-glowy Fing', 25, '僅限歐克步兵（怪小子除外）：遠程獲【反步兵 4+】【毀滅性打擊】【超危險】（每把射擊後做 2 次危險擲骰）', c => isChar(c) && c.t === 'infantry' && !tg('psyker')(c)),
   E('shoota_boyz', 'targetin_squigs', '瞄準鬆鼠', "Targetin' Squigs", 20, '僅限大機械師／大佬：本單位遠程（洪流除外）射程 +3"', c => isChar(c) && (tg('warboss')(c) || tg('bigmek')(c))),
-  E('taktikal', 'kill_kommanda', '殺戮指揮官', 'Kill Kommanda', 20, '僅限大機械師／大佬步兵：在附屬單位中時獲滲透與潛行', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
+  E('taktikal', 'kill_kommanda', '殺戮指揮官', 'Kill Kommanda', 20, '僅限大機械師／大佬步兵：可帶領突擊隊；在附屬單位中時獲滲透與潛行', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
   E('taktikal', 'throat_slittas', '割喉者', 'Throat-slittas', 15, '僅限突擊隊／風暴小子單位：近戰獲【致命打擊：非怪獸／載具】', c => tg('kommandos')(c) || tg('stormboyz')(c), true),
-  E('wreckas', 'kaptins_hat', '船長帽', "Kaptin's Hat", 25, '僅限大機械師／大佬步兵：雙方部署後可重新部署至多 3 個歐克步兵單位（可進戰略預備隊）', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
-  E('wreckas', 'supa_snazz', '超時髦火力', 'Supa-snazz Dakka', 25, '僅限閃亮佬單位（本工具未收錄，待確認）', () => false, true),
+  E('wreckas', 'kaptins_hat', '船長帽', "Kaptin's Hat", 25, '僅限大機械師／大佬步兵：可帶領閃亮佬（本工具未收錄）；雙方部署後可重新部署至多 3 個歐克步兵單位（可進戰略預備隊）', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
+  E('wreckas', 'supa_snazz', '超時髦火力', 'Supa-snazz Dakka', 25, '僅限閃亮佬單位（本工具未收錄）：其噴射槍（Snazzgun）獲【速射 1】', () => false, true),
   E('big_hunt', 'glory_hog', '搶功豬', 'Glory Hog', 25, '僅限野獸獵手模型：撤退後仍可宣告衝鋒', c => isChar(c) && tg('beast_snagga')(c)),
-  E('big_hunt', 'came_from_drops', '從空投艙來的', 'It Came from da Drops', 20, '僅限騎恐龍的野獸老大（本工具未收錄，待確認）', () => false),
+  E('big_hunt', 'came_from_drops', '從空投艙來的', 'It Came from da Drops', 20, '僅限騎 Squigosaur 的野獸老大（本工具未收錄該配置）：T +1', () => false),
   E('madcap', 'mekwaaagh', '機械 Waaagh! 主腦', 'Mekwaaagh! Mastermind', 30, '僅限大機械師：本單位持續激昂', tg('bigmek')),
-  E('madcap', 'temperamental_shokka', '喜怒無常震擊砲', 'Temperamental Shokka', 20, '僅限帶震擊攻擊砲的大機械師（本工具未收錄，待確認）', () => false, true),
-  E('madcap', 'runt_maw', '強化小鬼嘴', 'Enhanced Runt-maw', 10, '僅限帶震擊攻擊砲的大機械師（本工具未收錄，待確認）', () => false, true),
+  E('madcap', 'temperamental_shokka', '喜怒無常震擊砲', 'Temperamental Shokka', 20, '僅限帶震擊攻擊砲的大機械師（本工具未收錄）：射擊階段被選為射擊時擲 D6：1＝震擊攻擊砲獲【洪流】，且本單位射擊後該模型被摧毀；2–5＝該武器 A +1；6＝該武器獲【持續命中 2】', () => false, true),
+  E('madcap', 'runt_maw', '強化小鬼嘴', 'Enhanced Runt-maw', 10, '僅限帶震擊攻擊砲的大機械師（本工具未收錄）：射擊後，選 1 個被命中的敵單位被小鬼寄生至你下回合開始，該單位 Ld -1', () => false, true),
   E('dread_mob', 'cybork_boosta', '機械加速器', 'Cybork Boosta', 10, '僅限大機械師／機械師：本模型 M +2"', c => isChar(c) && (tg('bigmek')(c) || tg('mek')(c))),
   E('dread_mob', 'dreadherder', '無畏牧者', 'Dreadherder', 30, '僅限大機械師：3" 內有友軍步行者時獲孤狼；射擊階段可讓 3" 內 1 個步行者命中擲 1 重擲至回合結束', tg('bigmek')),
   E('blitz', 'targetin_gizmos', '瞄準小玩意', "Targetin' Gizmos", 25, '僅限戰鬥馬車類：搭載大機械師時遠程獲【忽略掩體】，激昂時再獲【持續命中 1】', tg('wagon'), true),
   E('blitz', 'boss_boomer', '老大轟轟車', 'Boss Boomer', 10, '僅限戰鬥馬車類：搭載大佬時本車獲得其「威嚇激勵／繼續獵！」能力', tg('wagon'), true),
   E('kult_speed', 'smoky_gubbinz', '煙霧零件', 'Smoky Gubbinz', 10, '僅限速度狂徒單位（非飛機）：被本單位遮擋視線的目標獲掩體', tg('speed_freeks'), true),
-  E('kult_speed', 'competitive_streak', '好勝心', 'Competitive Streak', 15, '僅限死亡殺手三輪車（本工具未收錄，待確認）', () => false),
-  E('flyboyz', 'flyboss', '飛行老大', 'Flyboss', 20, '僅限歐克飛機（本工具未收錄，待確認）', () => false, true),
-  E('flyboyz', 'impulsive_recon', '衝動偵察', 'Impulsive Recon', 15, '僅限歐克飛機（本工具未收錄，待確認）', () => false, true),
+  E('kult_speed', 'competitive_streak', '好勝心', 'Competitive Streak', 15, '僅限死亡殺手三輪車（本工具未收錄）：可重擲衝鋒擲骰', () => false),
+  E('flyboyz', 'flyboss', '飛行老大', 'Flyboss', 20, '僅限歐克飛機（本工具未收錄）：該單位成為角色；每次結束 Ingress 移動時，6" 內的友軍歐克飛機與戰鬥直升機激昂至你下回合開始', () => false, true),
+  E('flyboyz', 'impulsive_recon', '衝動偵察', 'Impulsive Recon', 15, '僅限歐克飛機（本工具未收錄）：在你的第 1 個移動階段可做 Ingress 移動', () => false, true),
   E('brute_bosses', 'surly_squiggoth', '像鬆鼠象一樣暴躁', 'Surly as a Squiggoth', 25, '僅限步兵大佬：每場全軍 1 次，被摧毀的階段結束時擲 D6，2+ 以 3 血復活', c => isChar(c) && tg('warboss')(c) && c.t === 'infantry'),
   E('brute_bosses', 'brutal_kunnin', '殘暴但狡猾', "Brutal But Kunnin'", 30, '僅限大佬：近戰 D +1', c => isChar(c) && tg('warboss')(c)),
   E('brute_bosses', 'blitzboss', '閃擊老大', 'Blitzboss', 20, '僅限大佬：所搭載的運輸載具（非步行者）M +2" 並有 5+ 特保', c => isChar(c) && tg('warboss')(c)),
@@ -1442,7 +1443,7 @@ const STR = [
   S('big_hunt', 'where_ya_going', '你想去哪？（Where D\'ya Fink You\'re Going?）', 1, ['movement'], '對手移動階段，與野獸獵手交戰的敵單位撤退時。效果：必須用絕望逃脫；怪獸／載具每個交戰的野獸獵手單位多做 3 次危險擲骰。'),
   S('big_hunt', 'goaded', '被激怒（Goaded into Action）', 1, ['shooting'], '對手射擊階段敵單位射擊後。目標：失血的未交戰野獸獵手。效果：突進移動 D6"（激昂可重擲）。'),
   S('big_hunt', 'instinctive_hunters', '本能獵手（Instinctive Hunters）', 1, ['fight'], '對手肉搏階段結束。目標：戰場邊緣 6" 內未交戰的野獸獵手。效果：放回戰略預備隊。'),
-  S('madcap', 'vindictive_art', '記仇砲手（Vindictive Artillerists）', 1, ['shooting'], '你的射擊階段，機械砲被選為射擊時。效果：遠程獲【致命打擊】，或【持續命中 1】，或三者全拿但加【危險】。（Wahapedia 目前只列此 1 張，其餘待確認）'),
+  S('madcap', 'vindictive_art', '記仇砲手（Vindictive Artillerists）', 1, ['shooting'], '你的射擊階段，機械砲被選為射擊時。效果：遠程獲【致命打擊】，或【持續命中 1】，或三者全拿但加【危險】。（此分遣隊只有這 1 張計謀，已由 Tabletop Battles 評論確認）'),
   S('dread_mob', 'crazed_rampage', '瘋狂暴走（Crazed Rampage）', 1, ['fight'], '肉搏階段，敵單位以步行者（非泰坦）為目標時。效果：尚未戰鬥的模型被摧毀時擲 D6（死亡無畏 +3），4+ 可先戰鬥再移除。'),
   S('dread_mob', 'dread_power', '無畏之力（Dread Power）', 1, ['movement'], '你的移動階段。目標：1 個友軍步行者。效果：「激昂」至你下回合開始。'),
   S('dread_mob', 'stomping', '踐踏巨獸（Stomping Juggernaut）', 1, ['movement', 'charge'], '你的移動／衝鋒階段，步行者被選為移動或宣告衝鋒時。效果：獲【MOBILE】。'),
@@ -4254,13 +4255,13 @@ const CORE_NEUTRAL_V123 = {
 const DET_DETAIL_V123 = {
   dg: {
     paragons: '規則「超強毒株」（Hypervirulent Strains）：友軍 DG 角色單位傳染範圍 +3"，上限 12"。',
-    shamblerot: '規則「無盡屍潮」（Numberless Horde）：依規模在指定輪次的指揮階段，將 1 個起始兵力 10 的行屍單位加入戰略預備隊。本工具以第 2、3 輪（Incursion）／2–4 輪（Strike Force）提醒，輪次對照待確認。',
+    shamblerot: '規則「無盡屍潮」（Numberless Horde）：依規模在指定輪次的指揮階段，將 1 個起始兵力 10 的行屍單位加入戰略預備隊。輪次：Incursion 第 2、3 輪；Strike Force 第 2–4 輪；Onslaught 第 2–5 輪（本工具只提供 1000／2000 分兩種規模，沒有 Onslaught）。',
     engines: '規則「扭曲鏽蝕之魂」（Warped and Rusted Animus）：膨脹無人機（含重型枯萎發射器版）、地獄獸、枯萎運輸者獲 CONTAGION ENGINE 關鍵字；相關強化與計謀以此關鍵字為條件。',
     virulent: '規則「世界枯萎」（Worldblight）：你的指揮階段結束時，友軍 DG 控制的據點被鞏固；在你失去控制前，位在該據點範圍內的敵單位受折磨。',
     champions: '規則「多重疾病」（Manifold Maladies）：每輪開始時可從「納垢之禮」選 1 種瘟疫，取代原本的選定瘟疫至戰鬥結束。',
-    hammer: '規則「瘴氣轟炸」（Miasmic Bombardment）：每輪開始時，選距我方所有在場模型 12" 以外的敵單位，至該輪結束受折磨；可選數量依規模而定（本工具以 Incursion 1／Strike Force 2 顯示，待確認）。',
+    hammer: '規則「瘴氣轟炸」（Miasmic Bombardment）：每輪開始時，選距我方所有在場模型 12" 以外的敵單位，至該輪結束受折磨；可選數量依規模：Incursion 1 隊／Strike Force 2 隊／Onslaught 3 隊（本工具只提供前兩種規模）。',
     deathlord: '規則「致命媒介」（Deadly Vectors）：對手指揮階段，每個受折磨敵單位擲 2D6（半損以下 -1），結果 ≤6 受 D3 致命傷。',
-    tallyband: '規則「迴響腐臭」（Reverberant Rancidity）：你的 PLAGUE LEGIONS 單位在友軍 DG 單位 7" 內時獲「納垢之禮」。本工具未收錄納垢惡魔單位，相關效果待確認。',
+    tallyband: '規則「迴響腐臭」（Reverberant Rancidity）：你的 PLAGUE LEGIONS 單位在友軍 DG 單位 7" 內時獲「納垢之禮」；友軍 DG 單位在 PLAGUE LEGIONS 單位 7" 內時傳染範圍 +3"。PLAGUE LEGIONS 單位總點數上限：Incursion 500／Strike Force 1000／Onslaught 1500，且不能擔任戰帥。本工具未收錄納垢惡魔單位，因此軍表中沒有這些單位。',
     flyblown: '規則「害蟲迷霧」（Verminous Haze）：宣告戰鬥編組步驟時，選至多 2 個友軍瘟疫戰士單位獲【滲透】。'
   },
   orks: {
@@ -4276,7 +4277,7 @@ const DET_DETAIL_V123 = {
     dread_mob: '規則「試試那個按鈕！」（Try Dat Button!）：歐克步行者（泰坦級除外）被選為攻擊時，擲 1 或 2 顆 D6（重複結果重擲）：1–2＝A +1；3–4＝S +2；5–6＝AP +1。擲 2 顆時攻擊後做 1 次危險擲骰。',
     blitz: '規則「勢不可擋」（Unstoppable Momentum）：友軍 WAGON 單位可重擲衝鋒；衝刺時可把衝刺擲骰改為 6。',
     kult_speed: '規則「腎上腺素成癮」（Adrenaline Junkies）：戰鬥摩托獲 BATTLELINE；速度狂徒衝刺／撤退後遠程獲【突擊】至回合結束，且仍可宣告衝鋒。本工具未收錄速度狂徒單位。',
-    flyboyz: '規則「空中瘋子」（Skyborne Loons）：歐克飛機不計入戰略預備隊分數上限；飛機／死亡直升機激昂時遠程命中 +1。本工具未收錄飛機。',
+    flyboyz: '規則「空中瘋子」（Skyborne Loons）：歐克飛機不計入戰略預備隊分數上限；飛機／戰鬥直升機激昂時遠程命中 +1。本工具未收錄飛機。',
     brute_bosses: '規則「硬如鐵釘」（’Ard as Nails）：友軍大佬模型被摧毀時，若本階段尚未戰鬥，擲 D6（激昂 +1），3+ 則先不移除，戰鬥後或階段結束時才移除。',
     wurrband: '規則「大 Waaagh! 之力」（Powers of da Waaagh!）：友軍歐克靈能者的【靈能】攻擊 S +1，本單位（或搭載其中）每 5 名模型再 +1。並獲兩項靈能（各為靈能等級 1，擲 D6，擲 1 則本單位戰震）：莫克之吼（移動階段：12" 內 1 個非怪獸／載具敵單位做戰震擲骰，本單位每 10 名模型 -1）；暴力幻象（肉搏階段開始：本單位獲先攻）。'
   }
@@ -4357,7 +4358,7 @@ const AB_GLOSS_V123 = {
     ork_fix_armour: _UAB('修好裝甲（Fix Dat Armour Up）', '修好裝甲', '每場 1 次：你的指揮階段本單位回復 3 血。', '來源：超重裝甲大機械師。', ''),
     ork_more_dakka: _UAB('更多火力（More Dakka）', '更多火力', '本單位遠程獲【忽略掩體】；激昂時再獲【持續命中 1】。', '來源：超重裝甲大機械師。', ''),
     ork_kff: _UAB('客製力場（Kustom Force Field）', '客製力場', '本單位對遠程攻擊有 4+ 特保。', '來源：超重裝甲大機械師（裝備客製力場時）。', ''),
-    ork_waaagh_energy: _UAB('Waaagh! 能量（Waaagh! Energy・靈能等級 1）', 'Waaagh! 能量', '靈能等級 1：每輪可使用總等級不超過 1 的靈能能力。', '怪小子的靈能能力（皆為等級 1，使用時擲 D6，擲出 1 本單位戰震）：<br>・大跳躍（每輪全軍 1 次）：你的移動階段，本單位未戰震時使用，放入戰略預備隊並獲【深度打擊】。<br>・戰爭之路：肉搏階段被選為戰鬥時使用，本單位近戰造傷擲 1 可重擲，並獲【靈能】。<br>擲出 1 時效果是否仍生效依 Wahapedia 條列解讀為「仍生效」（待確認）。來源：怪小子。', ''),
+    ork_waaagh_energy: _UAB('Waaagh! 能量（Waaagh! Energy・靈能等級 1）', 'Waaagh! 能量', '靈能等級 1：每輪可使用總等級不超過 1 的靈能能力。', '怪小子的靈能能力（皆為等級 1，使用時擲 D6，擲出 1 本單位戰震）：<br>・大跳躍（每輪全軍 1 次）：你的移動階段，本單位未戰震時使用，放入戰略預備隊並獲【深度打擊】。<br>・戰爭之路：肉搏階段被選為戰鬥時使用，本單位近戰造傷擲 1 可重擲，並獲【靈能】。<br>擲出 1 時該靈能仍然生效，但單位會戰震；戰震中的單位不能再使用靈能（Tabletop Battles Codex Orks 評論確認）。來源：怪小子。', ''),
     ork_crude_surgery: _UAB('粗糙手術（Crude Surgery）', '粗糙手術', '你的指揮階段，本單位回復 3 血。', '來源：痛苦小子。', ''),
     ork_red_bit: _UAB('抓住那紅色的（Catch Dat Red Bit）', '抓住那紅色的', '每場 1 次：使用粗糙手術時，額外回復 D3 血。', '來源：痛苦小子。', ''),
     ork_kustom_dakka: _UAB('客製火力（Kustom Dakka）', '客製火力', '本單位遠程獲【忽略掩體】。', '來源：機械師。', ''),
@@ -4411,8 +4412,450 @@ function splitAbV123(fid, label) {
 // 非鈦陣營詞典組裝：核心子集 → 通用改寫 → 共用新增 → 陣營包 → 單位技能 → 分遣隊／強化／計謀
 function assembleGlossV123(g, fid, fp) {
   Object.keys(CORE_NEUTRAL_V123).forEach(k => { if (g[k]) g[k] = Object.assign({}, g[k], CORE_NEUTRAL_V123[k]); });
-  return Object.assign(g, KW_GLOSS_V12, GLOSS_V123_SHARED, fp.glossary, AB_GLOSS_V123[fid] || {}, buildDetGlossV123(fp, fid));
+  Object.assign(g, KW_GLOSS_V12, GLOSS_V123_SHARED, fp.glossary, AB_GLOSS_V123[fid] || {}, buildDetGlossV123(fp, fid));
+  return applyTipsV124(g, fid, fp);
 }
+
+// ==========================================
+// v12.4：戰術提示（取代 v12.3 的通用提示）＋資料來源連結＋傾向
+// 提示為自行改寫，依據 Tabletop Battles（Goonhammer）評論與 Wahapedia 第 11 版規則；沒有可靠來源者不寫或標明限制
+// ==========================================
+const TIPS_V124 = {
+ "dg": {
+  "det_paragons": "1 DP。友軍 DG 角色單位傳染範圍 +3\"（上限 12\"），第 1 輪就有 6\"，讓行屍或步兵帶隊更容易標記敵人；莫塔里安也吃加成。評論指出可與傳染勇士搭配。",
+  "enh_rejuv_swarm": "非終結者步兵專用，S 高於本單位 T 的攻擊造傷 -1。評論看好給瘟疫戰士增厚，更看好給 20 隻行屍（T4，常被 3+ 命中造傷）。",
+  "enh_hybrid_pox": "步兵專用，每場全軍 1 次，指揮階段多加 1 種瘟疫（共 2 種）。評論認為 40 分偏貴：「-1 保護」那種瘟疫通常就夠用；可與傳染勇士的「豐饒吞噬器」疊出三種效果。",
+  "strat_territorial": "指揮階段開始，角色單位 OC +1（回合結束）。評論稱非常強：20 隻行屍或死亡裹屍布終結者、瘟疫戰士都能一口氣搶下據點；對手回合也能使用。",
+  "strat_aggravus": "射擊階段，敵單位偵測範圍 +6\"，讓它在更遠處也被標記。評論認為使用機會有限，主要在行屍超出火力覆蓋、要靠褻瀆者或騎士開火時有用。",
+  "strat_simul_contam": "角色開始行動時仍可射擊。評論認為只在需要進行行動（如搶點／抽到特定任務）時才有價值，適合惡毒瘟疫術士或瘟疫戰士。",
+  "det_shamblerot": "2 DP。每到指定輪次的指揮階段，把新的 10 人行屍加入戰略預備隊（Incursion 第 2、3 輪；Strike Force 第 2–4 輪；Onslaught 第 2–5 輪），行屍成為戰線單位。評論建議搭腐敗典範，用行屍當保護褻瀆者與莫塔里安的肉盾與搶點人員。",
+  "enh_witherbone": "僅限毒瘴報喪者；帶領行屍時，單位 OC +1，戰震與領導力檢定 +1。評論指出 2 OC 的行屍很適合守據點；但若你的計畫是拿 20 人行屍替褻瀆者吃傷，就不是你要的。",
+  "enh_lord_pox": "讓所帶單位在戰略預備隊進場時視為第 3 輪，能在更早回合出現；評論認為你多半不會太早從預備隊拿出行屍，價值有限。",
+  "enh_sorrowsyphon": "瘟疫術士專用：瘟疫之風 D +1，但每次使用後 D3 名護衛被摧毀（無法選擇不扣）。D3+1 傷害很可觀；注意對從運輸載具射擊的那把武器無效。",
+  "enh_talisman_burgeoning": "所帶單位的行屍 T +1（T5）。評論提醒 11 版標準武器 S 提高，T5 更難處理；但 20 隻大單位原本就是為了吃傷，成本取捨需自己衡量。",
+  "strat_grip_pox": "被敵人選中時，攻擊後每隻被殺行屍擲 D6，6 對攻擊方造成 1 致命傷（致命傷殺死模型可補回行屍）。評論認為平均回收很少，只在大量傷亡時才有價值。",
+  "strat_smeared_filth": "行屍單位被殺時，選一個攻擊它的敵單位，受折磨直到戰鬥結束。懲罰衝進行屍滲透屏障的敵人，讓他們持續被傳染範圍壓制。",
+  "strat_gnawing_hunger": "指揮階段，行屍單位 M +1、近戰 A 與 S +1。評論認為「M +1」才是重點（毒瘴報喪者帶隊後 7\"），近戰數值只是附送；【致命打擊】加上骨顫熱病 -1 保護也能打得出奇多。",
+  "strat_hidden_dead": "僅限未附屬角色、位於戰略預備隊的行屍，移動階段增援步驟時獲深度打擊；不能與「行屍之主」同用。用來把備用行屍丟到據點或行動位置。",
+  "strat_shock_horror": "任何 DG 單位衝鋒結束後，交戰敵單位各做戰震檢定 -1。若再加上瘟疫戰士或死亡裹屍布的 -1 Ld 光環更可靠；用在能直接奪走對手 VP 或封住計謀的時機。",
+  "strat_shambling_wall": "被射擊時用，把攻擊改由 3\" 內可見的行屍承受。評論點名保護莫塔里安與褻瀆者；行屍必須對攻擊者可見（不是潛伏）。評論也指出 11 版「先擲保護再分配傷害」讓這招與計謀文字有爭議，使用前請與對手確認裁法。",
+  "det_engines": "1 DP。膨脹無人機、地獄獸、枯萎運輸者成為「傳染引擎」，遠程獲【突擊】。評論稱這是「極好」的分遣隊：強化你本來就會帶的載具，也是拿 Reconnaissance 傾向的來源之一。2026-08 更新後莫塔里安之錘不再與它互斥，可一起帶。",
+  "enh_woe_reaper": "傳染引擎單位升級：戰鬥後 1 名模型回 D3 血。評論認為最適合肉厚的割草型膨脹無人機。",
+  "enh_lancet": "地獄獸或枯萎運輸者升級，獲得【MOBILE】。評論認為這是讓地獄獸可玩的關鍵：能穿牆靠近，躲起來再出手。",
+  "strat_fresh_vectors": "射擊或肉搏階段，傳染引擎造傷擲 1 可重擲（本階段）。小而穩的增傷，用在關鍵一輪。",
+  "strat_bloodrust": "傳染引擎射擊時選可見敵單位受折磨至攻擊完畢。評論稱非常適合帶「骨顫熱病」的列表：遠距就先 -1 T 與 -1 Sv。",
+  "strat_soulrot_flux": "敵單位從傳染引擎撤退時擲 D6，1＝1 致命傷；2–5＝D3；6＝3。評論認為情境性，但敵人被打到剩 1–2 血的載具時可能收掉它。",
+  "det_flyblown": "1 DP。宣告戰鬥編組時，選至多 2 個瘟疫戰士單位獲【滲透】；評論認為比舊版「斥候」強，可準備第 1 回合衝鋒，但要找對位置，後手時容易在動手前就被打掉。可與帶領瘟疫戰士的角色（如傳染勇士）搭配。",
+  "enh_murmuration": "瘟疫戰士單位升級：目標位於友軍傳染範圍內時，造傷擲 1 可重擲。評論稱非常好，幾乎等於近戰全時重擲造傷 1；最好放在大單位（含角色）上。",
+  "enh_plagueveil": "瘟疫戰士單位升級：偵測範圍 -3\"。評論認為較不實用：滲透的瘟疫戰士本來就在敵人面前，這招更適合待在後場的單位，但後場更該用行屍。",
+  "strat_nauseating": "肉搏階段開始，交戰的瘟疫戰士選 1 個交戰敵單位做戰震 -1。若帶絕望圖騰（敵人 6\" 內 Ld -1），總共 -2 更有效；可以關掉對手的計謀。",
+  "strat_droning_horror": "射擊階段，瘟疫戰士命中擲 1 可重擲，半射程內造傷擲 1 也可重擲。評論認為增益有限，加上瘟疫戰士射擊偏弱，只是偶爾使用。",
+  "strat_eye_swarm": "瘟疫戰士遠程獲【近距離】。評論稱這是「純火力」：被纏住時直接開槍殺出一條路。",
+  "det_virulent": "3 DP。指揮階段結束時鞏固我方控制的據點；敵單位進入該據點範圍時受折磨。需要獨占 3 DP，適合想用單一強力分遣隊搭配莫塔里安與終結者的列表。",
+  "enh_daemon_weapon": "近戰命中 5+ 即暴擊，10 分很便宜。最適合已有【致命打擊】或【持續命中】的近戰角色（如傳染領主），暴擊機率從 1/6 提高到 1/3。",
+  "enh_furnace": "近戰武器 S 與 A 各 +1 並獲【毀滅性打擊】。給近戰輸出單一武器的角色（如傳染領主、納垢惡魔親王）增加傷害；要留意是「一把武器」。",
+  "enh_arch_contaminator": "所屬單位在我方控制的據點範圍內時，近戰與遠程造傷可重擲。適合在據點上固守的角色與其附屬單位（如膿瘡領主帶瘟疫戰士）。",
+  "enh_revolting_regen": "持有者獲忽略痛苦 5+。放在已很肉的角色（如納垢惡魔親王）身上，效果等於多一層血量。",
+  "strat_putrid_det": "載具／怪獸被摧毀時使用，不擲骰直接造成致命毀滅傷害，且被傷害的敵單位受折磨至你下回合開始。適合把垂死的載具或怪獸推進敵陣，或即將被拿掉的大目標時順手帶走一片。",
+  "strat_disgust_resil": "2CP，敵人射擊或肉搏階段選定目標後，本單位所受攻擊 D -1。對多傷害武器最有效，常見用法是給莫塔里安或死亡裹屍布。",
+  "strat_plaguesurge": "2CP，指揮階段以戰帥為目標，全軍傳染範圍 +3\" 至你下次指揮階段開始。需要多一點範圍才能標記關鍵目標（例如深度打擊目標）。",
+  "strat_leechspore": "指揮階段，已失血的 DG 模型選 3\" 內敵單位，按失血數擲 D6，每個 5+ 造 1 致命傷並回 1 血（各最多 6）。模型被打殘後反擊，對莫塔里安或納垢惡魔親王特別有威力。",
+  "strat_overwhelming_gen": "射擊階段開始，選 1 個可見敵單位，本階段友軍 DG 射擊它時可重擲攻擊次數骰。適合可變攻擊數武器多的列表（枯萎發射器、爆破武器）。",
+  "strat_creeping_blight": "尚未射擊的 DG 步兵遠程攻擊受折磨目標時可重擲命中與造傷。可以讓一個單位針對你已標記的目標達到很高輸出。",
+  "det_champions": "2 DP。每輪開始時可改選一種瘟疫作為全軍選定瘟疫；適合想在戰鬥中針對不同對手切換「-1 保護」與其他效果。2026-08 更新後不再帶 FLYBLOWN 標籤，可以與蠅群大軍同時使用。",
+  "enh_final_ingredient": "腐化生物學家專用：每場 1 次，擊殺角色後選 1 種瘟疫，受折磨敵單位額外承受。需要有機會擊殺敵角色時才有價值。",
+  "enh_visions_virulence": "瘟疫術士專用：被其「瘟疫落塵」削弱的敵單位同時視為受折磨，可讓傳染範圍外的目標也承受瘟疫效果。",
+  "enh_needle_nurgle": "瘟疫軍醫專用（本工具未收錄該單位）：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個），讓帶領的單位更耐耗。",
+  "enh_cornucophagus": "膿瘡領主專用：宣告編組時選 1 種瘟疫，其傳染範圍內敵單位額外承受。可與腐敗典範的「混種瘟疫宿主」疊加，共有三種效果。",
+  "strat_blessings_filth": "射擊或肉搏階段，尚未行動的 DG 附屬單位命中擲 5+ 即暴擊。適合已有【致命打擊】或【持續命中】的單位。",
+  "strat_malig_magnified": "2CP，攻擊低於起始兵力的目標時可重擲命中與造傷。針對已受損的敵單位收割。",
+  "strat_grotesque_fort": "被攻擊時，附屬單位本階段 T +2。用在被集火的瘟疫戰士，可以讓 S 的門檻大幅提高。",
+  "strat_rabid_infusion": "肉搏階段開始，含 2 名角色的 DG 單位獲先攻。用在預期被衝鋒或要搶先揮拳的角色大組。",
+  "strat_mobile_vector": "移動階段增援步驟前，未帶領單位的角色加入 2\" 內可帶領的友軍。用來臨時把角色塞進最需要的單位。",
+  "strat_deaths_heads": "射擊階段，未交戰、未射擊的腐化生物學家選 8\" 內可見非載具敵單位，承受所有瘟疫至你下回合開始。用來疊滿減益，之後交給其他單位處理。",
+  "det_hammer": "2 DP。每輪開始，選距我方所有模型 12\" 以外的敵單位受折磨至輪結束（Incursion 1 隊、Strike Force 2 隊）。常見搭法是毒疫領主標記＋載具射擊（10 版時期評論）；2026-08 更新後不再帶 ENGINES 標籤，可與傳染引擎同時使用。",
+  "enh_eye_affliction": "所屬單位對受折磨敵單位遠程獲【忽略掩體】。放在常被要求越過掩體的單位（如枯萎領主）上最合適。",
+  "enh_bilemaw": "瘟疫術士專用：射擊階段開始時，瘟疫之風射程 +12\"（本階段）。拿來打更遠的目標，需要自己在場上射擊才有價值。",
+  "enh_shriekworm": "每輪 1 次，所屬單位可用 0CP 施放「警戒射擊」。適合警戒射擊本來就容易命中的單位（10 版評論點名死亡裹屍布）。",
+  "enh_tendrilous": "毒疫領主專用：3\" 內有友軍 DG 載具時獲孤狼，且那些載具遠程攻擊持有者可見目標時造傷擲 1 可重擲。讓領主可以在更開放處當觀測手；通常是此分遣隊的首選。",
+  "strat_blighted_land": "2CP，移動階段結束選 24\" 內可見地形，敵單位在其 3\" 內時受折磨至你下回合開始。適合敵人聚集在地形周圍時，搭配大範圍武器。",
+  "strat_relentless_grind": "載具一般／衝刺／衝鋒移動可穿過地形。此分遣隊的招牌，褻瀆者與地獄獸穿牆都靠它。",
+  "strat_drawn_despair": "射擊階段，攻擊對手部署區內可見敵單位（飛機除外）可重擲命中。適合第 1、2 輪壓制後排搶點單位。",
+  "strat_font_filth": "射擊階段，載具遠程武器獲【突擊】。需要多出一點射程或繞過轉角視線時使用。",
+  "strat_eyestinger": "對手指揮階段，選可見據點，範圍內受折磨敵單位做戰震檢定。在戰震步驟前使用，對手就無法用「瘋狂勇氣」自動通過；可以讓對手無法使用計謀。",
+  "strat_stinking_mire": "對手衝鋒階段開始，選 12\" 內可見敵單位，其衝鋒擲骰 -1（2026-08 更新後改為單一單位）。用於保護據點或載具。",
+  "det_deathlord": "2 DP。對手指揮階段，每個受折磨敵單位擲 2D6（半損 -1），≤6 受 D3 致命傷。評論指出與腐敗典範同用時傳染範圍 +3\"，致命傷的範圍也更遠。",
+  "enh_face_death": "終結者專用：肉搏階段開始時，與所屬單位交戰的敵單位都要做戰震檢定。配合死亡裹屍布的 -1 Ld 光環更可靠。",
+  "enh_vile_vigour": "終結者專用：帶領時單位 M +1\"，並可重擲衝刺。",
+  "enh_warprot": "終結者專用：每場 1 次，對手回合結束時若未交戰，可回到戰略預備隊，之後再重新進場。可避開對手之後的回合火力。",
+  "enh_helm_fly_king": "終結者專用：帶領時，只有 18\" 內的攻擊模型能以遠程攻擊選此單位。壓縮對手遠距火力。",
+  "strat_blooming_pest": "任何階段開始，DG 終結者單位傳染範圍 +3\"（本階段）。適合需要在回合開始擴大標記範圍、或讓死亡領主之選的致命傷範圍更大時使用。",
+  "strat_grim_reapers": "肉搏階段，尚未戰鬥的終結者攻擊非怪獸／載具時可重擲命中。",
+  "strat_undying_spite": "肉搏階段被選為目標時，未戰鬥的模型被摧毀時 4+ 可先反擊再移除。用來讓被集火的終結者仍然能揮拳。",
+  "strat_signal_pox": "指揮階段，毒疫領主選 30\" 內可見據點，範圍內敵單位受折磨至你下回合開始。適合遠距標記敵人持有的據點。",
+  "strat_mortarion_teach": "射擊階段，尚未射擊的終結者遠程武器獲【突擊】與【重型】；重型的效果依第 11 版核心規則。",
+  "strat_sickening_impact": "衝鋒階段，終結者結束衝鋒後，選交戰的敵單位，每名交戰模型擲 D6，2+ 造成 1 致命傷（最多 6 顆骰）。人數夠多的單位才能用滿。",
+  "det_tallyband": "2 DP。可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7\" 內互相增益（DG 傳染範圍 +3\"）。本工具未收錄惡魔單位。",
+  "enh_beckoning_blight": "惡魔軍團在持有者 12\" 內深度打擊時，可距敵 6\"（取代 8\"）。給納垢惡魔進場更貼近的落點；需要惡魔單位，本工具未收錄。",
+  "enh_fell_harvester": "持有者近戰武器 A +2，10 分很便宜。放在有大量近戰攻擊的 DG 角色身上。",
+  "enh_entropic_knell": "大不潔者專用（本工具未收錄）：對手指揮階段的戰震步驟，6\" 內低於起始兵力的敵單位做戰震檢定 -1，可壓低對手的搶分與計謀使用。",
+  "enh_tome_blessings": "瘟疫術士專用：12\" 內惡魔軍團單位戰震檢定 +1；通過時回 D3 血（戰線單位則可改為歸還至多 D3 個被摧毀模型）。需要惡魔單位，本工具未收錄。",
+  "strat_persistent_pests": "納垢小魔單位被摧毀時，以完整兵力重新加入戰略預備隊（每場 1 次）。需要惡魔單位。",
+  "strat_clutching_corr": "肉搏階段，尚未戰鬥的 DG 單位攻擊與惡魔軍團交戰中的敵單位時可重擲命中。",
+  "strat_all_is_rot": "射擊階段，交戰的惡魔軍團單位可讓敵方不被視為交戰；敵模型失血時擲 D6，5+ 本單位受 1 致命傷。需要惡魔單位。",
+  "strat_fleshy_aval": "移動或衝鋒階段，惡魔軍團怪獸可水平穿過地形。需要惡魔單位。",
+  "strat_avatars_decay": "射擊階段，惡魔軍團單位 6\" 內的敵單位受折磨。需要惡魔單位。",
+  "strat_mireslick": "對手移動階段，非怪獸／載具敵單位從交戰的惡魔軍團撤退時，需通過 Ld 檢定，失敗則原地不動。需要惡魔單位。"
+ },
+ "orks": {
+  "det_war_horde": "3 DP 的萬用底盤：全軍近戰【持續命中 1】，附 6 個通用計謀，不必煩惱 1 DP 的搭配。評論認為它適合任何歐克收藏，但沒有特定分遣隊那種爆發力。",
+  "enh_headwoppa": "只在本回合有衝鋒時 +1 AP，適合會衝鋒的大佬／超重裝甲大佬。屬於穩定但不搶眼的加成。",
+  "enh_boss_watchin": "每場全軍 1 次，在移動階段讓持有者單位激昂至下回合開始；適合需要在關鍵回合吃到激昂加成的單位。",
+  "enh_kunnin_brutal": "撤退後仍可射擊與衝鋒；單位被纏住卻沒被打死時，可以脫離再反咬一口。",
+  "enh_follow_me": "M +2\"，小子單位拿到後變 8\" 移動，衝刺與衝鋒的起跳點更靠前。",
+  "strat_breakin_heads": "任何階段都能用：附屬步兵被戰震時 1CP 解除，代價是 D3 致命傷；對付自家靈能者擲 1 戰震特別實用。",
+  "strat_hit_harder": "近戰補【致命打擊】，與分遣隊的【持續命中 1】疊加，命中 6 同時產生自動造傷與額外命中。",
+  "strat_orks_never_beaten": "被敵人選為目標後使用：倒下的模型 4+（激昂 3+）先反打再移除。比舊版弱但便宜，留給被衝鋒的大單位；泰坦級不能用。",
+  "strat_mow_em_down": "非步行者的歐克載具衝鋒後近戰獲【劈砍 1】（已有則 +1）；步行者（如 Deff Dread）不能用，戰鬥馬車是較合適的目標。",
+  "strat_fungus_fuel": "移動階段騎乘／載具 M +2\"；用在鬆鼠豬小子可讓衝鋒範圍大幅拉長。",
+  "strat_close_range_dakka": "射擊階段遠程獲【速射 1】（已有則 +1）；配合卡車、戰鬥馬車的射擊甲板，連車內的閃亮佬也能吃到。",
+  "det_green_tide": "大量小子的標準底盤：小子近戰持續命中 1，其他歐克步兵衝鋒時獲【致命打擊：非怪獸／載具】；幾乎能與任何分遣隊搭配，Tabletop Battles 預期會頻繁出現。",
+  "enh_showoff": "步兵模型近戰 A +1（單位 11+ 模型則 +2）。放在大佬身上，再配「無拘殺戮」，衝鋒時可以打出 12 次攻擊。",
+  "enh_ardboyz": "小子單位升級為 4+ 護甲；強化名額與點數有餘時再選。",
+  "strat_unbridled_carnage": "小子衝鋒後近戰 A +1，疊在持續命中與致命打擊上；與「兇猛愛現鬼」同用最兇。",
+  "strat_mob_mentality": "戰震步驟開始時，由 13 人以上的步兵讓 12\" 內一個可見歐克單位自動通過戰震；CP 夠時一回合可以保兩個關鍵單位。",
+  "strat_ere_we_go": "小子／野獸獵手小子衝刺 +2，確保 Waaagh 回合的衝鋒接得上。",
+  "det_bully_boyz": "給頭目與超重裝甲頭目的專屬底盤：近戰持續命中 1，三個計謀（先反打、重擲命中、減傷）都鎖定這兩種單位。評論看好超重裝甲頭目的減傷＋先反打組合；常搭 Brute Bosses、Green Tide，也可用 Blitz Brigade 的「準備好的打手」從戰鬥馬車下車打。",
+  "enh_wimp_kickaz": "被你的頭目纏住的敵單位撤退時只能走「絕望逃脫」。效果有趣，但評論認為強化名額通常有更好的去處。",
+  "enh_tellyporta_boss": "超重裝甲角色專用：讓整個單位獲深度打擊，可帶超重裝甲頭目空降；再配合納茲德雷格也能有兩個空降團。",
+  "strat_too_arrogant": "被敵人選為目標後使用：倒下的頭目 4+（激昂 3+）先反打再移除；讓被衝鋒的超重裝甲頭目也能輸出。",
+  "strat_armed_teef": "射擊或肉搏時，頭目／超重裝甲頭目重擲命中 1（激昂則全部重擲）。",
+  "strat_hulking_brutes": "對手射擊時使用：S 大於本單位 T 的攻擊 -1 造傷；多花 1CP 改成一律 -1 造傷。評論稱它是極佳的防禦計謀。",
+  "det_runt_swarm": "格雷欽成為戰線單位，衝刺與撤退後仍能做行動（搶點）。幾乎每份歐克軍表都會帶格雷欽，最後 1 DP 沒處放時可當補位；也是取得 Priority Assets 傾向的來源之一。",
+  "enh_extra_sneaky": "偵測範圍 -3\"（預設 12\" 變 9\"）；強化名額與點數有餘時再選。",
+  "enh_minefield": "未搭載時獲斥候 6\"，可把格雷欽大隊或小隊推前卡位、搶點，評論認為只要走這個分遣隊很可能至少拿一次。",
+  "strat_infested": "格雷欽被摧毀時 2CP 補一隊相同單位到戰略預備隊（全軍每場 1 次限制）；20 隻的大隊最划算，可以放心前壓卡位。",
+  "strat_scarper": "反應式移動：單位 D6\"，附屬單位固定 6\"。Runtherd 只要 10 分，帶領更穩；可與「格外鬼祟」搭配脫離射程。",
+  "strat_grot_shields": "對手射擊你的歐克步兵（非格雷欽）、且 3\" 內有格雷欽時，命中會改成對格雷欽的致命傷。拿來保護閃亮佬與加茲古爾很有效；同階段用過後，該格雷欽單位無法再用「蟲滿戰區」。2026-11-05 世錦賽規則更新釐清了由對手逐一選擇命中。",
+  "det_shoota_boyz": "給歐克步兵的射擊底盤：遠程獲【突擊】，激昂時射程 +3\"。評論認為它是最適合「外加」到任何組合的分遣隊，幾乎與所有歐克分遣隊都能搭配。",
+  "enh_supa_glowy": "遠程獲【反步兵 4+】【毀滅性打擊】與「超危險」（做 2 次危險擲骰）。最強的用法是裝在超重裝甲大機械師、配傳送爆破砲或客製大爆破砲，一次打出大量高傷害攻擊（會帶來 4 次危險擲骰，可靠「修好裝甲」回血吸收自傷）。",
+  "enh_targetin_squigs": "持有者單位遠程射程 +3\"（洪流除外）。多一點射程而已，評論認為沒有突破關鍵距離，可有可無。",
+  "strat_kustom_dakka": "歐克步兵射擊時對非怪獸／載具造傷 +1，常把 4+ 造傷變 3+ 或 2+；頭目、閃亮佬最吃這招。",
+  "strat_glowin_dakka": "目標在 9\" 內時 AP +1。配靈能幫的靈能者深度打擊進場（距離 8\" 以外、9\" 以內）可以一次吐出大量 AP-1 的攻擊。",
+  "strat_never_enough": "遠程獲【持續命中 1】；與致命打擊疊加是舊「更多火力」的味道，最通用的一招。",
+  "det_taktikal": "偏輔助的底盤，不當主軸：讓風暴小子成戰線，小子／突擊隊／風暴小子撤退後仍可宣告衝鋒。多搭 Green Tide 提升小子殺傷，或拿來給突擊隊與風暴小子補搶點。",
+  "enh_kill_kommanda": "步兵大佬或大機械師可帶領突擊隊，並在帶隊時獲滲透與潛行。可用大佬做開局突襲，或用超重裝甲大機械師配客製力場與治療，組成難纏的騷擾單位。",
+  "enh_throat_slittas": "突擊隊／風暴小子近戰獲【致命打擊：非怪獸／載具】。評論認為效果普通，這兩種單位進入近戰後常撐不久。",
+  "strat_dubious_restraint": "移動階段開始或結束時，鞏固一個小子／突擊隊／風暴小子控制的據點；移動階段結束時使用最划算。",
+  "strat_mind_mission": "小子／突擊隊／風暴小子衝刺或撤退後仍可做行動；偶爾使用的「保險」，不必全軍常駐。",
+  "strat_backs_turned": "對手移動階段結束時，剛開始時處於交戰的小單位可一般移動 6\"。可脫離，也可壓近敵人準備英勇介入。",
+  "det_wreckas": "給閃亮佬、破壞小子、坦克殺手的底盤：其中一隊或其目標在據點範圍內時，三種單位命中 1 可重擲。評論指出特別適合帶大機械師（已有【忽略掩體】）的射擊小隊，以及加上頭目／大佬的破壞小子；閃亮佬是整套的亮點。",
+  "enh_kaptins_hat": "讓步兵大佬／大機械師能帶領閃亮佬，並可在部署後重新部署 3 個歐克步兵單位。評論看好超重裝甲大機械師（4+ 對遠程特保＋回血）、超重裝甲大佬（11 人單位吃滿衝擊傷害），以及讓閃亮佬變成野獸獵手的野獸老大。",
+  "enh_supa_snazz": "閃亮佬單位升級：噴射槍獲【速射 1】。走這個分遣隊的閃亮佬幾乎都會拿，36\" 遠距擊殺模式尤其受益；沒有帶領袖「帽子」玩花招的單位都可以加。",
+  "strat_drive_by": "搭載單位使用射擊甲板時，借出的武器全部命中 +1；閃亮佬或坦克殺手坐卡車是主力用法，偶爾也能給頭目。",
+  "strat_grab_it": "射擊後可一般移動 6\" 並結束在據點範圍內（本回合不能衝鋒）。只要有 1 名模型在範圍內即可，可把大部分模型躲到地形後、留 1 名犧牲者；也可純粹拿來脫離。",
+  "strat_gun_crazy": "被敵人射擊命中後，坦克殺手或閃亮佬可立刻對該敵單位做一次一般射擊。只要 1CP，讓對手不敢慢慢磨閃亮佬，評論稱極強。",
+  "det_big_hunt": "以野獸獵手為核心：攻擊怪獸／載具 AP +1（含射擊，別忘了獵手戰車與殺手戰車也是野獸獵手）。與 Green Tide、Blitz Brigade 搭配，後者的「準備好的打手」可讓戰車下車後衝鋒。",
+  "enh_glory_hog": "野獸獵手撤退後仍可宣告衝鋒；適合放在隨時要脫離再進場的單位上。",
+  "enh_came_from_drops": "野獸老大（騎 Squigosaur）專用，T +1 變 T10，讓他更耐打。（本工具未收錄此單位）",
+  "strat_where_ya_going": "敵人從野獸獵手單位撤退時用：必須走絕望逃脫；若是怪獸／載具，每個交戰的野獸獵手單位額外造成 3 次危險擲骰（戰震時 -1）。對付被你黏住且已受傷的大目標特別嚇人。",
+  "strat_goaded": "對手射擊後，一個失去血量且未交戰的野獸獵手單位可突進 D6\"（激昂可重擲）。任何野獸獵手單位都能用，包括殺手戰車。",
+  "strat_instinctive_hunters": "對手戰鬥階段結束時，在戰場邊緣 6\" 內、未交戰的野獸獵手單位可放回戰略預備隊，之後再空降；任何野獸獵手單位皆可。",
+  "det_madcap": "只針對大機械師、機械砲、莫卡納特與瓦茲邦噴射機：全部攻擊打同一目標時一定要擲「不可預測的天才」（不是可選）。1 的結果可能給對手 4+ 特保，目標若本來就有特保就損失不大。常與 Wreckas、射手小子、無畏暴徒搭配。",
+  "enh_mekwaaagh": "大機械師專用，持有者單位永遠激昂；所有角色大機械師的「更多火力」在激昂時多一點【持續命中 1】，搭坦克殺手也很合適。",
+  "enh_temperamental_shokka": "震擊攻擊砲大機械師專用。射擊前擲 D6：1＝震擊砲變【洪流】並在射擊後被摧毀；2–5＝A +1；6＝【持續命中 2】。評論認為就算偶爾賠掉大機械師，臨死也能用洪流模式開一砲，整體划算。",
+  "enh_runt_maw": "震擊攻擊砲大機械師專用。射擊後選 1 個被命中的敵單位被小鬼寄生，至你下回合開始 Ld -1。被寄生的是「被命中的任一單位」，不必是大機械師本人打中的。",
+  "strat_vindictive_art": "只給機械砲：射擊時選【致命打擊】、【持續命中 1】，或三者全開（致命打擊＋持續命中＋危險）。評論建議敢賭的人直接選第三項。",
+  "det_dread_mob": "給歐克步行者（泰坦級除外）的底盤：攻擊時擲 1 或 2 顆 D6 拿 A+1／S+2／AP+1，擲 2 顆需做危險擲骰。與 Madcap Meks 搭配最自然，因為兩者都強化大機械師與步行者。",
+  "enh_cybork_boosta": "大機械師／機械師本人 M +2\"，只加給持有者而不是整個單位；想讓機械師跟上步行者時再考慮。",
+  "enh_dreadherder": "大機械師專用。3\" 內有友軍步行者時獲孤狼，射擊階段可讓一個 3\" 內步行者命中擲 1 重擲至回合結束。Dakkarig 也算角色，可以自己選自己；重擲持續到回合結束，也可用在要射擊又要戰鬥的單位。",
+  "strat_crazed_rampage": "被攻擊時使用，步行者倒下後 4+ 先反打（Deff Dread 額外 +3，等於一定成功）；對 Killa Kan 只算擲硬幣。泰坦級不可用。",
+  "strat_dread_power": "移動階段讓任何歐克步行者激昂至你下回合開始：1CP 就能獲得衝刺後衝鋒與 5+ 特保，評論認為單這一招就很強。",
+  "strat_stomping": "步行者要穿越牆壁時用，移動或宣告衝鋒時獲得 MOBILE；屬於需要時才用的實用招。",
+  "det_blitz": "給戰鬥馬車／重砲馬車（WAGON）的底盤：重擲衝鋒、衝刺直接當 6\"，讓車載單位第 1 回合就能到達。評論認為它是「為其他組合補強」的選擇；最大亮點是「準備好的打手」（類似突擊坡道）。",
+  "enh_targetin_gizmos": "戰鬥馬車類升級：搭載大機械師時，車的遠程獲【忽略掩體】，激昂再加【持續命中 1】。也能把大機械師與閃亮佬塞進車，靠射擊甲板借用這些效果。",
+  "enh_boss_boomer": "戰鬥馬車類升級：搭載大佬時，車獲得其「威嚇激勵／繼續獵！」能力。可以先用車使用一次，再讓大佬下車再用一次，等於一場多一個激勵。",
+  "strat_keep_runnin": "肉搏階段結束時，讓能戰鬥、未交戰、在運輸 6\" 內的歐克步兵重新上車。必須先殲滅對手才能用，且上車後會少一份 OC，要視情況取捨；也能重置強化效果。",
+  "strat_readied_brawlers": "移動階段，戰鬥馬車結束一般移動後，搭載單位可用突擊下車。評論稱是這個分遣隊的存在價值，能讓車內重裝步兵第 1 回合就衝鋒。",
+  "strat_impending_krunch": "戰鬥馬車衝鋒結束時，交戰的敵單位做戰震擲骰 -1。可與坦克殺手、靈能幫「莫克之吼」等戰震效果疊加，壓住對手搶分。",
+  "det_kult_speed": "給戰鬥摩托與速度狂徒：戰鬥摩托成為戰線，速度狂徒衝刺或撤退後遠程獲【突擊】且仍可衝鋒。卡車現在也屬於速度狂徒，從卡車射擊甲板開火的單位也吃得到相關計謀。常與 Flyboyz、Wreckas 搭配。",
+  "enh_smoky_gubbinz": "速度狂徒單位（飛機除外）升級：被本單位遮住視線的目標享有掩體，效果類似煙霧彈。",
+  "enh_competitive_streak": "死亡殺手三輪車專用，可重擲衝鋒。（本工具未收錄此單位）",
+  "strat_eating_squigs": "移動階段，選 1 個鬆鼠越野車單位，3\" 內的歐克步兵各回 3 血。若與步兵為主的分遣隊同用，可成為強力補血。（本工具未收錄鬆鼠越野車）",
+  "strat_dakkastorm": "速度狂徒射擊時遠程獲【持續命中 1】。卡車也算速度狂徒，所以從卡車射擊甲板開火的單位也能用。",
+  "strat_speediest": "對手射擊你的速度狂徒時，命中擲 1–3 一律失敗。在對手大量【忽略掩體】的環境下特別有價值。",
+  "det_flyboyz": "給歐克飛機與戰鬥直升機的底盤：飛機不佔戰略預備隊點數上限，激昂時遠程命中 +1。評論認為搭配瓦茲邦噴射機（Wazbom Blastajet）「好得驚人」；與 Kult of Speed 同用，這幾種單位都能吃到速度狂徒計謀（含「最快的狂徒」）。",
+  "enh_flyboss": "歐克飛機升級：該飛機成為角色，每次結束 Ingress 移動時，所有 6\" 內的飛機與戰鬥直升機激昂。評論建議至少帶一架，可作為第一輪大規模突襲的引信。（本工具未收錄飛機）",
+  "enh_impulsive_recon": "歐克飛機升級：第 1 個移動階段即可做 Ingress 移動。只在對手沒辦法反擊擊落時使用，適合挑一架當偶爾的獎勵。（本工具未收錄飛機）",
+  "strat_flyin_headbutt": "飛機被摧毀後使用：改為取消致命毀滅，選 12\" 內敵單位擲 8D6，每個 4+ 造成 1 致命傷。階段中途造成傷害時，可以打斷對手尚未行動的單位。",
+  "strat_long_bursts": "飛機或戰鬥直升機射擊飛行單位時可全重擲命中；戰鬥直升機一整群或瓦茲邦噴射機打飛行目標時殺傷極高。",
+  "strat_whirligig": "對手移動結束後，8\" 內未交戰的戰鬥直升機可反應移動 D6\"（激昂則固定 6\"），可靠 Flyboss 的激昂提升；脫離接觸後才能再回到預備隊。",
+  "det_brute_bosses": "全部效果只對大佬（WARBOSS：含野獸老大與死亡殺手三輪車，不含加茲古爾）生效，沒有計謀。「硬如鐵釘」讓大佬倒下後仍有機會先揮一輪；評論認為本身只算「還行」，主要價值是強化可混搭進別的分遣隊（注意強化數量上限）。",
+  "enh_surly_squiggoth": "僅限步兵大佬（不含 Squigosaur 與三輪車）。每場 1 次，被摧毀的階段結束時 2+ 以 3 血重新部署在附近、未交戰。和分遣隊規則搭配，大佬很可能先打一輪再復活，變成一個相當有威脅的單挑大佬。",
+  "enh_brutal_kunnin": "近戰 D +1，任何大佬都划算。評論點名超重裝甲大佬（升到 D4）與騎 Squigosaur 的野獸老大（多個近戰剖面可吃加成）最受益。",
+  "enh_blitzboss": "大佬搭乘的運輸載具（步行者除外）M +2\" 並有 5+ 特保。大佬要坐卡車或戰鬥馬車時才拿。",
+  "enh_proper_killy": "大佬命中擲 1 可重擲。評論稱「通用、不起眼」，沒有更好的選擇時才帶。",
+  "enh_morgog_cap": "每場 1 次，對手移動階段結束時，若未交戰可一般移動 D6\"（激昂可重擲）。50 分偏貴；好處是在敵人行動後才補位。",
+  "enh_gobshot": "給大佬一把 24\"、A6、【速射 6】、S7、AP-2、D2、BS4+ 的槍（對非怪獸／載具有【致命打擊】）。評論認為你多半有更想選的東西，偶爾命中算意外之喜。",
+  "det_wurrband": "靈能者專用：歐克靈能者的【靈能】攻擊 S +1（單位每 5 名模型再 +1），並額外獲得「莫克之吼」與「暴力幻象」兩項靈能。與射手小子、Blitz Brigade 搭配，評論最看好；注意靈能擲 1 會戰震，戰震中就不能再使用靈能。",
+  "enh_da_krunch": "靈能者獲得 24\" 武器：A3、BS4+、S5、AP-1、D1，【爆破 3】【危險】【致命打擊】【靈能】。有分遣隊 S 加成後常到 S7～S9，適合對付精英與大編制。",
+  "enh_eadbanger": "靈能者獲得 24\" 武器：A2、BS4+、S6、AP-3、D3，【危險】【精準】【靈能】；評論指出實際上只有怪小子能拿（殺手戰車不是角色）。",
+  "enh_warphead": "靈能等級 2、致命毀滅 D6，並可重擲靈能擲骰。評論認為幾乎每份靈能幫軍表都會拿：同一輪可使用多項靈能（例如先 Da Jump 深入、再莫克之吼）。"
+ }
+};
+const AB_TIPS_V124 = {
+ "dg": {
+  "dg_destroyer_hive": "泰風斯可以加入行屍單位（評論指出加入後行屍失去滲透）；與蹣跚腐爛媒介搭配，是一大團行屍的核心。",
+  "dg_eater_plague": "期望值穩定的致命傷來源：1＝自傷 D3、2–5＝敵 D6、6＝敵 D3+3；致命傷不受保護骰影響，適合打保護高的目標。",
+  "dg_chaos_lord": "",
+  "dg_shroud_disease": "",
+  "dg_foul_infusion": "",
+  "dg_blinding_spray": "",
+  "dg_putrefying_stink": "",
+  "dg_desiccation_conduit": "回合結束擲 D6，4+ 受 D3 致命傷；傳染範圍越大（例如腐敗典範的 +3\"）能波及的敵單位越多。",
+  "dg_virulent_aura": "",
+  "dg_blight_bombardment": "",
+  "dg_vector_disease": "【長矛】只在衝鋒的回合才生效，所以這組領袖適合跟著衝鋒單位前進。",
+  "dg_gift_poxes": "傳染範圍 +3\"，但傳染範圍任何情況都不會超過 12\"（11 版新增上限）。",
+  "dg_icon_despair": "敵單位 6\" 內 Ld -1；搭配蠅群大軍的「噁心痙攣」（戰震 -1）可達到 -2，成功機率大增。",
+  "dg_walking_pox": "蹣跚腐爛媒介的「行屍之握」，其致命傷殺死的敵模型也算數，可讓行屍歸隊。",
+  "dg_death_approaches": "深度打擊可落在距受折磨敵單位 6\" 處（取代 8\"）；落點距目標仍超過 6\"，所以進場後的衝鋒需要擲出 7+（評論提醒）；先讓目標受折磨才能用這個距離。",
+  "dg_pestilent_fallout": "",
+  "dg_infused_blessings": "",
+  "dg_barrage_filth": ""
+ },
+ "orks": {
+  "ork_never_too_busy": "",
+  "ork_thievin": "",
+  "ork_might_is_right": "只在有衝鋒的回合生效；評論指出新版大佬的內建殺傷力比舊版高很多，不必再依賴 Waaagh!。",
+  "ork_intimidating_motivation": "激昂＝5+ 特保、可衝刺後衝鋒、遠程獲【突擊】。移動開始或結束時都能用，可先激昂再移動；與 Blitz Brigade 的「老大轟轟車」可讓同一輪用兩次。",
+  "ork_makari": "每場 1 次，可激昂至多等於目前輪數的單位，輪數越後可選越多，後期使用效益較高。評論指出加茲古爾已不再有 2+ 特保，這招取代了它。",
+  "ork_prophet": "6\" 光環：友軍歐克近戰命中 +1、造傷 +1。評論稱這是極佳的增益。",
+  "ork_grand_warlord_ladz": "加茲古爾已是單獨行動、不再是領袖；只要 3\" 內有其他歐克步兵，就能保有孤狼躲遠程火力。",
+  "ork_more_dakka": "三種徒步大機械師共通：遠程【忽略掩體】，激昂時加【持續命中 1】。",
+  "ork_crude_surgery": "痛苦小子不再提供忽略痛苦，改為每個指揮階段回 3 血；他活著時，這個治療還能把小子補回來。",
+  "ork_fix_armour": "每場 1 次回 3 血，可抵銷「超亮亮的東西」自傷（射手小子評論）。",
+  "ork_kff": "超重裝甲大機械師的客製力場與傳送爆破砲是二選一；評論指出新的超重裝甲頭目技能可能讓你不需要客製力場。",
+  "ork_kustom_dakka": "機械師給所屬單位【忽略掩體】，價格比大機械師便宜但沒有【持續命中】；機械師現在是支援角色，不能單獨出戰，也能加入閃亮佬。",
+  "ork_know_wotz": "現在可在單位移動開始或結束時使用；不能修復泰坦級與飛機。",
+  "ork_dread_ard": "死亡無畏被攻擊時 D -1，評論稱是很好的增益。",
+  "ork_waaagh_energy": "靈能擲骰擲出 1 只會讓本單位戰震，這次的靈能仍然生效；但戰震中的單位不能再使用靈能，所以等級 2 的靈能者擲 1 後第二個靈能就無法使用。"
+ }
+};
+const DET_SRC_V124 = {
+ "orks": {
+  "war_horde": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-war-horde"
+  },
+  "green_tide": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-green-tide"
+  },
+  "bully_boyz": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-bully-boyz"
+  },
+  "runt_swarm": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-runt-swarm"
+  },
+  "shoota_boyz": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-shoota-boyz"
+  },
+  "taktikal": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-taktikal-brigade"
+  },
+  "wreckas": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-wreckas"
+  },
+  "big_hunt": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-da-big-hunt"
+  },
+  "madcap": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-madcap-meks"
+  },
+  "dread_mob": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-dread-mob"
+  },
+  "blitz": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-blitz-brigade"
+  },
+  "kult_speed": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-kult-of-speed"
+  },
+  "flyboyz": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-flyboyz"
+  },
+  "brute_bosses": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-brute-bosses"
+  },
+  "wurrband": {
+   "t": "Tabletop Battles（Goonhammer）11th Edition Detachment Focus",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-wurrband"
+  }
+ },
+ "dg": {
+  "paragons": {
+   "t": "Tabletop Battles 11th Edition Detachment Focus: Paragons of Putrescence",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-paragons-of-putrescence"
+  },
+  "shamblerot": {
+   "t": "Tabletop Battles 11th Edition Detachment Focus: Shamblerot Vectorium",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-shamblerot-vectorium"
+  },
+  "flyblown": {
+   "t": "Tabletop Battles 11th Edition Detachment Focus: Flyblown Host",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-flyblown-host"
+  },
+  "engines": {
+   "t": "Tabletop Battles 11th Edition Faction Pack Review: Death Guard",
+   "u": "https://www.tabletopbattles.com/40k-11th-edition-faction-pack-review-death-guard"
+  },
+  "virulent": {
+   "t": "規則：Wahapedia 11 版；戰術參考：Tabletop Battles 10 版時期評論（Detachment Focus: Virulent Vectorium）",
+   "u": "https://www.tabletopbattles.com/detachment-focus-virulent-vectorium"
+  },
+  "champions": {
+   "t": "規則：Wahapedia 11 版；戰術參考：Tabletop Battles 10 版時期評論（Detachment Focus: Champions of Contagion）；標籤變更：2026 年 8 月平衡更新",
+   "u": "https://www.tabletopbattles.com/detachment-focus-champions-of-contagion"
+  },
+  "hammer": {
+   "t": "規則：Wahapedia 11 版；戰術參考：Tabletop Battles 10 版時期評論（Detachment Focus: Mortarion’s Hammer）；標籤變更：2026 年 8 月平衡更新",
+   "u": "https://www.tabletopbattles.com/detachment-focus-mortarions-hammer"
+  },
+  "deathlord": {
+   "t": "規則：Wahapedia 11 版；戰術參考：Tabletop Battles 10 版時期評論（Detachment Focus: Death Lord’s Chosen）",
+   "u": "https://www.tabletopbattles.com/detachment-focus-death-lords-chosen"
+  },
+  "tallyband": {
+   "t": "規則：Wahapedia 11 版；戰術參考：Tabletop Battles 10 版時期評論（Detachment Focus: Tallyband Summoners）",
+   "u": "https://www.tabletopbattles.com/detachment-focus-tallyband-summoners"
+  }
+ }
+};
+const AB_SRC_V124 = {
+ "dg": {
+  "dg_destroyer_hive": {
+   "t": "Tabletop Battles Shamblerot Vectorium",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-shamblerot-vectorium"
+  },
+  "dg_eater_plague": {
+   "t": "Wahapedia 11 版",
+   "u": "https://wahapedia.ru/wh40k11ed/factions/death-guard/"
+  },
+  "dg_desiccation_conduit": {
+   "t": "Wahapedia 11 版",
+   "u": "https://wahapedia.ru/wh40k11ed/factions/death-guard/"
+  },
+  "dg_vector_disease": {
+   "t": "Wahapedia 11 版",
+   "u": "https://wahapedia.ru/wh40k11ed/factions/death-guard/"
+  },
+  "dg_gift_poxes": {
+   "t": "Tabletop Battles 11th Edition Faction Pack Review: Death Guard",
+   "u": "https://www.tabletopbattles.com/40k-11th-edition-faction-pack-review-death-guard"
+  },
+  "dg_icon_despair": {
+   "t": "Tabletop Battles 11th Edition Faction Pack Review: Death Guard",
+   "u": "https://www.tabletopbattles.com/40k-11th-edition-faction-pack-review-death-guard"
+  },
+  "dg_walking_pox": {
+   "t": "Wahapedia 11 版",
+   "u": "https://wahapedia.ru/wh40k11ed/factions/death-guard/"
+  },
+  "dg_death_approaches": {
+   "t": "Tabletop Battles 11th Edition Faction Pack Review: Death Guard",
+   "u": "https://www.tabletopbattles.com/40k-11th-edition-faction-pack-review-death-guard"
+  }
+ },
+ "orks": {
+  "ork_might_is_right": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_intimidating_motivation": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_makari": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_prophet": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_grand_warlord_ladz": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_more_dakka": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_crude_surgery": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_fix_armour": {
+   "t": "Tabletop Battles Shoota Boyz",
+   "u": "https://www.tabletopbattles.com/11th-edition-detachment-focus-shoota-boyz"
+  },
+  "ork_kff": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_kustom_dakka": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_know_wotz": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_dread_ard": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  },
+  "ork_waaagh_energy": {
+   "t": "Tabletop Battles Codex Orks 11th Edition 評論",
+   "u": "https://www.tabletopbattles.com/tabletop-battles-reviews-codex-orks-11th-edition"
+  }
+ }
+};
+const DISP_V124 = {
+  dg: { paragons: 'Priority Assets', shamblerot: 'Disruption', engines: 'Reconnaissance（2026 年 8 月更新後）', virulent: 'Take and Hold', champions: 'Take and Hold', hammer: 'Purge the Foe', deathlord: 'Priority Assets', tallyband: 'Disruption', flyblown: 'Reconnaissance' },
+  orks: { war_horde: 'Purge the Foe／Take and Hold（雙選）', green_tide: 'Take and Hold', bully_boyz: 'Purge the Foe', runt_swarm: 'Priority Assets', shoota_boyz: 'Purge the Foe', taktikal: 'Take and Hold', wreckas: 'Priority Assets', big_hunt: 'Purge the Foe', madcap: 'Disruption', dread_mob: 'Purge the Foe', blitz: 'Take and Hold', kult_speed: 'Reconnaissance', flyboyz: 'Reconnaissance', brute_bosses: 'Purge the Foe', wurrband: 'Disruption' }
+};
+function applyTipsV124(g, fid, fp) {
+  const T = TIPS_V124[fid] || {}, S = DET_SRC_V124[fid] || {}, AT = AB_TIPS_V124[fid] || {}, AS = AB_SRC_V124[fid] || {}, DS = DISP_V124[fid] || {};
+  const link = (t, u) => `<br>來源：<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const detOf = {};
+  Object.keys(fp.dets || {}).forEach(id => { detOf['det_' + id] = id; });
+  (fp.enh || []).forEach(e => { if (e && e.id !== 'none') detOf['enh_' + e.id] = e.det; });
+  (fp.strats || []).forEach(s => { detOf['strat_' + s.id] = s.det; });
+  Object.keys(T).forEach(k => { if (g[k]) g[k].tip = T[k]; });
+  Object.keys(detOf).forEach(k => {
+    const id = detOf[k];
+    if (!g[k]) return;
+    if (k.startsWith('det_') && DS[id]) g[k].detail += `<br>傾向（Force Disposition）：${DS[id]}`;
+    if (T[k] && S[id]) g[k].detail += link(S[id].t, S[id].u);
+  });
+  Object.keys(AT).forEach(k => { if (g[k]) { g[k].tip = AT[k]; if (AT[k] && AS[k]) g[k].detail += link(AS[k].t, AS[k].u); } });
+  return g;
+}
+
 const FP = IS_TAU ? null : FACTION_PACKS[FID];
 const KW_GLOSS_V12 = {
   anti_infantry: { cat: '武器關鍵字', title: '反步兵 X+（Anti-Infantry）', short: '反步兵', summary: '攻擊步兵時，造傷原始擲骰 ≥X 即為暴擊造傷（必定造傷）。', detail: '數值見武器說明（例如 2+、4+）。', tip: '' },

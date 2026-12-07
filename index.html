@@ -339,6 +339,7 @@
     display: none; align-items: center; justify-content: center; padding: 12px;
   }
   .modal-backdrop.open { display: flex; }
+  #glossary-modal { z-index: 95; } /* v12.3：可從計謀／軍表視窗上方開啟詞條 */
   .modal-card {
     width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
     background: var(--panel); border: 1px solid var(--border);
@@ -518,7 +519,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.2・更新 2026-12-07<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.3・更新 2026-12-07<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -760,7 +761,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.2・更新 2026-12-07<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.3・更新 2026-12-07<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -924,7 +925,7 @@ const U = {
     r: [W('Daemon-Prince-of-Nurgle', 'Infernal cannon', '地獄砲')], m: [M('Daemon-Prince-of-Nurgle', 'Hellforged weapons – strike', '地獄鍛造武器（重擊）'), M('Daemon-Prince-of-Nurgle', 'Hellforged weapons – sweep', '地獄鍛造武器（橫掃）')] },
   mortarion: { n: '莫塔里安', en: 'Mortarion', role: '史詩英雄・原體・怪獸・飛行・靈能者', t: 'monster', char: true, lg: true, fly: true, dd: 'D6', dmg: 6, tags: ['psyker', 'daemon'],
     st: { M: '10"', T: 12, Sv: '2+', W: 16, Ld: '5+', OC: 6, inv: '4+', fnp: '5+' }, cost: { first: 375 },
-    ab: ['深度打擊・致命毀滅 D6・受損 1–6 血命中 -1', '死亡守衛之主：每回合可用 1 項「死亡守衛之主」能力（選項細節待確認）', '瘟疫宿主：你的移動階段結束時，6" 內每個敵單位擲 D6（受折磨 +1），3+ 受 D3 致命傷'],
+    ab: ['深度打擊・致命毀滅 D6・受損 1–6 血命中 -1', '死亡守衛之主：每回合可用 1 項「死亡守衛之主」能力（疾病影響／死亡恩賜／激怒報復，點開看說明）', '瘟疫宿主：你的移動階段結束時，6" 內每個敵單位擲 D6（受折磨 +1），3+ 受 D3 致命傷'],
     r: [W('Mortarion', 'Lantern pistol', '提燈手槍'), W('Mortarion', 'Rotwind', '腐風')], m: [M('Mortarion', 'Silence – strike', '寂靜（重擊）'), M('Mortarion', 'Silence – sweep', '寂靜（橫掃）')] },
   plague_marines: { n: '瘟疫戰士', en: 'Plague Marines', role: '戰線', t: 'infantry', bl: true, tags: ['plague_marines'],
     st: { M: '5"', T: 6, Sv: '3+', W: 2, Ld: '6+', OC: 2 }, sizes: [[5, 90], [7, 125], [10, 175]],
@@ -1231,7 +1232,7 @@ const U = {
       m: c => [M('Big-Mek-In-Mega-Armour', 'Power Klaw', '動力爪'), c.rw === 'saw' && M('Big-Mek-In-Mega-Armour', 'Killsaw', '殺戮鋸')].filter(Boolean) } },
   weirdboy: { n: '怪小子', en: 'Weirdboy', role: '角色・靈能者（支援）', t: 'infantry', char: true, dd: 'D3', tags: ['psyker', 'infantry_char'],
     st: { M: '6"', T: 5, Sv: '5+', W: 4, Ld: '7+', OC: 1 }, cost: { first: 60 }, leads: '支援：野獸獵手小子／小子',
-    ab: ['致命毀滅 D3', 'Waaagh! 能量（靈能等級 1）：擁有陣營頁列出的靈能能力（細節待確認）'],
+    ab: ['致命毀滅 D3', 'Waaagh! 能量（靈能等級 1）：擁有「大跳躍」「戰爭之路」兩項靈能（點開看說明）'],
     r: [W('Weirdboy', 'Power Vomit', '力量嘔吐')], m: [M('Weirdboy', 'Copper Staff', '銅杖')] },
   painboy: { n: '痛苦小子', en: 'Painboy', role: '角色（支援）', t: 'infantry', char: true, tags: ['infantry_char'],
     st: { M: '6"', T: 5, Sv: '5+', W: 3, Ld: '7+', OC: 1 }, cost: { first: 45 }, leads: '支援：小子／破壞小子／閃亮佬／頭目／坦克殺手',
@@ -2423,7 +2424,7 @@ function applyUpgToUnits(units, lo) {
     const u = units.find(x => x.id === a.unit), e = ENHANCEMENTS.find(x => x.id === a.id); if (!u || !e) return;
     if (a.unit !== 'starscythe' && a.unit !== 'breachers') {
       u.pts += e.pts;
-      u.abilities.push({ key: null, label: `${e.name.split('（')[0]}（強化）`, req: x => x.models.some(m => m.val > 0) });
+      u.abilities.push({ key: IS_TAU ? null : 'enh_' + e.id, label: `${e.name.split('（')[0]}（強化）`, req: x => x.models.some(m => m.val > 0) });
     }
     if (WEAPON_ENH[a.id]) splitWeaponEnh(u, WEAPON_ENH[a.id]);
   });
@@ -4085,7 +4086,7 @@ function catalogUnit(k, idx, loArg) {
     damagedThreshold: c.dmg || 0,
     deadlyDemise: c.dd ? { val: c.dd, extra: '' } : undefined,
     models: [isCnt ? { key: 'cnt', label: '存活模型數', val: cntN, max: cntN, isHp: false } : { key: 'hp', label: '血量', val: c.hp, max: c.hp, isHp: true }],
-    abilities: abList.map(label => ({ key: null, label, req: u => u.models[0].val > 0 })),
+    abilities: (IS_TAU ? abList : abList.flatMap(l => splitAbV123(FID, l))).map(label => ({ key: IS_TAU ? null : abKeyV123(FID, label), label, req: u => u.models[0].val > 0 })),
     ranged: rList.map((w, i) => {
       const ex = w[8] || {}, one = (w[7] || []).includes('one_shot');
       const q = u => qtyOf(ex, alive(u));
@@ -4201,6 +4202,217 @@ function loadState() {
 // ==========================================
 // v12：非鈦陣營綁定（共用引擎＋陣營資料）
 // ==========================================
+// ==========================================
+// v12.3：死亡守衛／歐克詞典（單位技能、核心技能、分遣隊、強化、計謀）
+// 內容依 Wahapedia 第 11 版自行撰寫；不確定或工具未模擬處標「待確認」
+// ==========================================
+const _GE = cat => (title, short, summary, detail, tip) => ({ cat, title, short, summary, detail: detail || '', tip: tip || '' });
+const _CORE = _GE('核心關鍵字'), _WKW = _GE('武器關鍵字'), _UAB = _GE('單位技能');
+// 非鈦陣營共用：新增核心技能
+const GLOSS_V123_SHARED = {
+  anti_psyker: _WKW('反靈能者 X+（Anti-Psyker）', '反靈能者', '攻擊具 PSYKER 關鍵字的單位時，造傷原始擲骰 ≥X 即為暴擊造傷。', '附屬單位中只要有靈能者角色，整個單位都算有 PSYKER（就算攻擊沒分配到那名角色）。', '專打帶靈能角色的附屬單位。'),
+  firing_deck: _CORE('射擊甲板 X（Firing Deck）', '射擊甲板', '運輸載具射擊時，可選至多 X 名搭載中的模型，各借用 1 把遠程武器（不含【一次性】）由載具開火。', '借出武器的那些單位本階段視為已射擊。借用的武器不享有原單位技能的加成（Wahapedia FAQ）。', '裝甲車裡的特殊武器手也能先打一輪再下車。'),
+  super_heavy_walker: _CORE('超重步行者（Super-heavy Walker）', '超重步行者', '一般／衝刺／撤退移動時，可穿過模型（含怪獸／載具，泰坦級除外），並可水平穿過高度 4" 以下的地形。', '移動前可選擇讓全隊暫時獲得 MOBILE；若這樣做，移動結束擲 D6，擲出 1 則該單位戰震。', '大型步行者也能穿過廢墟一樓，路線比一般載具自由。'),
+  lone_operative: _CORE('孤狼（Lone Operative）', '孤狼', '未加入附屬單位時，敵模型必須在 12" 內才看得見此單位，【曲射火力】也必須在 12" 內才能選它為目標。', '形式為「孤狼 X\"」時改用 X\"。附屬單位全員皆有孤狼才整隊享有。', '單獨行動的角色靠孤狼躲遠程，記得貼近友軍滿足條件。'),
+  fights_first: _CORE('先攻（Fights First）', '先攻', '單位全員具此技能時，成為「先攻單位」，肉搏階段先於一般單位進行戰鬥。', '雙方都有先攻單位時，依肉搏階段規則輪流選擇（核心規則 12.04）。', '被衝鋒時開先攻，可在對手出手前先砍。'),
+  leader: _CORE('領袖（Leader）', '領袖', '戰前編組時可加入一個可帶領的護衛單位，組成附屬單位（整體視為一個單位）。', '第 11 版：每個護衛單位一般只能有 1 名領袖與 1 名支援角色。', '許多「帶領時」技能必須真的加入單位才生效。'),
+  support: _CORE('支援（Support）', '支援', '與領袖相同可加入護衛單位，但佔「支援」位置；支援單位必須加入護衛單位。', '同一護衛單位可同時有 1 名領袖＋1 名支援（例如大佬＋痛苦小子）。', '機械師、痛苦小子、怪小子是支援角色。'),
+  transport: _CORE('運輸（Transport）', '運輸', '可搭載資料表列出數量與種類的模型；搭載中的單位不在戰場上，不能被攻擊。', '部分模型佔 2 格或更多（見各車說明）。載具被摧毀時，搭載單位要緊急下車。', '開場上車可躲第一輪火力。'),
+  invuln: _CORE('特殊保護（Invulnerable Save）', '特保', '不受 AP 影響的保護骰；與護甲保護擇優使用。', '部分特保只對遠程有效（例如騎士毀滅者的 5+ 特保），近戰時請忽略。', '高 AP 武器打不穿特保，改用大量攻擊或致命傷。'),
+  psychic: _WKW('靈能（Psychic）', '靈能', '第 11 版：靈能攻擊可無視對 BS／WS 與命中擲骰的任何修正。', '靈能武器的攻擊稱為「靈能攻擊」，部分技能會針對或強化它們。', '受掩體或減命中影響時，靈能攻擊不受干擾。')
+};
+// 非鈦陣營：核心詞條改寫為不帶鈦帝國例子的通用版
+const CORE_NEUTRAL_V123 = {
+  ignores_cover: { detail: '目標在地形中或被部分遮蔽時通常享有掩體；【忽略掩體】使掩體無效。', tip: '打潛行單位或躲廢墟的敵人特別好用。' },
+  assault: { detail: '衝刺後仍可射擊（只能用突擊武器）。', tip: '衝刺搶點的同時保有火力。' },
+  lethal_hits: { detail: '致命打擊的自動造傷不會觸發「造傷擲骰」相關效果（例如毀滅性打擊）。', tip: '打高韌性目標最有效。' },
+  sustained_hits: { detail: '額外命中直接算命中，仍須擲造傷。', tip: '高攻擊次數武器收益最大。' },
+  rapid_fire: { detail: '依武器說明的 X 值增加攻擊骰數。', tip: '貼近到半射程再開火。' },
+  twin_linked: { detail: '對高韌性目標的期望值提升明顯。', tip: '' },
+  heavy: { detail: '第 11 版：本回合移動不超過 3" 仍可享受加成；衝刺、撤退後不行。', tip: '' },
+  indirect_fire: { detail: '第 11 版曲射射擊：單位須未交戰且本回合未衝刺。', tip: '命中率低，適合補刀或壓制躲藏目標。' },
+  torrent: { detail: '不擲命中骰，因此不受命中修正影響。', tip: '對付潛行與減命中的單位特別穩。' },
+  blast: { detail: '不能射擊與友軍交戰中的敵單位。', tip: '打大編隊步兵效益最高。' },
+  devastating_wounds: { detail: '致命傷會被【忽略痛苦】抵擋；特保擋不住。', tip: '' },
+  melta: { detail: '依武器說明的 X 值增加傷害。', tip: '貼近半射程打載具。' },
+  one_shot: { detail: '整場只能發射一次；本工具會記錄已使用。', tip: '' },
+  pistol: { summary: '第 11 版：【手槍】與【近距離】完全相同，可在交戰中射擊。', detail: '詳見【近距離】詞條。', tip: '被貼臉時的反擊手段。' },
+  hazardous: { detail: '第 11 版：多個危險檢定一起擲；致命傷由對手分配給單位內任一模型。', tip: '' },
+  extra_attacks: { detail: '可與其他近戰武器同時使用，不佔「選一把武器」的名額。', tip: '' },
+  deadly_demise: { detail: '數值見資料表（例如 1、D3、D6）；若為隨機數，對 6" 內每個單位分別擲。', tip: '大型載具陣亡時注意別讓自己的步兵太靠近。' },
+  deep_strike: { detail: '第 11 版入場移動：距所有敵單位水平 8" 以外（部分技能可縮短）。', tip: '死亡裹屍布的「死亡逼近」可在受折磨敵單位 6" 外入場。' },
+  fly: { detail: '可穿越模型與地形；越過高地形要計算斜線距離。', tip: '' },
+  scouts: { detail: '整個單位（含所搭載的專用運輸）所有模型都需具斥候。', tip: '開場先推進搶據點或卡位。' },
+  infiltrators: { detail: '需全員具此技能。', tip: '開場直接放到中場附近。' },
+  stealth: { detail: '第 11 版：潛行＝對遠程攻擊永久享有掩體；【忽略掩體】可抵銷。', tip: '' },
+  fnp: { detail: '數值見資料表（例如 5+）；也能擋致命傷。', tip: '對手有 5+ 忽略痛苦時要集中火力。' },
+  damaged: { title: '受損（Damaged X）', summary: '剩餘血量等於或低於 X 時進入受損狀態：攻擊命中 -1。', detail: '受損門檻依資料表而異；部分單位另有 OC 降低等效果。', tip: '' },
+  bgnt: { detail: '11 版改為近距射擊規則；用【近距離／手槍】武器打交戰目標不受影響。', tip: '' },
+  battleshock: { tip: '關鍵控點單位留 CP 應急。' }
+};
+// 共用：分遣隊、強化、計謀詞條（由陣營包資料產生，再補充查證細節）
+const DET_DETAIL_V123 = {
+  dg: {
+    paragons: '規則「超強毒株」（Hypervirulent Strains）：友軍 DG 角色單位傳染範圍 +3"，上限 12"。',
+    shamblerot: '規則「無盡屍潮」（Numberless Horde）：依規模在指定輪次的指揮階段，將 1 個起始兵力 10 的行屍單位加入戰略預備隊。本工具以第 2、3 輪（Incursion）／2–4 輪（Strike Force）提醒，輪次對照待確認。',
+    engines: '規則「扭曲鏽蝕之魂」（Warped and Rusted Animus）：膨脹無人機（含重型枯萎發射器版）、地獄獸、枯萎運輸者獲 CONTAGION ENGINE 關鍵字；相關強化與計謀以此關鍵字為條件。',
+    virulent: '規則「世界枯萎」（Worldblight）：你的指揮階段結束時，友軍 DG 控制的據點被鞏固；在你失去控制前，位在該據點範圍內的敵單位受折磨。',
+    champions: '規則「多重疾病」（Manifold Maladies）：每輪開始時可從「納垢之禮」選 1 種瘟疫，取代原本的選定瘟疫至戰鬥結束。',
+    hammer: '規則「瘴氣轟炸」（Miasmic Bombardment）：每輪開始時，選距我方所有在場模型 12" 以外的敵單位，至該輪結束受折磨；可選數量依規模而定（本工具以 Incursion 1／Strike Force 2 顯示，待確認）。',
+    deathlord: '規則「致命媒介」（Deadly Vectors）：對手指揮階段，每個受折磨敵單位擲 2D6（半損以下 -1），結果 ≤6 受 D3 致命傷。',
+    tallyband: '規則「迴響腐臭」（Reverberant Rancidity）：你的 PLAGUE LEGIONS 單位在友軍 DG 單位 7" 內時獲「納垢之禮」。本工具未收錄納垢惡魔單位，相關效果待確認。',
+    flyblown: '規則「害蟲迷霧」（Verminous Haze）：宣告戰鬥編組步驟時，選至多 2 個友軍瘟疫戰士單位獲【滲透】。'
+  },
+  orks: {
+    war_horde: '規則「衝進去打」（Get Stuck In）：友軍歐克單位近戰攻擊獲【持續命中 1】。',
+    green_tide: '規則「群毆暴行」（Mob-handed Brutality）：友軍小子近戰獲【持續命中 1】；本回合有衝鋒的歐克步兵近戰獲【致命打擊：非怪獸／載具】。',
+    bully_boyz: '規則「野蠻展示」（Displays of Savagery）：友軍超重裝甲頭目／頭目近戰獲【持續命中 1】。',
+    runt_swarm: '規則「狡猾小鬼」（Sneaky Little Gitz）：友軍格雷欽獲 BATTLELINE；格雷欽衝刺或撤退後仍可開始行動。',
+    shoota_boyz: '規則「噠噠噠！」（Dakka! Dakka! Dakka!）：友軍歐克步兵遠程獲【突擊】；激昂時射程 +3"。',
+    taktikal: '規則「可疑地有組織」（Suspiciously Well Organised）：友軍風暴小子獲 BATTLELINE；小子／突擊隊／風暴小子撤退後仍可宣告衝鋒。',
+    wreckas: '規則「破壞與掠奪」（Wreckin’ and Lootin’）：破壞小子／閃亮佬／坦克殺手被選為射擊時，若自身或目標在據點範圍內，攻擊命中擲 1 可重擲。',
+    big_hunt: '規則「狩獵開始」（Da Hunt is On）：友軍野獸獵手單位攻擊怪獸／載具時 AP +1。',
+    madcap: '規則「不可預測的天才」（Unpredictable Genius）：大機械師／機械砲／莫卡納特／瓦茲邦噴射機的遠程全打同一目標時擲 D6：1＝目標 4+ 特保；2–3＝目標 3" 內另一敵單位受 D3 致命傷；4＝命中 +1；5＝目標獲 FLY 且無掩體；6＝目標 T -1（效果持續到本單位射擊完）。',
+    dread_mob: '規則「試試那個按鈕！」（Try Dat Button!）：歐克步行者（泰坦級除外）被選為攻擊時，擲 1 或 2 顆 D6（重複結果重擲）：1–2＝A +1；3–4＝S +2；5–6＝AP +1。擲 2 顆時攻擊後做 1 次危險擲骰。',
+    blitz: '規則「勢不可擋」（Unstoppable Momentum）：友軍 WAGON 單位可重擲衝鋒；衝刺時可把衝刺擲骰改為 6。',
+    kult_speed: '規則「腎上腺素成癮」（Adrenaline Junkies）：戰鬥摩托獲 BATTLELINE；速度狂徒衝刺／撤退後遠程獲【突擊】至回合結束，且仍可宣告衝鋒。本工具未收錄速度狂徒單位。',
+    flyboyz: '規則「空中瘋子」（Skyborne Loons）：歐克飛機不計入戰略預備隊分數上限；飛機／死亡直升機激昂時遠程命中 +1。本工具未收錄飛機。',
+    brute_bosses: '規則「硬如鐵釘」（’Ard as Nails）：友軍大佬模型被摧毀時，若本階段尚未戰鬥，擲 D6（激昂 +1），3+ 則先不移除，戰鬥後或階段結束時才移除。',
+    wurrband: '規則「大 Waaagh! 之力」（Powers of da Waaagh!）：友軍歐克靈能者的【靈能】攻擊 S +1，本單位（或搭載其中）每 5 名模型再 +1。並獲兩項靈能（各為靈能等級 1，擲 D6，擲 1 則本單位戰震）：莫克之吼（移動階段：12" 內 1 個非怪獸／載具敵單位做戰震擲骰，本單位每 10 名模型 -1）；暴力幻象（肉搏階段開始：本單位獲先攻）。'
+  }
+};
+const DET_TIP_V123 = '在「軍表／分遣隊」視窗切換；第 11 版可組合多個分遣隊，DP 合計受規模限制。';
+function buildDetGlossV123(fp, fid) {
+  const out = {}, dets = fp.dets || {}, extra = DET_DETAIL_V123[fid] || {};
+  const strip = s => String(s || '').replace(/（[^）]*分[^）]*）$/, '');
+  Object.keys(dets).forEach(id => {
+    const d = dets[id];
+    out['det_' + id] = { cat: '分遣隊規則', title: `${d.name}（${d.en}）`, short: d.name, summary: d.desc, detail: `${d.dp} DP${d.tag ? '・標籤：' + d.tag : ''}${d.tagNote ? '（' + d.tagNote + '）' : ''}<br>${extra[id] || ''}`, tip: DET_TIP_V123 };
+  });
+  (fp.enh || []).forEach(e => {
+    if (!e || e.id === 'none') return;
+    const d = dets[e.det] || {};
+    out['enh_' + e.id] = { cat: '強化技能', title: `${strip(e.name)}（${e.en}）`, short: strip(e.name), summary: e.desc, detail: `分遣隊：${d.name || e.det}${d.en ? '（' + d.en + '）' : ''}・${e.pts} 分・${e.unitOnly ? '單位升級（整個單位）' : '角色強化'}${/待確認/.test(e.desc) ? '<br>⚠️ 本項標示待確認，請對照官方資料。' : ''}`, tip: e.unitOnly ? '在「軍表／分遣隊」視窗的強化區塊指定給符合條件的單位。' : '在「軍表／分遣隊」視窗的強化區塊指定給角色；同一強化全軍限 1 次。' };
+  });
+  (fp.strats || []).forEach(s => {
+    const d = dets[s.det] || {};
+    const pn = (s.phases || []).map(id => { const p = (typeof PHASES !== 'undefined') && PHASES.find(x => x.id === id); return p ? p.name : id; }).join('／');
+    out['strat_' + s.id] = { cat: '分遣隊計謀', title: s.name, short: s.name.split('（')[0], summary: s.desc, detail: `${s.cp}CP・適用階段：${pn}<br>分遣隊：${d.name || s.det}${d.en ? '（' + d.en + '）' : ''}`, tip: '在「計謀」抽屜可直接施放並扣除指揮點。' };
+  });
+  return out;
+}
+// 單位技能詞條
+const AB_GLOSS_V123 = {
+  dg: {
+    dg_destroyer_hive: _UAB('毀滅者蜂巢（The Destroyer Hive）', '毀滅者蜂巢', '泰風斯帶領單位時，近戰攻擊該單位命中 -1。', '來源：泰風斯。', '讓行屍海在近戰中更耐打。'),
+    dg_eater_plague: _UAB('食者瘟疫（Eater Plague・靈能）', '食者瘟疫', '射擊階段選 18" 內可見的 1 個敵單位擲 D6：1＝泰風斯所屬單位受 D3 致命傷；2–5＝敵受 D6 致命傷；6＝敵受 D3+3 致命傷。', '不可選擇未在附屬單位中、且距離超過 12" 的孤狼單位。泰風斯帶領行屍時，此技能擊殺的模型也算進「行屍瘟疫詛咒」。來源：泰風斯。', '每輪穩定的致命傷來源，專挑高保護目標。'),
+    dg_chaos_lord: _UAB('混沌領主（Chaos Lord）', '混沌領主', '帶領單位時，該單位攻擊命中擲出 1 可重擲。', '來源：混沌領主（死亡守衛）。', ''),
+    dg_desiccation_conduit: _UAB('乾化導管（Desiccation Conduit・光環）', '乾化導管', '敵單位位於此模型的傳染範圍內時，在回合結束擲 D6，4+ 受 D3 致命傷。', '傳染範圍隨輪數擴大（見「納垢之禮」）；每個符合條件的敵單位分別擲。來源：混沌領主（死亡守衛）。', '後期傳染範圍變大時效果最好。'),
+    dg_virulent_aura: _UAB('毒疫光環（Virulent Aura）', '毒疫光環', '帶領單位時，該單位遠程攻擊可重擲造傷。', '來源：毒疫領主。', '搭配枯萎領主終結者的遠程火力。'),
+    dg_blight_bombardment: _UAB('枯萎轟炸（Blight Bombardment）', '枯萎轟炸', '射擊階段開始時選 30" 內可見的 1 個敵單位；本階段友軍 DG 遠程攻擊它時命中擲 1 可重擲（【爆破】武器可重擲整個命中擲骰）。', '來源：毒疫領主。', '指定給瘟疫爆裂爬行者要打的目標。'),
+    dg_vector_disease: _UAB('疾病載體（Vector of Disease）', '疾病載體', '帶領單位時，該單位模型的近戰武器獲【持續命中 1】與【長矛】。', '【長矛】：本回合有衝鋒時造傷 +1。來源：傳染領主。', '衝鋒回合輸出最高。'),
+    dg_unholy_resilience: _UAB('不潔韌性（Unholy Resilience）', '不潔韌性', '每輪第一次被摧毀時，於階段結束擲 D6，2+ 以剩 3 血放回戰場。', '盡量放回原位附近且不可在敵交戰範圍內；每個模型每場只能用一次。來源：傳染領主。', ''),
+    dg_gift_poxes: _UAB('膿瘡之賜（Gift of Poxes）', '膿瘡之賜', '此模型的傳染範圍 +3"。', '來源：膿瘡領主。', '提早把敵人拉進受折磨範圍。'),
+    dg_shroud_disease: _UAB('疾病帷幕（Shroud of Disease）', '疾病帷幕', '帶領單位時，除非攻擊模型在 18" 內，否則不能以遠程攻擊選該單位為目標。', '來源：膿瘡領主。', '推進中的步兵可躲開遠程火力。'),
+    dg_gift_contagion: _UAB('傳染之禮（Gift of Contagion・靈能）', '傳染之禮', '帶領單位時，該單位攻擊受折磨的目標時獲【持續命中 1】。', '來源：惡毒瘟疫術士。', ''),
+    dg_pestilent_fallout: _UAB('瘟疫落塵（Pestilent Fallout・靈能）', '瘟疫落塵', '射擊階段此模型射擊後，選 1 個被其「瘟疫之風」命中的敵步兵單位：至對手下回合結束「衰弱」（M -2"）。', '來源：惡毒瘟疫術士。', '拖慢敵方衝鋒或搶點。'),
+    dg_foul_infusion: _UAB('污穢灌注（Foul Infusion）', '污穢灌注', '帶領單位時，該單位武器獲【致命打擊】，且命中原始擲骰 5+ 即為暴擊。', '來源：腐化生物學家。', '搭配瘟疫戰士的大量攻擊。'),
+    dg_fresh_disease: _UAB('新鮮疾病萃取（Extraction of Fresh Disease）', '新鮮疾病萃取', '此模型所屬單位第一次以近戰攻擊摧毀敵單位後，此模型 OC +6 至戰鬥結束。', '來源：腐化生物學家。', ''),
+    dg_blinding_spray: _UAB('致盲噴霧（Blinding Spray）', '致盲噴霧', '肉搏階段可選你軍中 1 個具此技能的模型使用：其所屬單位獲【先攻】至階段結束。', '每個模型每場只能被選一次。來源：污穢枯萎者。', '被衝鋒時開，先砍再說。'),
+    dg_putrefying_stink: _UAB('腐臭惡息（Putrefying Stink）', '腐臭惡息', '敵模型不能在此模型 9" 內開始或結束衝刺移動。', '來源：污穢枯萎者。', '限制敵方快速搶點。'),
+    dg_dg_defenders: _UAB('死亡守衛守護者（Death Guard Defenders）', '死亡守衛守護者', '此模型在友軍 DG 步兵 3" 內時獲【孤狼】。', '來源：納垢惡魔親王。', ''),
+    dg_fevered_strategist: _UAB('狂熱戰略家（Fevered Strategist）', '狂熱戰略家', '每輪 1 次：12" 內的友軍 DG 單位成為計謀目標時，該次計謀 -1CP。', '每輪全軍只能有 1 個具此技能的模型使用。來源：納垢惡魔親王。', ''),
+    dg_miasma: _UAB('瘟疫瘴氣（Miasma of Pestilence・光環）', '瘟疫瘴氣', '友軍 DG 單位在此模型 6" 內時，被遠程攻擊時享有掩體。', '來源：納垢惡魔親王。', ''),
+    dg_lord_dg: _UAB('死亡守衛之主（Lord of the Death Guard）', '死亡守衛之主', '每回合 1 次，可使用下列 1 項能力。', '・疾病影響：敵單位結束一般／衝刺／撤退移動於某友軍 DG 單位 8" 內時，若該 DG 單位在此模型 6" 內且未交戰，可一般移動至多 5"。<br>・死亡恩賜：肉搏階段，此模型 6" 內友軍 DG 單位成為攻擊目標時使用；至階段結束，該單位模型被近戰摧毀時若尚未戰鬥，擲 D6，2+ 可在攻擊方結束後先戰鬥再移除。<br>・激怒報復：對手射擊階段，此模型 6" 內友軍 DG 單位成為攻擊目標時使用；攻擊方結束後，該單位可如同在你的射擊階段射擊，BS 惡化 1，且只能打那個敵單位。<br>來源：莫塔里安。本工具未自動模擬這三項。', ''),
+    dg_host_plagues: _UAB('瘟疫宿主（Host of Plagues）', '瘟疫宿主', '你的移動階段結束時，此模型 6" 內每個敵單位擲 D6（受折磨 +1），3+ 受 D3 致命傷。', '來源：莫塔里安。', ''),
+    dg_infused_blessings: _UAB('納垢祝福灌注（Infused with the Blessings of Nurgle）', '納垢祝福灌注', '射擊階段此單位射擊後，選 1 個被命中的敵單位：至你下回合開始該單位受折磨。', '來源：瘟疫戰士。', '先射擊標記，後面的單位吃受折磨加成。'),
+    dg_icon_despair: _UAB('絕望聖像（Icon of Despair・光環）', '絕望聖像', '敵單位在持有者 6" 內時，其模型 Ld 惡化 1。', '來源：瘟疫戰士、死亡裹屍布終結者（攜帶聖像時）。', '搭配戰震類技能。'),
+    dg_walking_pox: _UAB('行屍瘟疫詛咒（Curse of the Walking Pox）', '行屍瘟疫詛咒', '行屍模型的攻擊摧毀敵模型（怪獸／載具除外）後，可讓 1 名陣亡的行屍歸隊。', '在本單位結算完攻擊後執行。泰風斯帶領時，食者瘟疫擊殺的模型也算。來源：行屍。', ''),
+    dg_blistering_fusillade: _UAB('灼熱齊射（Blistering Fusillade）', '灼熱齊射', '起始兵力 ≥5 或有角色帶領時，遠程攻擊受折磨目標 S 與 AP 各改善 1。', '來源：枯萎領主終結者。', '湊 5 人或帶領袖才會生效。'),
+    dg_silent_bodyguard: _UAB('沉默護衛（Silent Bodyguard）', '沉默護衛', '角色帶領此單位時，該角色獲【忽略痛苦 4+】。', '來源：死亡裹屍布終結者。', ''),
+    dg_death_approaches: _UAB('死亡逼近（Death Approaches）', '死亡逼近', '你的移動階段以深度打擊入場時，可部署在距受折磨敵單位 6"、距其他敵單位 8" 以外。', '來源：死亡裹屍布終結者。', '先用傳染範圍或技能讓目標受折磨。'),
+    dg_spore_shock: _UAB('孢子震波（Spore-laced Shock Waves）', '孢子震波', '選瘟疫爆裂迫擊砲目標時，對目標與其 3" 內其他敵單位各擲 D6（受折磨 +1），6+ 在攻擊結算後受 D3 致命傷。', '來源：瘟疫爆裂爬行者。', ''),
+    dg_hovering_death: _UAB('盤旋死亡（Hovering Death）', '盤旋死亡', '撤退的回合仍可射擊與宣告衝鋒。', '來源：腐臭膨脹無人機。', ''),
+    dg_explosive_blight: _UAB('爆裂枯萎（Explosive Blight）', '爆裂枯萎', '你的射擊階段，此模型的攻擊摧毀敵單位時，在移除最後一名模型前擲 D6（該單位受折磨 +1），5+ 則該模型 6" 內每個敵單位受折磨至你下回合開始。', '來源：腐臭膨脹無人機（重型枯萎發射器）。', ''),
+    dg_tank_hunters: _UAB('坦克獵手（Tank Hunters）', '坦克獵手', '射擊階段攻擊怪獸／載具時命中 +1、造傷 +1。', '來源：惡臭枯萎運輸者。', ''),
+    dg_fire_support: _UAB('火力支援（Fire Support）', '火力支援', '射擊階段本車射擊後，選 1 個被命中的敵單位：至階段結束，本回合從本車下車的友軍攻擊它時可重擲造傷。', '來源：混沌犀牛運輸車。', ''),
+    dg_lethal_ichor: _UAB('致命膿汁（Lethal Ichor）', '致命膿汁', '近戰攻擊分配到此單位模型時，在攻擊方結算完後擲 D6（每個攻擊單位至多 6 顆），每個 4+ 攻擊方受 1 致命傷。', '來源：混沌衍生體。', ''),
+    dg_sickening_vitality: _UAB('作嘔活力（Sickening Vitality）', '作嘔活力', '帶領單位時，該單位模型 M +1"，且衝刺與衝鋒擲骰可重擲。', '來源：毒瘴報喪者。', ''),
+    dg_tocsin: _UAB('悲慘喪鐘（Tocsin of Misery・光環）', '悲慘喪鐘', '對手指揮階段的戰震步驟，此模型 9" 內低於起始兵力的敵單位必須做戰震檢定（靈能者 -1）。', '來源：毒瘴報喪者。', ''),
+    dg_scuttling_walker: _UAB('蟹行步行者（Scuttling Walker）', '蟹行步行者', '一般／衝刺／撤退移動時可穿過模型（泰坦級除外）與地形；可經過敵交戰範圍但不可停在其中，絕望逃脫檢定自動通過。', '來源：褻瀆者。', ''),
+    dg_barrage_filth: _UAB('污穢彈幕（Barrage of Filth）', '污穢彈幕', '射擊階段此模型射擊後，選 1 個被命中的敵單位：至階段結束不能享有掩體。', '來源：褻瀆者。', '先開褻瀆者，再讓其他單位打同一目標。'),
+    dg_dread_dominion: _UAB('恐怖支配（Dread Dominion・光環）', '恐怖支配', '友軍「戰犬」（WAR DOG）模型在此模型 9" 內時，Ld 與 OC 改善 1。', '來源：騎士毀滅者。另有「恐懼先兆」只在軍隊陣營為混沌騎士時生效，DG 軍中不適用。', ''),
+    dg_seething_hatred: _UAB('憎恨不息（Seething Hatred）', '憎恨不息', '每次被選為射擊或戰鬥時，可重擲 1 個命中擲骰或 1 個造傷擲骰。', '來源：騎士毀滅者。', '')
+  },
+  orks: {
+    ork_boss_ammo_runt: _UAB('老大彈藥小鬼（Boss’ Ammo Runt）', '老大彈藥小鬼', '每場 1 次：射擊階段本單位被選為射擊時使用，本模型遠程命中 +1。', '來源：大佬。', ''),
+    ork_might_is_right: _UAB('強者為王（Might Is Right）', '強者為王', '本回合有衝鋒時，本模型近戰 A +3、S +2。', '來源：大佬。', ''),
+    ork_intimidating_motivation: _UAB('威嚇激勵（Intimidating Motivation）', '威嚇激勵', '每輪全軍 1 次：你的移動階段，本單位移動開始或結束時，選 6" 內 1 個友軍歐克單位：解除戰震，並激昂至你下回合開始。', '來源：大佬、超重裝甲大佬。', '讓關鍵單位提早拿到 5+ 特保。'),
+    ork_krushin_impetus: _UAB('碾壓衝力（Krushin’ Impetus）', '碾壓衝力', '衝鋒移動結束時選 1 個交戰中的敵單位，本單位每名與其交戰的模型擲 D6，每個 3+ 造成 1 致命傷。', '來源：超重裝甲大佬。', ''),
+    ork_grand_warlord_ladz: _UAB('大軍閥親衛（Da Grand Warlord’s Ladz）', '大軍閥親衛', '本單位在其他友軍歐克步兵 3" 內時獲【孤狼】。', '來源：加茲古爾・薩拉卡。', ''),
+    ork_makari: _UAB('馬卡里，舉旗！（Makari, Hoist Dat Banner!）', '馬卡里，舉旗！', '每場全軍 1 次：你的移動階段，選數量不超過目前輪數的友軍歐克單位，激昂至你下回合開始。', '來源：加茲古爾・薩拉卡。', '後期輪數越大越划算。'),
+    ork_prophet: _UAB('大 Waaagh! 先知（Prophet of da Great Waaagh!・光環）', '大 Waaagh! 先知', '友軍歐克單位在本單位 6" 內時，近戰命中 +1、造傷 +1。', '來源：加茲古爾・薩拉卡。', ''),
+    ork_keep_huntin: _UAB('繼續獵！（Keep Huntin’!）', '繼續獵！', '每輪全軍 1 次：你的移動階段，本單位移動開始或結束時，選 6" 內 1 個友軍野獸獵手單位：解除戰震並激昂至你下回合開始。', '來源：野獸老大。', ''),
+    ork_dodge_dis: _UAB('閃開！（Dodge Dis!）', '閃開！', '本單位攻擊命中 +1。', '來源：野獸老大。', ''),
+    ork_fix_armour: _UAB('修好裝甲（Fix Dat Armour Up）', '修好裝甲', '每場 1 次：你的指揮階段本單位回復 3 血。', '來源：超重裝甲大機械師。', ''),
+    ork_more_dakka: _UAB('更多火力（More Dakka）', '更多火力', '本單位遠程獲【忽略掩體】；激昂時再獲【持續命中 1】。', '來源：超重裝甲大機械師。', ''),
+    ork_kff: _UAB('客製力場（Kustom Force Field）', '客製力場', '本單位對遠程攻擊有 4+ 特保。', '來源：超重裝甲大機械師（裝備客製力場時）。', ''),
+    ork_waaagh_energy: _UAB('Waaagh! 能量（Waaagh! Energy・靈能等級 1）', 'Waaagh! 能量', '靈能等級 1：每輪可使用總等級不超過 1 的靈能能力。', '怪小子的靈能能力（皆為等級 1，使用時擲 D6，擲出 1 本單位戰震）：<br>・大跳躍（每輪全軍 1 次）：你的移動階段，本單位未戰震時使用，放入戰略預備隊並獲【深度打擊】。<br>・戰爭之路：肉搏階段被選為戰鬥時使用，本單位近戰造傷擲 1 可重擲，並獲【靈能】。<br>擲出 1 時效果是否仍生效依 Wahapedia 條列解讀為「仍生效」（待確認）。來源：怪小子。', ''),
+    ork_crude_surgery: _UAB('粗糙手術（Crude Surgery）', '粗糙手術', '你的指揮階段，本單位回復 3 血。', '來源：痛苦小子。', ''),
+    ork_red_bit: _UAB('抓住那紅色的（Catch Dat Red Bit）', '抓住那紅色的', '每場 1 次：使用粗糙手術時，額外回復 D3 血。', '來源：痛苦小子。', ''),
+    ork_kustom_dakka: _UAB('客製火力（Kustom Dakka）', '客製火力', '本單位遠程獲【忽略掩體】。', '來源：機械師。', ''),
+    ork_know_wotz: _UAB('機械知識（Clever Know-wotz）', '機械知識', '你的移動階段，本單位移動開始或結束時，選 3" 內 1 輛友軍歐克載具（飛機／泰坦級除外）：回復 D3 血，且其攻擊命中 +1 至你下個移動階段開始。', '來源：機械師。', ''),
+    ork_ammo_runts: _UAB('彈藥小鬼（Ammo Runts）', '彈藥小鬼', '每場 1 次：射擊階段本單位被選為射擊時使用，本單位遠程命中 +1。', '來源：小子、頭目。', ''),
+    ork_tide_muscle: _UAB('肌肉浪潮（Tide of Muscle）', '肌肉浪潮', '肉搏階段，若本回合有衝鋒，本單位近戰獲【致命打擊】。', '來源：小子。', ''),
+    ork_never_too_busy: _UAB('忙著打架也照做（Never Too Busy to Fight）', '忙著打架也照做', '交戰中仍可開始行動。', '來源：小子。', '纏鬥中也能做任務。'),
+    ork_mobbed: _UAB('群毆（Mobbed）', '群毆', '衝鋒移動結束時，每個與本單位交戰的敵怪獸／載具做戰震擲骰 -1（本單位 13+ 模型時 -2）。', '來源：野獸獵手小子。', ''),
+    ork_downtrodden: _UAB('被踐踏者（Downtrodden）', '被踐踏者', '計算運輸容量時，每 2 名格雷欽（進位）只佔 1 格。', '來源：格雷欽。', ''),
+    ork_thievin: _UAB('小偷搜刮者（Thievin’ Scavengers）', '小偷搜刮者', '你的移動階段結束時，若本單位控制據點，該據點被鞏固。', '來源：格雷欽。', '佔完點就能離開去搶下一個。'),
+    ork_get_out_da_way: _UAB('讓開！（Get Out da Way!）', '讓開！', '衝鋒移動時可穿過模型（怪獸／載具除外）。', '來源：頭目。', ''),
+    ork_paired_krumpas: _UAB('雙持客製拳（Paired Krumpas）', '雙持客製拳', '此模型的客製拳攻擊可重擲命中與造傷。', '來源：頭目。', ''),
+    ork_arrogant_invuln: _UAB('傲慢無敵（Arrogant Invulnerability）', '傲慢無敵', '攻擊本單位的 AP -1（變差 1）。', '來源：超重裝甲頭目。', ''),
+    ork_krumpin_time: _UAB('開打時間（Krumpin’ Time）', '開打時間', '肉搏階段若本單位激昂，命中 +1。', '來源：超重裝甲頭目。', ''),
+    ork_found_em: _UAB('找到你了！（Found ’Em!）', '找到你了！', '你的移動階段，選 12" 內 1 個敵單位，偵測範圍 +3" 至回合結束。', '來源：突擊隊。', ''),
+    ork_taktikal: _UAB('戰術知識（Taktikal Know-wotz）', '戰術知識', '宣告戰鬥編組時，可拆成 2 個起始兵力 5 的單位，一隊得「炸彈鬆鼠」、另一隊得「找到你了！」。', '來源：突擊隊。本工具未自動拆隊。', ''),
+    ork_nowhere_hide: _UAB('無處可藏（Nowhere to Hide）', '無處可藏', '本單位攻擊隱藏的單位時命中 +1。', '來源：突擊隊。', ''),
+    ork_bomb_squig: _UAB('炸彈鬆鼠（Bomb Squig）', '炸彈鬆鼠', '你的移動階段，本單位結束一般移動時，選 12" 內可見的 1 個敵單位擲 D6，3+ 受 D3 致命傷。', '使用次數依單位：突擊隊、鬆鼠豬小子每場 1 次；坦克殺手每回合 1 次、每場 2 次。', ''),
+    ork_dats_our_loot: _UAB('這是我們的戰利品（Dat’s Our Loot）', '這是我們的戰利品', '本單位遠程命中擲 1 可重擲；目標在據點範圍內時可重擲整個命中擲骰。', '來源：掠奪者。', ''),
+    ork_rokkit_barrage: _UAB('火箭彈幕（Rokkit Barrage）', '火箭彈幕', '射擊階段本單位射擊後，選 1 個被命中的敵單位做戰震擲骰 -1。', '來源：坦克殺手。', ''),
+    ork_pulsa_rokkit: _UAB('脈衝火箭（Pulsa Rokkit）', '脈衝火箭', '每場 1 次：射擊階段被選為射擊時，選 24" 內 1 個敵怪獸／載具，本單位攻擊它時 AP +1 並獲【致命打擊】。', '來源：坦克殺手（攜帶脈衝火箭時）。', ''),
+    ork_rokkit_charge: _UAB('火箭衝鋒（Rokkit Charge）', '火箭衝鋒', '被選為戰鬥時若本回合有衝鋒，可使用：近戰 A 與 S +1，並獲【危險】。', '來源：風暴小子。', ''),
+    ork_brutal_impact: _UAB('野蠻衝擊（Brutal Impact）', '野蠻衝擊', '本回合有衝鋒時，本單位攻擊 D +1。', '來源：鬆鼠豬小子。', ''),
+    ork_dread_ard: _UAB('無畏硬殼（Dread ’Ard）', '無畏硬殼', '攻擊本單位的 D -1。', '來源：死亡無畏。', ''),
+    ork_mobile_fortress: _UAB('移動堡壘（Mobile Fortress）', '移動堡壘', '遠程攻擊本單位的 D -1。', '來源：戰鬥馬車。', ''),
+    ork_pilin_out: _UAB('跳車出擊（Pilin’ Out）', '跳車出擊', '對手移動階段，敵單位在本車 8" 內結束移動時，搭載單位可用「快速下車」模式下車。', '來源：卡車。', ''),
+    ork_madcap_artillery: _UAB('瘋狂火砲（Madcap Artillery）', '瘋狂火砲', '射擊階段本單位射擊後，若全隊遠程武器相同，選 1 個被命中的敵單位，獲對應效果至你下回合開始。', '泡泡炮：該單位攻擊時目標享有掩體；超級加農：Ld -1；粉碎炮：M -2"；牽引炮：不能起飛。來源：機械砲。', '')
+  }
+};
+// 技能名稱 → 詞條 key（名稱取「：」前、去掉括號）
+const AB_MAP_V123 = {
+  dg: { '毀滅者蜂巢': 'dg_destroyer_hive', '食者瘟疫': 'dg_eater_plague', '混沌領主': 'dg_chaos_lord', '乾化導管': 'dg_desiccation_conduit', '毒疫光環': 'dg_virulent_aura', '枯萎轟炸': 'dg_blight_bombardment', '疾病載體': 'dg_vector_disease', '不潔韌性': 'dg_unholy_resilience', '膿瘡之賜': 'dg_gift_poxes', '疾病帷幕': 'dg_shroud_disease', '傳染之禮': 'dg_gift_contagion', '瘟疫落塵': 'dg_pestilent_fallout', '污穢灌注': 'dg_foul_infusion', '新鮮疾病萃取': 'dg_fresh_disease', '致盲噴霧': 'dg_blinding_spray', '腐臭惡息': 'dg_putrefying_stink', '死亡守衛守護者': 'dg_dg_defenders', '狂熱戰略家': 'dg_fevered_strategist', '瘟疫瘴氣': 'dg_miasma', '死亡守衛之主': 'dg_lord_dg', '瘟疫宿主': 'dg_host_plagues', '納垢祝福灌注': 'dg_infused_blessings', '絕望聖像': 'dg_icon_despair', '行屍瘟疫詛咒': 'dg_walking_pox', '灼熱齊射': 'dg_blistering_fusillade', '沉默護衛': 'dg_silent_bodyguard', '死亡逼近': 'dg_death_approaches', '孢子震波': 'dg_spore_shock', '盤旋死亡': 'dg_hovering_death', '爆裂枯萎': 'dg_explosive_blight', '坦克獵手': 'dg_tank_hunters', '火力支援': 'dg_fire_support', '致命膿汁': 'dg_lethal_ichor', '作嘔活力': 'dg_sickening_vitality', '悲慘喪鐘': 'dg_tocsin', '蟹行步行者': 'dg_scuttling_walker', '污穢彈幕': 'dg_barrage_filth', '恐怖支配': 'dg_dread_dominion', '憎恨不息': 'dg_seething_hatred' },
+  orks: { '老大': 'da_boss', '老大彈藥小鬼': 'ork_boss_ammo_runt', '強者為王': 'ork_might_is_right', '威嚇激勵': 'ork_intimidating_motivation', '碾壓衝力': 'ork_krushin_impetus', '大軍閥親衛': 'ork_grand_warlord_ladz', '馬卡里，舉旗！': 'ork_makari', '大 Waaagh! 先知': 'ork_prophet', '繼續獵！': 'ork_keep_huntin', '閃開！': 'ork_dodge_dis', '修好裝甲': 'ork_fix_armour', '更多火力': 'ork_more_dakka', '客製力場': 'ork_kff', 'Waaagh! 能量': 'ork_waaagh_energy', '粗糙手術': 'ork_crude_surgery', '抓住那紅色的': 'ork_red_bit', '客製火力': 'ork_kustom_dakka', '機械知識': 'ork_know_wotz', '彈藥小鬼': 'ork_ammo_runts', '肌肉浪潮': 'ork_tide_muscle', '忙著打架也照做': 'ork_never_too_busy', '群毆': 'ork_mobbed', '被踐踏者': 'ork_downtrodden', '小偷搜刮者': 'ork_thievin', '讓開！': 'ork_get_out_da_way', '雙持客製拳': 'ork_paired_krumpas', '傲慢無敵': 'ork_arrogant_invuln', '開打時間': 'ork_krumpin_time', '找到你了！': 'ork_found_em', '戰術知識': 'ork_taktikal', '無處可藏': 'ork_nowhere_hide', '炸彈鬆鼠': 'ork_bomb_squig', '這是我們的戰利品': 'ork_dats_our_loot', '火箭彈幕': 'ork_rokkit_barrage', '脈衝火箭': 'ork_pulsa_rokkit', '火箭衝鋒': 'ork_rokkit_charge', '野蠻衝擊': 'ork_brutal_impact', '無畏硬殼': 'ork_dread_ard', '移動堡壘': 'ork_mobile_fortress', '跳車出擊': 'ork_pilin_out', '瘋狂火砲': 'ork_madcap_artillery' },
+  core: [['深度打擊', 'deep_strike'], ['致命毀滅', 'deadly_demise'], ['受損', 'damaged'], ['滲透', 'infiltrators'], ['忽略痛苦', 'fnp'], ['斥候', 'scouts'], ['潛行', 'stealth'], ['射擊甲板', 'firing_deck'], ['超重步行者', 'super_heavy_walker'], ['運輸', 'transport'], ['特保', 'invuln'], ['孤狼', 'lone_operative'], ['先攻', 'fights_first']]
+};
+function abNameV123(label) { return String(label).split('：')[0].replace(/（[^）]*）/g, '').trim(); }
+function abKeyV123(fid, label) {
+  const m = /^(.*)（強化）$/.exec(label);
+  if (m && typeof ENHANCEMENTS !== 'undefined') { const e = ENHANCEMENTS.find(x => x.name.split('（')[0] === m[1]); if (e) return 'enh_' + e.id; }
+  const n = abNameV123(label), fm = AB_MAP_V123[fid] || {};
+  if (fm[n]) return fm[n];
+  const c = AB_MAP_V123.core.find(([zh]) => n.startsWith(zh));
+  return c ? c[1] : null;
+}
+// 「致命毀滅 D3・射擊甲板 2」這類複合核心技能拆成多顆按鈕（每段都能對應詞條才拆）
+function splitAbV123(fid, label) {
+  const parts = String(label).split('・');
+  if (parts.length > 1 && parts.every(p => abKeyV123(fid, p))) return parts;
+  return [label];
+}
+// 非鈦陣營詞典組裝：核心子集 → 通用改寫 → 共用新增 → 陣營包 → 單位技能 → 分遣隊／強化／計謀
+function assembleGlossV123(g, fid, fp) {
+  Object.keys(CORE_NEUTRAL_V123).forEach(k => { if (g[k]) g[k] = Object.assign({}, g[k], CORE_NEUTRAL_V123[k]); });
+  return Object.assign(g, KW_GLOSS_V12, GLOSS_V123_SHARED, fp.glossary, AB_GLOSS_V123[fid] || {}, buildDetGlossV123(fp, fid));
+}
 const FP = IS_TAU ? null : FACTION_PACKS[FID];
 const KW_GLOSS_V12 = {
   anti_infantry: { cat: '武器關鍵字', title: '反步兵 X+（Anti-Infantry）', short: '反步兵', summary: '攻擊步兵時，造傷原始擲骰 ≥X 即為暴擊造傷（必定造傷）。', detail: '數值見武器說明（例如 2+、4+）。', tip: '' },
@@ -4219,7 +4431,7 @@ const META_BY_FACTION = { tau: META_DATA_TAU, dg: META_DATA_DG, orks: META_DATA_
 Object.keys(KW_GLOSS_V12).forEach(k => { if (!GLOSSARY[k]) GLOSSARY[k] = KW_GLOSS_V12[k]; });
 if (!IS_TAU) {
   const g = {}; CORE_GLOSS_KEYS.forEach(k => { if (GLOSSARY[k]) g[k] = GLOSSARY[k]; });
-  GLOSSARY = Object.assign(g, KW_GLOSS_V12, FP.glossary);
+  GLOSSARY = assembleGlossV123(g, FID, FP);
   DET_STRATS = FP.strats;
   STRATAGEMS = STRATAGEMS.filter(x => !x.det).map(x => ({ ...x, desc: x.desc.replace(/（隱形戰鬥服[^）]*）/, '').replace('（例如鬼魅戰鬥服）', '') }));
   ENHANCEMENTS = [{ id: 'none', name: '無強化', en: 'None', pts: 0, desc: '不攜帶分遣隊強化' }, ...FP.enh];
@@ -5731,6 +5943,7 @@ function openGlossary(key) {
   document.getElementById('gm-summary').textContent = g.summary;
   document.getElementById('gm-detail').innerHTML = `<div style="font-weight:700; color:var(--muted); margin-bottom:4px;">詳細規則</div>${g.detail}`;
   document.getElementById('gm-tip').innerHTML = `<strong>💡 實戰應用</strong><div style="margin-top:3px;">${g.tip}</div>`;
+  document.getElementById('gm-tip').style.display = g.tip ? '' : 'none';
   document.getElementById('glossary-modal').classList.add('open');
 }
 
@@ -5769,7 +5982,7 @@ function openStratDrawer() {
     return `
       <div class="strat-card ${m?'match':''}">
         <div class="strat-head">
-          <div><div class="strat-name">${s.name}</div><div class="strat-phase">適用階段：${pn}</div></div>
+          <div><div class="strat-name">${s.name}${(!IS_TAU && GLOSSARY['strat_' + s.id]) ? ` <button class="kw-btn" onclick="event.stopPropagation(); openGlossary('strat_${s.id}')">ⓘ 詳解</button>` : ''}</div><div class="strat-phase">適用階段：${pn}</div></div>
           <button class="btn-chip ${ok?'ochre':''}" style="${ok?'':'opacity:.45;'}" onclick="castStrat('${s.id}')">施放（-${s.cp}）</button>
         </div>
         <div class="strat-desc">${s.desc}</div>
@@ -6098,7 +6311,7 @@ function enhSectionHtml() {
     const tg = enhTargets(e, lo), cur = (lo.upg || []).find(a => a.id === e.id);
     const opts = ['<option value="">未配置</option>', ...tg.map(id => `<option value="${id}" ${cur && cur.unit === id ? 'selected' : ''}>${esc(unitLabelById(id))}</option>`)].join('');
     const extra = (e.id === 'prototype_weapon' && cur) ? `<select class="cfg-select" style="width:auto;margin-top:4px;" onchange="setUpgOpt('prototype_weapon',this.value)"><option value="sustained" ${cur.opt !== 'lethal' ? 'selected' : ''}>持續命中 1</option><option value="lethal" ${cur.opt === 'lethal' ? 'selected' : ''}>致命打擊</option></select>` : '';
-    return `<div class="cfg-opt-row"><div class="cfg-opt-info"><div class="cfg-opt-name">${e.name}${cur ? ' ✓' : ''}</div><div class="cfg-opt-stat">${esc(e.desc)}</div>${extra}</div>
+    return `<div class="cfg-opt-row"><div class="cfg-opt-info"><div class="cfg-opt-name">${e.name}${cur ? ' ✓' : ''}${(!IS_TAU && GLOSSARY['enh_' + e.id]) ? ` <button class="kw-btn" onclick="event.stopPropagation(); openGlossary('enh_${e.id}')">ⓘ</button>` : ''}</div><div class="cfg-opt-stat">${esc(e.desc)}</div>${extra}</div>
       <select class="cfg-select" style="width:auto;max-width:150px;" ${tg.length ? '' : 'disabled'} onchange="setUpg('${e.id}',this.value)">${tg.length ? opts : '<option>無符合單位</option>'}</select></div>`;
   }).join('');
   const total = (lo.upg || []).reduce((a, x) => a + getEnhPts(x.id), 0);
@@ -6120,7 +6333,7 @@ function renderRosterModal() {
     <div class="cfg-group"><div class="cfg-title"><span>⚔️ 分遣隊規則</span></div>
       <div class="ctrl-row" style="flex-wrap:wrap;">${detBtns}</div>
       ${IS_TAU ? '' : det2Html()}${enhSectionHtml()}
-      <div class="cfg-opt-stat" style="margin-top:6px;">${IS_TAU ? esc((DETS[state.det].desc) || '第 1～3 回合全軍遠程【突擊】，受導引獲【致命打擊】') : activeDetIds().map(id => `<strong>${esc(DETS[id].name)}</strong>：${esc(DETS[id].desc)}${DETS[id].tagNote ? '（' + esc(DETS[id].tagNote) + '）' : ''}`).join('<br>')}</div></div>
+      <div class="cfg-opt-stat" style="margin-top:6px;">${IS_TAU ? esc((DETS[state.det].desc) || '第 1～3 回合全軍遠程【突擊】，受導引獲【致命打擊】') : activeDetIds().map(id => `${GLOSSARY['det_' + id] ? `<button class="kw-btn" onclick="openGlossary('det_${id}')">ⓘ ${esc(DETS[id].name)}</button>` : `<strong>${esc(DETS[id].name)}</strong>`}：${esc(DETS[id].desc)}${DETS[id].tagNote ? '（' + esc(DETS[id].tagNote) + '）' : ''}`).join('<br>')}</div></div>
     <div class="cfg-group"><div class="cfg-title"><span>⚡ 一鍵範本</span></div>
       <div style="display:flex; flex-wrap:wrap; gap:6px;">${presetBtns}</div></div>
     <div class="cfg-group"><div class="cfg-title"><span>💾 軍表存檔（${state.rosters.length}／12）</span></div>

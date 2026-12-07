@@ -3,7 +3,7 @@
  * 其他靜態資產：stale-while-revalidate
  * 發佈時由 tools/publish.sh 更新 CACHE_NAME。
  */
-const CACHE_NAME = 'wh-terminal-2026-12-07-1006';
+const CACHE_NAME = 'wh-terminal-2026-12-07-2318';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {

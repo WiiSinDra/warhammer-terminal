@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.5・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.6・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -528,6 +528,7 @@
       <button class="btn-chip purple" onclick="openBuilderModal()">⚙️ 構築</button>
       <button class="btn-chip purple" onclick="openRosterModal()">📂 軍表／分遣隊</button>
       <button class="btn-chip accent" onclick="openAddUnitModal()">➕ 新增單位</button>
+      <button class="btn-chip purple" onclick="ATT.open()">🤝 附屬</button>
       <button class="btn-chip green" onclick="openExportModal()">📋 軍表</button>
       <button class="btn-chip accent" onclick="openMetaModal()">📊 Meta</button>
       <button class="btn-chip ochre" onclick="openStratDrawer()">🎯 計謀（<span id="cp-btn-val">1</span>）</button>
@@ -762,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.5・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.6・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1164,18 +1165,21 @@ const PRESETS = {
     desc: '來源：MiniHeadQuarters「Le Old UP – incursion 1000 points」（Incursion 1000 分，3 輪，2026-11-21），選手 mr.duperier73，傳染勇士（2 DP）・Take and Hold・990 分。⚠️ 這是真實的 11 版 1000 分賽事名單，但「不是前段名單」：該場前兩輪皆敗（56:91、45:100），僅因目前公開可查的 11 版 1000 分 DG 賽事名單極少而收錄，請當作「真實使用過的 1000 分結構」而非強勢名單。編組：腐化生物學家（戰帥）＋瘟疫術士帶 10 瘟疫戰士、傳染領主帶死亡裹屍布×3、犀牛、膨脹無人機×2、枯萎運輸者、行屍×10。連結：https://miniheadquarters.com/tournaments/individual/results/warhammer-40k-incursion-1000-points-3-rondes-2026-11-21/88586',
     lo: lo => { lo.extras = ['putrifier', 'plaguecaster', 'lord_contagion', 'plague_marines', 'rhino', 'deathshroud', 'bloat_drone', 'bloat_drone', 'blight_hauler', 'poxwalkers'];
       lo.xcfg = { plague_marines_1: { size: 10, champR: 'plasma', champM: 'fist', blight: 2, spewer: 2, melta: 2, heavy: 3 }, rhino_1: { extra: 'cb', havoc: 'add' }, deathshroud_1: { icon: true, extraG: true }, bloat_drone_1: { arm: 'mower' }, bloat_drone_2: { arm: 'spit' }, poxwalkers_1: { size: 10 } };
-      lo.warlord = 'x_putrifier_1'; lo.upg = []; } },
+      lo.warlord = 'x_putrifier_1'; lo.upg = [];
+      lo.att = { x_putrifier_1: 'x_plague_marines_1', x_plaguecaster_1: 'x_plague_marines_1', x_lord_contagion_1: 'x_deathshroud_1' }; } },
   meta_paris_2000: { name: '【賽事冠軍・2000 分】巴黎 Wargame Expo 2：Alban de Polignac', det: 'shamblerot', det2: ['paragons'], size: 2000,
     desc: '來源：Listhammer／BCP「Paris Wargame Expo 2 – Solo 40K」（241 人，2026-10-17，資料以 Lexmechanic 為準），第 1 名（Listhammer 戰績 8-0，前 5 輪全勝），蹣跚腐爛媒介＋腐敗典範（3 DP）・Priority Assets・戰帥泰風斯・2000 分。編組：泰風斯＋毒瘴報喪者（再生蟲群）帶行屍 20、瘟疫術士（哀傷虹吸）與術士各帶 1 隊 5 瘟疫戰士、傳染領主帶死亡裹屍布×3、瘟疫戰士×4、行屍 10、犀牛×2、混沌衍生體、騎士毀滅者（盟友）、枯萎運輸者×3。連結：https://listhammer.info/list/2db44d5102acfda384　※ 犀牛武器 Listhammer 只列「組合爆矢槍」（未列數量），此處以 1 把預設配置，點數不變。',
     lo: lo => { lo.extras = ['typhus', 'blightbringer', 'poxwalkers', 'poxwalkers', 'plaguecaster', 'plaguecaster', 'lord_contagion', 'deathshroud', 'plague_marines', 'plague_marines', 'plague_marines', 'plague_marines', 'rhino', 'rhino', 'spawn', 'knight_despoiler', 'blight_hauler', 'blight_hauler', 'blight_hauler'];
       const pm = { size: 5, champR: 'plasma', champM: 'knives', blight: 1, spewer: 1, heavy: 1, plasma: 1 };
       lo.xcfg = { poxwalkers_1: { size: 20 }, poxwalkers_2: { size: 10 }, deathshroud_1: { icon: true, extraG: true }, plague_marines_1: { ...pm }, plague_marines_2: { ...pm }, plague_marines_3: { ...pm }, plague_marines_4: { ...pm }, knight_despoiler_1: { melta: 'stubber', arm1: 'bc', arm2: 'bc', shoulder: 'ruinspear' } };
-      lo.warlord = 'x_typhus_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }]; } },
+      lo.warlord = 'x_typhus_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }];
+      lo.att = { x_typhus_1: 'x_poxwalkers_1', x_blightbringer_1: 'x_poxwalkers_1', x_plaguecaster_1: 'x_plague_marines_1', x_plaguecaster_2: 'x_plague_marines_2', x_lord_contagion_1: 'x_deathshroud_1' }; } },
   meta_scotland_2000: { name: '【賽事 5-0・2000 分】蘇格蘭公開團體賽：Innes Wilson（莫塔里安）', det: 'shamblerot', det2: ['paragons'], size: 2000,
     desc: '來源：Goonhammer／Tabletop Battles〈Detachment Focus: Shamblerot Vectorium〉範例名單（2026-10-21 發表），選手 Innes Wilson 於 Scottish Open Team Championship（2026-10-17，鄧弗姆林，140 人，Metascribe 賽果 https://metascribe.gg/tournaments/scottish-open-team-championship/）5-0，蹣跚腐爛媒介＋腐敗典範（3 DP）・Priority Assets・戰帥莫塔里安・2000 分。編組：泰風斯＋毒瘴報喪者（再生蟲群）帶行屍 20、瘟疫術士（哀傷虹吸）帶行屍 10、瘟疫術士＋莫塔里安＋行屍 10、犀牛（派對巴士）、褻瀆者、膨脹無人機、枯萎運輸者×2、騎士毀滅者（盟友）。連結：https://www.tabletopbattles.com/detachment-focus-shamblerot-vectorium',
     lo: lo => { lo.extras = ['mortarion', 'typhus', 'blightbringer', 'poxwalkers', 'poxwalkers', 'poxwalkers', 'plaguecaster', 'plaguecaster', 'rhino', 'defiler', 'bloat_drone', 'blight_hauler', 'blight_hauler', 'knight_despoiler'];
       lo.xcfg = { poxwalkers_1: { size: 20 }, poxwalkers_2: { size: 10 }, poxwalkers_3: { size: 10 }, rhino_1: { extra: 'cb', havoc: 'add' }, defiler_1: { flamer: 'hra', hml: 'hra' }, bloat_drone_1: { arm: 'mower' }, knight_despoiler_1: { melta: 'stubber', arm1: 'bc', arm2: 'bc', shoulder: 'ruinspear' } };
-      lo.warlord = 'x_mortarion_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }]; } }
+      lo.warlord = 'x_mortarion_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }];
+      lo.att = { x_typhus_1: 'x_poxwalkers_1', x_blightbringer_1: 'x_poxwalkers_1', x_plaguecaster_1: 'x_poxwalkers_2' }; } }
 };
 
 FACTION_PACKS.dg = {
@@ -4140,6 +4144,7 @@ function deepMergeLoadout(saved) {
     out[k] = { ...def[k], ...(saved[k] || {}) };
   });
   out.extras = Array.isArray(saved.extras) ? saved.extras.filter(k => UNIT_CATALOG[k]).slice(0, 12) : [];
+  if (saved.att && typeof saved.att === 'object' && !Array.isArray(saved.att)) out.att = { ...saved.att };
   out.xcfg = (saved.xcfg && typeof saved.xcfg === 'object') ? saved.xcfg : {};
   out.stealth.squadSize = 5; out.stealth.fusionCount = Math.max(0, Math.min(2, Number(out.stealth.fusionCount) || 0));
   if (Array.isArray(saved.upg)) out.upg = saved.upg.filter(a => a && a.id && a.unit).slice(0, 4);
@@ -4904,6 +4909,7 @@ function G_deepMerge(saved) {
   if (!saved || typeof saved !== 'object') return def;
   const out = { warlord: saved.warlord || null, extras: Array.isArray(saved.extras) ? saved.extras.filter(k => UNIT_CATALOG[k]).slice(0, 40) : def.extras,
     xcfg: (saved.xcfg && typeof saved.xcfg === 'object') ? saved.xcfg : {}, upg: Array.isArray(saved.upg) ? saved.upg.filter(a => a && a.id && a.unit).slice(0, 4) : [] };
+  if (saved.att && typeof saved.att === 'object' && !Array.isArray(saved.att)) out.att = { ...saved.att };
   if (!extrasIds(out).some(x => x.id === out.warlord)) { const ch = extrasIds(out).find(x => x.c.char); out.warlord = ch ? ch.id : null; }
   return out;
 }
@@ -6188,6 +6194,7 @@ function renderUnitCard(u, phaseId) {
     }
     if (us.inMelee) badges += `<span class="badge warn" onclick="event.stopPropagation(); openGlossary('bgnt')">⚔️ 纏鬥</span>`;
     if (typeof SFX_badges === 'function') badges += SFX_badges(u);
+    if (typeof ATT !== 'undefined') badges += ATT.badges(u);
   }
 
   let bodyHtml = '';
@@ -6930,19 +6937,280 @@ function extraBuilderHtml(id) {
 }
 
 // ==========================================
-// v12.5：計謀效果——依效果指定單位（或 N 個單位）、擴散全軍，並改變相應數值
+// v12.6：領袖／支援附屬（Leader／Support attach）
+// 「可帶領」清單取自 Wahapedia 第 11 版各領袖資料表的 LEADER／SUPPORT 區塊（research/*/ds_*.txt）；
+// 規則（核心規則 19.01～19.04）：每個護衛單位最多 1 名領袖＋1 名支援；附屬單位視為單一單位、擁有所有成分單位的關鍵字。
+// 例外：毒瘴報喪者、生物學家、污穢枯萎者可在已有 1 名領袖時再附屬（資料表原文）。
+// MFM 若另有調整以 MFM 為準——本工具未能完整讀取 MFM 的附屬資訊，標「待確認」。
+// ==========================================
+const ATT_LEADERS = {
+  dg: {
+    typhus: { r: 'leader', to: ['blightlords', 'deathshroud', 'poxwalkers'] },
+    dg_lord: { r: 'leader', to: ['plague_marines'] },
+    lord_virulence: { r: 'leader', to: ['blightlords', 'deathshroud'] },
+    lord_contagion: { r: 'leader', to: ['blightlords', 'deathshroud'] },
+    lord_poxes: { r: 'leader', to: ['plague_marines'] },
+    plaguecaster: { r: 'leader', to: ['plague_marines', 'poxwalkers'] },
+    putrifier: { r: 'leader', to: ['plague_marines'], m: 1 },
+    blightspawn: { r: 'leader', to: ['plague_marines'], m: 1 },
+    blightbringer: { r: 'leader', to: ['plague_marines', 'poxwalkers'], m: 1 }
+  },
+  orks: {
+    warboss: { r: 'leader', to: ['boyz', 'nobz'], x: '突擊小子（Breaka Boyz，工具未收錄）' },
+    warboss_mega: { r: 'leader', to: ['meganobz'] },
+    beastboss: { r: 'leader', to: ['beast_snagga'] },
+    bigmek_mega: { r: 'leader', to: ['meganobz', 'mek_gunz'] },
+    mek: { r: 'support', to: ['boyz', 'nobz', 'tankbustas', 'mek_gunz'], x: '閃亮佬（Flash Gitz，工具未收錄）' },
+    painboy: { r: 'support', to: ['boyz', 'nobz', 'tankbustas'], x: '突擊小子、閃亮佬（工具未收錄）' },
+    weirdboy: { r: 'support', to: ['boyz', 'beast_snagga'] }
+  },
+  tau: {
+    farsight: { r: 'leader', to: ['sunforge'], x: '危機火刃／星鐮戰鬥服（核心單位內建領袖，請在 ⚙️ 構築設定）' },
+    ethereal: { r: 'leader', to: ['strike'], x: '攻堅小隊（核心單位，請在 ⚙️ 構築設定「以太」）' },
+    darkstrider: { r: 'leader', to: [], x: '尋路者小隊（核心單位，請在 ⚙️ 構築設定「黑暗行者」）' }
+  }
+};
+const ATT_TAU_CHAR = ['shadowsun', 'farsight', 'darkstrider', 'firesight', 'ethereal', 'longstrike'];
+const ATT_TAU_SUIT = ['shadowsun', 'farsight', 'sunforge', 'hazard', 'ghostkeel', 'riptide', 'broadside', 'stealth'];
+const ATT_NONE = Object.freeze({});
+const ATT = {
+  tbl() { return ATT_LEADERS[FID] || {}; },
+  lo(create) { const lo = state.loadout; if (!lo.att || typeof lo.att !== 'object' || Array.isArray(lo.att)) { if (!create) return ATT_NONE; lo.att = {}; } return lo.att; },
+  def(id) { return UNITS_DEF.find(u => u.id === id) || null; },
+  key(id) { const d = ATT.def(id); return d ? (d.extraKey || null) : null; },
+  spec(id) { const k = ATT.key(id); return k ? (ATT.tbl()[k] || null) : null; },
+  name(id) {
+    const d = ATT.def(id); if (!d) return '';
+    const same = UNITS_DEF.filter(u => u.name === d.name);
+    return same.length > 1 ? `${d.name} #${same.indexOf(d) + 1}` : d.name;
+  },
+  zhOf(k) { return (UNIT_CATALOG[k] && UNIT_CATALOG[k].n) || k; },
+  alive(id) { try { return unitAlive(id); } catch (_) { return false; } },
+  leadersOf(bid, att) { att = att || ATT.lo(); return UNITS_DEF.filter(u => att[u.id] === bid).map(u => u.id); },
+  // 回傳空字串＝可以；否則為拒絕原因
+  slot(lid, bid, att) {
+    const s = ATT.spec(lid), k = ATT.key(lid);
+    const ex = ATT.leadersOf(bid, att).filter(x => x !== lid).map(x => ({ s: ATT.spec(x), k: ATT.key(x) })).filter(x => x.s);
+    if (ex.some(e => e.k === k)) return '同一種領袖不能重複附屬到同一個單位';
+    const same = ex.filter(e => e.s.r === s.r);
+    if (s.r === 'support') return same.length ? '該單位已有 1 名支援角色（每個護衛單位只能有 1 名）' : '';
+    if (same.length >= 2) return '該單位已有 2 名領袖';
+    if (same.length === 1 && !(s.m || same[0].s.m)) return '該單位已有 1 名領袖（只有毒瘴報喪者、生物學家、污穢枯萎者可作為第 2 名領袖）';
+    return '';
+  },
+  validate(lid, bid, opt) {
+    opt = opt || {};
+    const s = ATT.spec(lid);
+    if (!ATT.def(lid)) return '找不到領袖單位';
+    if (!s) return `${ATT.name(lid)} 沒有「領袖／支援」能力`;
+    if (!ATT.def(bid)) return '找不到護衛單位';
+    if (lid === bid) return '不能附屬到自己';
+    if (ATT.spec(bid)) return `${ATT.name(bid)} 是領袖單位，不能當護衛`;
+    if (!s.to.includes(ATT.key(bid))) return `${ATT.name(lid)} 不能帶領 ${ATT.name(bid)}`;
+    if (!opt.ignoreDead && (!ATT.alive(lid) || !ATT.alive(bid))) return '單位已被殲滅';
+    return ATT.slot(lid, bid, opt.att);
+  },
+  attach(lid, bid) {
+    const att = ATT.lo(true), old = att[lid]; delete att[lid];
+    const why = ATT.validate(lid, bid);
+    if (why) { if (old) att[lid] = old; try { showToast('🚫 無法附屬：' + why); } catch (_) {} return false; }
+    att[lid] = bid;
+    saveState(); render(); ATT.refresh();
+    showToast(`🤝 ${ATT.name(lid)} 已加入 ${ATT.name(bid)}`);
+    return true;
+  },
+  detach(lid) {
+    const att = ATT.lo(true); if (!att[lid]) return false;
+    const b = att[lid]; delete att[lid];
+    saveState(); render(); ATT.refresh();
+    showToast(`已解除附屬：${ATT.name(lid)}（原：${ATT.name(b)}）`);
+    return true;
+  },
+  // 清除失效附屬（單位被移除、舊存檔、資料不合法）；回傳被移除的數量
+  clean(lo) {
+    lo = lo || state.loadout;
+    if (lo.att === undefined) return 0;
+    if (!lo.att || typeof lo.att !== 'object' || Array.isArray(lo.att)) { delete lo.att; return 0; }
+    const raw = lo.att, keep = {}; let n = 0;
+    Object.keys(raw).forEach(l => {
+      const b = raw[l];
+      if (typeof b !== 'string' || ATT.validate(l, b, { ignoreDead: true, att: keep })) { n++; return; }
+      keep[l] = b;
+    });
+    if (Object.keys(keep).length) lo.att = keep; else delete lo.att;
+    return n;
+  },
+  info(id) {
+    const att = ATT.lo();
+    const bg = (att[id] && ATT.def(att[id])) ? att[id] : null;
+    const host = bg || id;
+    const leaders = ATT.leadersOf(host, att);
+    const members = (bg || leaders.length) ? [host, ...leaders] : [id];
+    const alive = members.filter(ATT.alive);
+    return { id, host, members, alive, primary: alive[0] || null, leaders, attachedLeader: !!bg, nLead: leaders.length };
+  },
+  selfChars(d) {
+    if (!d) return 0;
+    if (d.extraKey) { const c = UNIT_CATALOG[d.extraKey] || {}; return (IS_TAU ? ATT_TAU_CHAR.includes(d.extraKey) : !!c.char) ? 1 : 0; }
+    if (!IS_TAU) return 0;
+    const lo = state.loadout;
+    if (d.id === 'breachers') return ['fireblade', 'ethereal'].includes(lo.breachers.leader) ? 1 : 0;
+    if (d.id === 'starscythe') return lo.starscythe.leader && lo.starscythe.leader !== 'none' ? 1 : 0;
+    if (d.id === 'pathfinders') return lo.pathfinders.leader === 'darkstrider' ? 1 : 0;
+    if (d.id === 'twin_lance') return 2;
+    return 0;
+  },
+  builtin(d) { return (IS_TAU && !d.extraKey && d.id !== 'twin_lance') ? ATT.selfChars(d) : 0; },
+  charCount(id) { return ATT.info(id).alive.reduce((s, m) => s + ATT.selfChars(ATT.def(m)), 0); },
+  hasChar(id) { return ATT.charCount(id) > 0; },
+  attachedN(id) { const i = ATT.info(id); return i.nLead + i.alive.reduce((s, m) => s + ATT.builtin(ATT.def(m)), 0); },
+  isAttached(id) { return ATT.attachedN(id) > 0; },
+  isFreeChar(id) { const i = ATT.info(id); return !i.attachedLeader && !i.nLead && ATT.selfChars(ATT.def(id)) > 0 && !ATT.builtin(ATT.def(id)); },
+  members(id) { return ATT.info(id).alive.map(ATT.def).filter(Boolean); },
+  isSuit(id) { return ATT.members(id).some(d => d.extraKey ? ATT_TAU_SUIT.includes(d.extraKey) : ['starscythe', 'twin_lance', 'broadside', 'stealth'].includes(d.id)); },
+  candidates(lid) { const s = ATT.spec(lid); if (!s) return []; return UNITS_DEF.filter(d => d.extraKey && s.to.includes(d.extraKey) && ATT.alive(d.id)).map(d => d.id); },
+  leadersFor(bid) { return UNITS_DEF.filter(d => ATT.spec(d.id) && ATT.spec(d.id).to.includes(ATT.key(bid)) && ATT.alive(d.id)).map(d => d.id); },
+  entityName(inf) {
+    const p = inf.primary; if (!p) return '';
+    const rest = inf.alive.filter(x => x !== p);
+    return rest.length ? `${ATT.name(p)}＋${rest.map(ATT.name).join('＋')}` : ATT.name(p);
+  },
+  // 領袖帶給附屬單位的能力（卡片已顯示的資料表能力，文字取自 Wahapedia）
+  leadFx(id) {
+    if (!Object.keys(ATT.lo()).length) return [];
+    const i = ATT.info(id); if (!i.leaders.length) return [];
+    return i.leaders.filter(ATT.alive).map(l => ({ l, k: ATT.key(l) })).filter(x => LEAD_FX_V126[x.k]).map(x => ({ k: 'lead_' + x.l, sid: 'lead:' + x.k, name: `${ATT.name(x.l)}（領袖）`, units: i.alive, round: state.round, ph: state.phaseIdx, dur: 'battle', opt: 0, lead: true }));
+  },
+  // ---------- UI ----------
+  scope: null,
+  refresh() { const m = document.getElementById('att-modal'); if (m && m.classList.contains('open')) ATT.render(); },
+  open(id) {
+    ATT.ensure(); ATT.scope = id || null; ATT.render();
+    document.getElementById('att-modal').classList.add('open');
+  },
+  ensure() {
+    if (typeof SFX_ensureModal === 'function') SFX_ensureModal();
+    if (document.getElementById('att-modal')) return;
+    const st = document.createElement('style');
+    st.textContent = `#att-modal{z-index:82;}
+    .badge.att{background:rgba(168,85,247,.2);color:#e9d5ff;border-color:rgba(168,85,247,.55);cursor:pointer;}
+    .att-card{padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--panel-2);margin-bottom:10px;}
+    .att-card.on{border-color:rgba(168,85,247,.6);background:rgba(168,85,247,.08);}
+    .att-role{display:inline-block;margin-left:6px;font-size:10.5px;padding:1px 6px;border-radius:6px;background:rgba(168,85,247,.2);color:#e9d5ff;font-weight:700;}
+    .att-why{font-size:10.5px;color:#fca5a5;margin-top:2px;font-weight:600;}`;
+    document.head.appendChild(st);
+    const m = document.createElement('div');
+    m.className = 'modal-backdrop'; m.id = 'att-modal';
+    m.setAttribute('onclick', "closeModalOnBackdrop(event, 'att-modal')");
+    m.innerHTML = `<div class="modal-card"><div class="modal-head"><div class="modal-title">🤝 領袖附屬</div><button class="btn-chip" onclick="closeModal('att-modal')">關閉 ✕</button></div><div id="att-body"></div></div>`;
+    document.body.appendChild(m);
+  },
+  render() {
+    const el = document.getElementById('att-body'); if (!el) return;
+    const att = ATT.lo(), tbl = ATT.tbl();
+    let leaders = UNITS_DEF.filter(d => d.extraKey && tbl[d.extraKey]).map(d => d.id);
+    const sc = ATT.scope;
+    if (sc) leaders = ATT.spec(sc) ? [sc] : leaders.filter(l => ATT.spec(l).to.includes(ATT.key(sc)));
+    let h = `<div class="cfg-opt-stat" style="margin-bottom:8px;">戰前編組：每個領袖／支援單位選 1 個可帶領的護衛單位，組成<strong>附屬單位</strong>（視為單一單位，擁有所有成分單位的關鍵字）。每個護衛單位最多 1 名領袖＋1 名支援。需要附屬單位或角色的計謀，只能對已綁定的單位使用。</div>`;
+    if (sc) h += `<div class="ctrl-row" style="margin-bottom:8px;"><button class="seg-btn" onclick="ATT.open()">顯示全部領袖</button><span class="cfg-opt-stat">目前只顯示與「${esc(ATT.name(sc))}」有關的領袖</span></div>`;
+    if (!leaders.length) h += `<div class="cfg-opt-stat">${sc ? '目前沒有領袖可以加入這個單位。' : '目前軍表沒有可附屬的領袖單位（到 ➕ 新增單位 加入）。'}</div>`;
+    h += leaders.map(l => {
+      const s = ATT.spec(l), cur = att[l], cands = ATT.candidates(l);
+      const roleT = s.r === 'support' ? '支援' : '領袖';
+      const rows = cands.map(b => {
+        const why = cur === b ? '' : ATT.validate(l, b);
+        const ls = ATT.leadersOf(b).filter(x => x !== l).map(ATT.name);
+        const sel = cur === b;
+        return `<button class="sfx-unit ${sel ? 'on' : ''} ${why ? 'off' : ''}" onclick="${sel ? `ATT.detach('${l}')` : `ATT.attach('${l}','${b}')`}"><span>${sel ? '✓ ' : ''}${esc(ATT.name(b))}${ls.length ? `<span class="cfg-opt-stat">　已有：${esc(ls.join('、'))}</span>` : ''}${why ? `<div class="att-why">🚫 ${esc(why)}</div>` : ''}</span><span class="cfg-opt-stat">${sel ? '點擊解除' : (why ? '' : '加入')}</span></button>`;
+      }).join('');
+      const need = s.to.map(ATT.zhOf).join('、');
+      return `<div class="att-card ${cur ? 'on' : ''}"><div style="font-weight:800;color:#fff;">${esc(ATT.name(l))}<span class="att-role">${roleT}</span></div>
+        <div class="cfg-opt-stat" style="margin:3px 0 6px;">${cur ? `目前加入：<strong>${esc(ATT.name(cur))}</strong>` : '目前：未附屬'}</div>
+        ${rows || `<div class="cfg-opt-stat">軍表中沒有可帶領的單位。可帶領：${esc(need || '（工具內無）')}。</div>`}
+        <div class="cfg-opt-stat" style="margin-top:4px;">可帶領：${esc(need || '—')}${s.x ? `；其他：${esc(s.x)}` : ''}</div>
+        ${cur ? `<div class="ctrl-row"><button class="btn-chip" onclick="ATT.detach('${l}')">解除附屬</button></div>` : ''}</div>`;
+    }).join('');
+    if (IS_TAU && !sc) {
+      const lo = state.loadout, bi = [];
+      if (['fireblade', 'ethereal'].includes(lo.breachers.leader)) bi.push(`${brLeaderName(lo)} → 火刃／攻堅小隊`);
+      if (lo.starscythe.leader && lo.starscythe.leader !== 'none') bi.push(`${cmdLeaderName(lo)} → 危機戰鬥服小隊`);
+      if (lo.pathfinders.leader === 'darkstrider') bi.push('黑暗行者 → 尋路者小隊');
+      if (bi.length) h += `<div class="cfg-opt-stat" style="margin-top:6px;">核心單位內建領袖（在 ⚙️ 構築設定，視為已附屬）：${esc(bi.join('、'))}</div>`;
+    }
+    h += `<div class="cfg-opt-stat" style="margin-top:8px;">資料：Wahapedia 第 11 版各領袖資料表的 LEADER／SUPPORT 清單。⚠️ 待確認：MFM 若另有調整（FAQ：以 MFM 為準），本工具未能完整讀取 MFM 的附屬資訊。</div>`;
+    el.innerHTML = h;
+  },
+  badges(u) {
+    if (!u || !u.extraKey) return '';
+    const sp = ATT.spec(u.id), id = u.id, att = ATT.lo();
+    if (sp) {
+      const cur = att[id] && ATT.def(att[id]) ? att[id] : null;
+      return `<span class="badge att" onclick="event.stopPropagation(); ATT.open('${id}')">${cur ? '🤝 加入：' + esc(ATT.name(cur)) : '🤝 未附屬'}</span>`;
+    }
+    const ls = ATT.leadersOf(id).filter(ATT.alive);
+    if (ls.length) return `<span class="badge att" onclick="event.stopPropagation(); ATT.open('${id}')">🤝 ${ls.map(l => esc(ATT.name(l))).join('＋')}</span>`;
+    if (ATT.leadersFor(id).length) return `<span class="badge att" onclick="event.stopPropagation(); ATT.open('${id}')">🤝 可附屬領袖</span>`;
+    return '';
+  }
+};
+// 領袖帶給附屬單位的能力（「While this model is leading a unit …」或「This unit's …」；原文見 Wahapedia 資料表）
+const LEAD_FX_V126 = {
+  lord_contagion: { on: 'm', mods: { kws: ['sustained_hits', 'lance'] }, lv: 'full' },
+  dg_lord: { on: 'b', mods: { rr: ['命中擲 1 可重骰'] }, lv: 'full' },
+  putrifier: { on: 'b', mods: { kws: ['lethal_hits'], notes: ['命中擲 5+ 即暴擊'] }, lv: 'full' },
+  lord_virulence: { on: 'r', mods: { rr: ['可重骰造傷'] }, lv: 'full' },
+  plaguecaster: { on: 'b', cond: (u, w, T) => !!T.afflicted, ct: '目標需受折磨', quiet: true, mods: { kws: ['sustained_hits'] }, lv: 'full' },
+  typhus: { def: ['對此單位的近戰攻擊命中 -1'], lv: 'partial' },
+  lord_poxes: { def: ['此單位不能被遠程攻擊指定，除非攻擊模型在 18" 內'], lv: 'partial' },
+  blightbringer: { def: ['M +1"、可重骰衝刺與衝鋒擲骰'], lv: 'partial' },
+  mek: { on: 'r', mods: { kws: ['ignores_cover'] }, lv: 'full' },
+  bigmek_mega: { on: 'r', mods: { kws: ['ignores_cover'], kwf: (u) => (typeof FX !== 'undefined' && FX.riled && FX.riled(u)) ? ['sustained_hits'] : [] }, def: ['對遠程攻擊 4+ 特保'], lv: 'full' },
+  beastboss: { on: 'b', mods: { hit: 1 }, lv: 'full' },
+  farsight: { on: 'b', cond: (u, w, T, d) => d <= 9, ct: '目標需在 9" 內', quiet: true, mods: { wound: 1 }, lv: 'full' },
+  ethereal: { def: ['Feel No Pain 5+'], lv: 'partial' }
+};
+
+// ---------- 掛載：載入／同步時驗證、匯出軍表附上附屬 ----------
+const _attSync = syncUnitsWithLoadout;
+syncUnitsWithLoadout = function (...a) {
+  const r = _attSync.apply(this, a);
+  if (ATT.clean(state.loadout)) { try { saveState(); } catch (_) {} render(); showToast('已清除失效的附屬關係（單位已移除或不符規則）'); ATT.refresh(); }
+  return r;
+};
+const _attBAL = buildArmyListText;
+buildArmyListText = function (fmt) {
+  let t = _attBAL(fmt);
+  const att = ATT.lo(), ks = Object.keys(att).filter(l => ATT.def(l) && ATT.def(att[l]));
+  if (!ks.length) return t;
+  const en = id => { const d = ATT.def(id), c = UNIT_CATALOG[d.extraKey] || {}, same = UNITS_DEF.filter(u => u.extraKey === d.extraKey); return (c.en || d.name) + (same.length > 1 ? ` #${same.indexOf(d) + 1}` : ''); };
+  if (fmt === 'zh') t += '\n\n■ 附屬單位\n' + ks.map(l => `・${ATT.name(l)} → ${ATT.name(att[l])}`).join('\n');
+  else t += '\n\nATTACHED UNITS\n' + ks.map(l => `• ${en(l)} -> ${en(att[l])}`).join('\n');
+  return t;
+};
+try { if (ATT.clean(state.loadout)) saveState(); } catch (_) {}
+
+// ==========================================
+// v12.5／v12.6：計謀效果——依效果指定單位（或 N 個單位）、擴散全軍，並改變相應數值；v12.6 起需附屬單位／角色的計謀依「領袖附屬」判斷資格
 // 效果依計謀抽屜中的第 11 版計謀文字（Wahapedia）整理；移動、重新部署、反應移動、致命傷擲骰等工具無法模擬者「僅說明」：施放只扣指揮點。
 // lv：full＝攻擊數值完整套用；partial＝已記錄在單位上（防禦／狀態提示或條件工具無法判斷）；desc＝僅說明
 // ==========================================
 var SFX_HIT = 0;
 const SFX_U = {
   cat: u => ((typeof UNIT_CATALOG !== 'undefined' && u && UNIT_CATALOG[u.extraKey]) || {}),
-  tags: u => SFX_U.cat(u).tags || [],
-  char: u => !!SFX_U.cat(u).char,
+  tags: u => ATT.members(u.id).flatMap(d => (UNIT_CATALOG[d.extraKey] || {}).tags || []),
+  char: u => ATT.hasChar(u.id),
   tag: (...t) => u => t.some(x => SFX_U.tags(u).includes(x)),
   inf: u => u.type === 'infantry',
   veh: u => u.type === 'vehicle',
   any: () => true
+};
+// v12.6：需要附屬單位／角色的計謀資格（att 欄位）
+const SFX_ATT = {
+  char: { tag: '🤝 需含角色', f: id => ATT.hasChar(id), why: id => '不含角色模型（CHARACTER）' },
+  att: { tag: '🤝 需附屬單位', f: id => ATT.isAttached(id), why: id => ATT.spec(id) ? '領袖尚未加入任何單位' : '沒有領袖附屬' },
+  att2: { tag: '🤝 需含 2 名角色', f: id => ATT.charCount(id) >= 2, why: id => `只含 ${ATT.charCount(id)} 名角色（需 2 名）` },
+  free: { tag: '🤝 需未帶領的角色', f: id => ATT.isFreeChar(id) && !!ATT.spec(id) && ATT.candidates(id).some(b => !ATT.validate(id, b)), why: id => !ATT.hasChar(id) ? '不是角色單位' : (!ATT.isFreeChar(id) ? '已帶領單位' : (!ATT.spec(id) ? '沒有「領袖」能力（資料表無 Leader）' : '軍表中沒有可加入的單位')) },
+  unatt: { tag: '🤝 需未附屬', f: id => !ATT.isAttached(id), why: id => '已附屬領袖（需為未附屬的單位）' }
 };
 const SFX_D = (nt, sc, extra) => Object.assign({ sc: sc || 'none', lv: 'desc', nt }, extra || {});
 const SFX_HALF = (w, dist) => dist <= rangeNum(w.range) / 2;
@@ -6950,7 +7218,7 @@ const SFX_DEATH = '尚未戰鬥的模型被摧毀時擲 D6';
 const STRAT_FX_V125 = {
   // ── 核心計謀（各陣營共用）──
   command_reroll: SFX_D('重骰單顆骰為即時操作，請直接重擲。'),
-  epic_challenge: { sc: 'one', el: u => IS_TAU || SFX_U.char(u), en: () => IS_TAU ? '須為含角色模型的單位' : '', on: 'm', mods: { kws: ['precision'] }, lv: 'full' },
+  epic_challenge: { sc: 'one', el: SFX_U.any, att: 'char', on: 'm', mods: { kws: ['precision'] }, lv: 'full' },
   insane_bravery: SFX_D('戰震檢定自動成功（每場 1 次）；工具不擲戰震骰。', 'unit'),
   explosives: SFX_D('擲 6D6 致命傷，請直接擲骰。', 'enemy'),
   tank_shock: SFX_D('擲骰造成致命傷，請直接擲骰。', 'enemy'),
@@ -6977,7 +7245,7 @@ const STRAT_FX_V125 = {
   p_beacon: SFX_D('據點鞏固，工具不模擬據點。', 'unit'),
   p_micro: SFX_D('行動不影響射擊，工具不模擬行動。', 'unit'),
   p_camo: { sc: 'one', el: u => u.id === 'pathfinders' || u.id === 'stealth', en: () => '須處於隱藏（Hidden）', def: ['被攻擊時護甲豁免 +1'], stat: { sv: 1 }, lv: 'partial' },
-  e_ammo: { sc: 'one', el: u => typeof isCharSuitU === 'function' && isCharSuitU(u), on: 'r', opts: [{ l: '力量 +1', mods: { s: 1 } }, { l: '力量 +1、穿甲改善 1、【危險】', mods: { s: 1, ap: 1, kws: ['hazardous'] } }], lv: 'full' },
+  e_ammo: { sc: 'one', el: u => ATT.isSuit(u.id), att: 'char', en: () => '須為戰鬥服角色單位（含領袖的戰鬥服小隊亦可）', on: 'r', opts: [{ l: '力量 +1', mods: { s: 1 } }, { l: '力量 +1、穿甲改善 1、【危險】', mods: { s: 1, ap: 1, kws: ['hazardous'] } }], lv: 'full' },
   r_failsafe: SFX_D('致命毀滅／致命傷擲骰，請直接處理。', 'unit'),
   r_stimm: { sc: 'one', el: u => typeof isSuitU === 'function' && isSuitU(u), def: ['忽略痛苦 6+'], lv: 'partial' },
   r_blade: SFX_D('深度打擊部署距離，工具不模擬。', 'unit'),
@@ -6985,13 +7253,13 @@ const STRAT_FX_V125 = {
   r_torch: SFX_D('射擊後普通移動，工具不模擬移動。', 'unit'),
   r_grav: SFX_D('敵方戰震檢定與致命傷擲骰，請直接處理。', 'enemy'),
   // ── 死亡守衛 ──
-  territorial: { sc: 'one', el: u => SFX_U.char(u), dur: 'turn', def: ['OC +1（至回合結束）'], stat: { oc: 1 }, lv: 'partial' },
+  territorial: { sc: 'one', el: SFX_U.any, att: 'char', dur: 'turn', def: ['OC +1（至回合結束）'], stat: { oc: 1 }, lv: 'partial' },
   aggravus: SFX_D('敵單位偵測範圍 +6"，工具不模擬。', 'enemy'),
-  simul_contam: SFX_D('行動不影響射擊，工具不模擬行動。', 'unit'),
+  simul_contam: { sc: 'one', el: SFX_U.any, att: 'char', def: ['行動不影響本單位射擊資格（手動處理，工具不模擬行動）'], lv: 'partial' },
   grip_pox: { sc: 'one', el: SFX_U.tag('poxwalkers'), def: ['攻擊後每名被殺行屍擲 D6，6＝攻擊方受 1 致命傷'], lv: 'partial' },
   smeared_filth: SFX_D('讓敵單位受折磨，請在目標條件按「受折磨」。', 'enemy'),
   gnawing_hunger: { sc: 'one', el: SFX_U.tag('poxwalkers'), on: 'm', dur: 'turn', mods: { a: 1, s: 1 }, def: ['M +1"（至回合結束）'], lv: 'full' },
-  hidden_dead: SFX_D('本階段獲深度打擊，工具不模擬部署。', 'unit'),
+  hidden_dead: { sc: 'one', el: SFX_U.tag('poxwalkers'), att: 'unatt', en: () => '須為戰略預備隊中的瘟疫行屍（手動確認）', def: ['本階段獲【深度打擊】（手動部署，工具不模擬）'], lv: 'partial' },
   shock_horror: SFX_D('敵方戰震檢定 -1，工具不模擬敵方。', 'enemy'),
   shambling_wall: SFX_D('攻擊改由行屍承受，請手動移除行屍。', 'unit'),
   fresh_vectors: { sc: 'one', el: SFX_U.tag('engine'), on: 'b', mods: { rr: ['造傷擲 1 可重骰'] }, lv: 'full' },
@@ -7001,13 +7269,13 @@ const STRAT_FX_V125 = {
   disgust_resil: { sc: 'one', el: SFX_U.any, def: ['分配到本單位的攻擊傷害 -1'], lv: 'partial' },
   plaguesurge: { sc: 'army', el: SFX_U.any, dur: 'turn', fx: { surge: true }, def: ['全軍傳染範圍 +3"'], lv: 'full' },
   leechspore: SFX_D('擲骰造成致命傷並回血，請直接處理。', 'enemy'),
-  overwhelming_gen: { sc: 'army', el: SFX_U.any, on: 'r', mods: { rr: ['射擊被選定的敵單位時可重骰攻擊次數骰'] }, lv: 'partial' },
+  overwhelming_gen: { sc: 'army', el: SFX_U.any, att: 'char', en: () => '需有角色單位作為目標；效果套用到全軍', on: 'r', mods: { rr: ['射擊被選定的敵單位時可重骰攻擊次數骰'] }, lv: 'partial' },
   creeping_blight: { sc: 'one', el: SFX_U.inf, on: 'r', mods: { rr: ['重骰命中與造傷'] }, cond: (u, w, T) => !!T.afflicted, ct: '目標需受折磨（目標條件按「受折磨」）', lv: 'full' },
-  blessings_filth: { sc: 'one', el: SFX_U.any, en: () => '須為附屬單位（工具不判斷領袖附屬）', on: 'b', mods: { notes: ['命中擲 5+ 即暴擊（會觸發致命打擊／持續命中）'] }, lv: 'full' },
-  malig_magnified: { sc: 'one', el: SFX_U.any, en: () => '須為附屬單位（工具不判斷領袖附屬）', on: 'b', mods: { rr: ['重骰命中與造傷'] }, cond: (u, w, T) => !T.full, ct: '目標需低於起始兵力（目標條件不要選「滿編」）', lv: 'full' },
-  grotesque_fort: { sc: 'one', el: SFX_U.any, en: () => '須為附屬單位（工具不判斷領袖附屬）', def: ['T +2'], stat: { t: 2 }, lv: 'partial' },
-  rabid_infusion: { sc: 'one', el: SFX_U.any, en: () => '須含 2 名角色', on: 'm', mods: { notes: ['獲【先攻】'] }, lv: 'partial' },
-  mobile_vector: SFX_D('角色加入友軍單位，工具不模擬附屬。', 'unit'),
+  blessings_filth: { sc: 'one', el: SFX_U.any, att: 'att', on: 'b', mods: { notes: ['命中擲 5+ 即暴擊（會觸發致命打擊／持續命中）'] }, lv: 'full' },
+  malig_magnified: { sc: 'one', el: SFX_U.any, att: 'att', on: 'b', mods: { rr: ['重骰命中與造傷'] }, cond: (u, w, T) => !T.full, ct: '目標需低於起始兵力（目標條件不要選「滿編」）', lv: 'full' },
+  grotesque_fort: { sc: 'one', el: SFX_U.any, att: 'att', def: ['T +2'], stat: { t: 2 }, lv: 'partial' },
+  rabid_infusion: { sc: 'one', el: SFX_U.any, att: 'att2', on: 'm', mods: { notes: ['獲【先攻】'] }, lv: 'partial' },
+  mobile_vector: { sc: 'one', el: SFX_U.any, att: 'free', act: 'attach', en: () => '選擇要帶領其他單位的角色；施放後直接開啟附屬設定', def: [], lv: 'partial' },
   deaths_heads: SFX_D('敵單位承受所有瘟疫，請在橫幅／目標條件處理。', 'enemy'),
   blighted_land: SFX_D('地形附近敵單位受折磨，請在目標條件按「受折磨」。', 'enemy'),
   relentless_grind: SFX_D('移動穿過地形，工具不模擬移動。', 'unit'),
@@ -7031,7 +7299,7 @@ const STRAT_FX_V125 = {
   droning_horror: { sc: 'one', el: SFX_U.tag('plague_marines'), on: 'r', mods: { rr: ['命中擲 1 可重骰'], crr: [{ f: (u, w, T, d) => SFX_HALF(w, d), t: '半射程內：造傷擲 1 可重骰' }] }, lv: 'full' },
   eye_swarm: { sc: 'one', el: SFX_U.tag('plague_marines'), on: 'r', mods: { kws: ['close_quarters'] }, lv: 'full' },
   // ── 歐克 ──
-  breakin_heads: SFX_D('受 D3 致命傷並解除戰震，請直接處理。', 'unit'),
+  breakin_heads: { sc: 'one', el: SFX_U.inf, att: 'att', en: () => '須為剛陷入戰震的歐克附屬步兵單位', def: ['受 D3 致命傷並解除戰震（請直接擲骰處理）'], lv: 'partial' },
   hit_harder: { sc: 'one', el: SFX_U.any, on: 'm', mods: { kws: ['lethal_hits'] }, lv: 'full' },
   orks_never_beaten: { sc: 'one', el: SFX_U.any, def: [SFX_DEATH + '（激昂 +1），4+ 可先戰鬥再移除'], lv: 'partial' },
   mow_em_down: { sc: 'one', el: u => SFX_U.veh(u) && !SFX_U.tags(u).includes('walker'), en: () => '須為本回合有衝鋒的載具（非步行者）', on: 'm', mods: { kws: ['cleave'], notes: ['劈砍 1（已有劈砍則數值 +1）'] }, lv: 'full' },
@@ -7074,7 +7342,8 @@ const STRAT_FX_V125 = {
 };
 const SFX_PH = () => PHASES[state.phaseIdx] ? PHASES[state.phaseIdx].name : '';
 function SFX_list() { if (!Array.isArray(state.sfx)) state.sfx = []; return state.sfx; }
-function SFX_spec(id) { return STRAT_FX_V125[id] || null; }
+function SFX_spec(id) { return STRAT_FX_V125[id] || (String(id).startsWith('lead:') ? (LEAD_FX_V126[String(id).slice(5)] || null) : null); }
+const SFX_nm = e => e.lead ? e.name : e.name.split('（')[0];
 function SFX_opt(sp, i) { return (sp.opts && sp.opts[i || 0]) || {}; }
 function SFX_mods(sp, i) { return Object.assign({}, sp.mods || {}, SFX_opt(sp, i).mods || {}); }
 function SFX_defs(sp, i) { return [...(sp.def || []), ...(SFX_opt(sp, i).def || [])]; }
@@ -7085,7 +7354,7 @@ function SFX_now(e) {
 }
 function SFX_pending(e) { return e.dur === 'phase' && e.round === state.round && e.ph > state.phaseIdx; }
 function SFX_expired(e) { return !SFX_now(e) && !SFX_pending(e); }
-function SFX_unitEffects(u) { return SFX_list().filter(e => e.units.includes(u.id)); }
+function SFX_unitEffects(u) { return [...SFX_list().filter(e => e.units.includes(u.id)), ...ATT.leadFx(u.id)]; }
 function SFX_collect(u, kind, w) {
   const es = SFX_unitEffects(u).filter(SFX_now); if (!es.length) return null;
   const T = state.tgt || {}, dist = Number(T.dist) || 18;
@@ -7094,12 +7363,12 @@ function SFX_collect(u, kind, w) {
   es.forEach(e => {
     const sp = SFX_spec(e.sid); if (!sp || !sp.on) return;
     if (sp.on !== 'b' && sp.on !== kind) return;
-    const m = SFX_mods(sp, e.opt), nm = e.name.split('（')[0];
+    const m = SFX_mods(sp, e.opt), nm = SFX_nm(e);
     any = true;
-    if (sp.cond && w && !sp.cond(u, w, T, dist)) { M.notes.push(`⏸ ${nm}：條件未達——${sp.ct}`); return; }
+    if (sp.cond && w && !sp.cond(u, w, T, dist)) { if (!sp.quiet) M.notes.push(`⏸ ${nm}：條件未達——${sp.ct}`); return; }
     M.names.push(nm);
     ['hit', 's', 'ap', 'wound', 'a', 'rf'].forEach(k => { M[k] += m[k] || 0; });
-    (m.kws || []).forEach(k => { if (!M.kws.includes(k)) M.kws.push(k); });
+    [...(m.kws || []), ...(m.kwf ? m.kwf(u, w, T, dist) : [])].forEach(k => { if (!M.kws.includes(k)) M.kws.push(k); });
     M.rr.push(...(m.rr || []));
     (m.crr || []).forEach(x => { if (w && x.f(u, w, T, dist)) M.rr.push(x.t); });
     M.notes.push(...(m.notes || []));
@@ -7183,7 +7452,7 @@ function SFX_has(u, kind) { return SFX_hasKind(u, kind); }
 const _sfxDN = defenseNotes;
 defenseNotes = function (u) {
   const base = _sfxDN(u);
-  const t = SFX_unitEffects(u).filter(SFX_now).flatMap(e => { const sp = SFX_spec(e.sid); return sp ? SFX_defs(sp, e.opt).map(x => `${e.name.split('（')[0]}：${x}`) : []; });
+  const t = SFX_unitEffects(u).filter(SFX_now).flatMap(e => { const sp = SFX_spec(e.sid); return sp ? SFX_defs(sp, e.opt).map(x => `${SFX_nm(e)}：${x}`) : []; });
   const st = SFX_unitEffects(u).filter(SFX_now).reduce((a, e) => { const x = (SFX_spec(e.sid) || {}).stat || {}; Object.keys(x).forEach(k => { a[k] = (a[k] || 0) + x[k]; }); return a; }, {});
   const sub = String(u.sub || ''), sd = [];
   const mt = sub.match(/\bT(\d+)\b/), mo = sub.match(/\bOC(\d+)\b/), ms = sub.match(/\bSv(\d)\+/);
@@ -7194,7 +7463,7 @@ defenseNotes = function (u) {
   return t.length ? `${base}<br><span class="sfx-def">⚡ ${t.join('・')}</span>` : base;
 };
 function SFX_badges(u) {
-  return SFX_unitEffects(u).filter(e => SFX_now(e) || SFX_pending(e)).map(e => `<span class="badge sfx ${SFX_now(e) ? '' : 'pend'}" onclick="event.stopPropagation(); openStratDrawer()">${SFX_now(e) ? '⚡' : '⏳'} ${e.name.split('（')[0]}</span>`).join('');
+  return SFX_unitEffects(u).filter(e => !e.lead && (SFX_now(e) || SFX_pending(e))).map(e => `<span class="badge sfx ${SFX_now(e) ? '' : 'pend'}" onclick="event.stopPropagation(); openStratDrawer()">${SFX_now(e) ? '⚡' : '⏳'} ${e.name.split('（')[0]}</span>`).join('');
 }
 if (typeof FX_PACKS !== 'undefined' && FX_PACKS.orks) {
   const _sfxRiled = FX_PACKS.orks.riled;
@@ -7202,7 +7471,7 @@ if (typeof FX_PACKS !== 'undefined' && FX_PACKS.orks) {
 }
 // ---------- 施放流程 ----------
 const SFX_SCOPE = { one: '🎯 指定 1 個單位', n: n => `🎯 指定 ${n} 個單位`, army: '🌐 全軍', enemy: '🎯 敵方單位・僅說明', unit: '📖 僅說明', none: '📖 僅說明' };
-function SFX_scopeLabel(sp) { if (!sp) return SFX_SCOPE.none; if (sp.lv === 'desc') return sp.sc === 'enemy' ? SFX_SCOPE.enemy : SFX_SCOPE.none; return sp.sc === 'n' ? SFX_SCOPE.n(sp.n) : SFX_SCOPE[sp.sc]; }
+function SFX_scopeLabel(sp) { if (!sp) return SFX_SCOPE.none; if (sp.lv === 'desc') return sp.sc === 'enemy' ? SFX_SCOPE.enemy : SFX_SCOPE.none; return (sp.sc === 'n' ? SFX_SCOPE.n(sp.n) : SFX_SCOPE[sp.sc]) + (sp.att ? `・${SFX_ATT[sp.att].tag}` : ''); }
 const SFX_DUR = { phase: '本階段結束', turn: '本回合結束（進入下一輪時清除）', battle: '整場戰鬥（需手動結束）' };
 function SFX_effText(sp, i) {
   const m = SFX_mods(sp, i), t = [];
@@ -7221,14 +7490,35 @@ function SFX_effText(sp, i) {
   if (sp.cond) t.push(`條件：${sp.ct}`);
   return t.join('；');
 }
+// v12.6：候選單位以「附屬單位」為一個整體（領袖＋護衛視為單一單位）
+function SFX_entities() {
+  const seen = {}, out = [];
+  UNITS_DEF.forEach(d => {
+    const inf = ATT.info(d.id), p = inf.primary;
+    if (!p || seen[p]) return;
+    seen[p] = 1; out.push(inf);
+  });
+  return out;
+}
 function SFX_cands(sp) {
-  return UNITS_DEF.map(d => getHydratedUnit(d)).filter(u => !isDestroyed(u)).map(u => { let ok = false; try { ok = !!sp.el(u); } catch (_) {} return { u, ok }; });
+  return SFX_entities().map(inf => {
+    const u = getHydratedUnit(ATT.def(inf.primary));
+    let ok = false, why = '';
+    try { ok = !!sp.el(u); } catch (_) {}
+    if (!ok) why = '不符合此計謀的單位條件';
+    const g = sp.att ? SFX_ATT[sp.att] : null;
+    const gate = g ? !!g.f(u.id) : true;
+    if (ok && !gate) { why = g.why(u.id); if (sp.sc !== 'army') ok = false; }
+    return { u, ok, gate, why, inf, name: ATT.entityName(inf), ids: inf.alive };
+  });
 }
-function SFX_uname(id) {
-  const d = UNITS_DEF.find(u => u.id === id); if (!d) return '';
-  const same = UNITS_DEF.filter(u => u.name === d.name);
-  return same.length > 1 ? `${d.name} #${same.indexOf(d) + 1}` : d.name;
+function SFX_gateOK(sp) { return sp.att ? SFX_cands(sp).some(x => x.gate && x.ok) : true; }
+function SFX_expand(sp, sel) {
+  const out = [];
+  sel.forEach(id => { ATT.info(id).alive.forEach(m => { if (!out.includes(m)) out.push(m); }); });
+  return out;
 }
+function SFX_uname(id) { return ATT.name(id); }
 let SFX_SEL = null;
 function SFX_ensureModal() {
   if (document.getElementById('sfx-modal')) return;
@@ -7265,8 +7555,9 @@ function SFX_renderPicker() {
   const P = SFX_SEL; if (!P) return;
   const s = activeStrats().find(x => x.id === P.id), sp = SFX_spec(P.id);
   if (!s || !sp) { SFX_SEL = null; closeModal('sfx-modal'); return; }
-  P.sel = P.sel.filter(id => UNITS_DEF.some(u => u.id === id));
   const cs = SFX_cands(sp), elig = cs.filter(x => x.ok), bad = cs.filter(x => !x.ok);
+  P.sel = P.sel.filter(id => elig.some(x => x.u.id === id));
+  const blocked = !SFX_gateOK(sp);
   const cost = SFX_cost(s, sp, P.opt), en = sp.en ? sp.en() : '';
   const need = sp.sc === 'one' ? 1 : (sp.sc === 'n' ? sp.n : elig.length);
   document.getElementById('sfx-title').innerHTML = `⚡ ${s.name}`;
@@ -7274,13 +7565,18 @@ function SFX_renderPicker() {
   h += `<div class="cfg-opt-stat" style="margin-bottom:8px;">${SFX_scopeLabel(sp)}・持續：${SFX_DUR[sp.dur || 'phase']}・${sp.lv === 'full' ? '數值自動套用' : '記錄在單位上（部分需手動判斷）'}${(!IS_TAU && GLOSSARY['strat_' + s.id]) ? ` <button class="kw-btn" onclick="openGlossary('strat_${s.id}')">ⓘ 詳解</button>` : ''}</div>`;
   if (sp.opts) h += `<div class="cfg-title"><span>選擇效果</span></div>` + sp.opts.map((o, i) => `<button class="sfx-unit ${P.opt === i ? 'on' : ''}" onclick="SFX_setOpt(${i})"><span>${P.opt === i ? '● ' : '○ '}${o.l}</span><span>${o.cp ? `+${o.cp}CP` : ''}</span></button>`).join('');
   h += `<div class="cfg-title" style="margin-top:8px;"><span>${sp.sc === 'army' ? `受影響單位（${elig.length} 隊）` : `選擇目標單位（${P.sel.length}／${need}）`}</span></div>`;
+  if (sp.att) h += `<div class="cfg-opt-stat" style="margin-bottom:6px;">${SFX_ATT[sp.att].tag}：只有符合的單位能使用；未綁定的單位會被排除並顯示原因。${sp.sc === 'army' ? (blocked ? '<br>🚫 目前沒有符合的角色單位，無法施放。' : '') : ''}</div>`;
   if (en) h += `<div class="cfg-opt-stat" style="margin-bottom:6px;">⚠️ ${en}</div>`;
-  h += elig.map(x => `<button class="sfx-unit ${P.sel.includes(x.u.id) ? 'on' : ''}" ${sp.sc === 'army' ? 'disabled' : `onclick="SFX_toggle('${x.u.id}')"`}><span>${P.sel.includes(x.u.id) ? '✓ ' : ''}${SFX_uname(x.u.id)}</span><span class="cfg-opt-stat">${x.u.pts} 分</span></button>`).join('') || '<div class="cfg-opt-stat">目前軍表沒有符合條件的單位（可能本工具未收錄）。</div>';
-  if (bad.length) h += `<div class="cfg-opt-stat" style="margin-top:6px;">不符合條件（已排除）：${bad.map(x => SFX_uname(x.u.id)).join('、')}</div>`;
+  h += elig.map(x => `<button class="sfx-unit ${P.sel.includes(x.u.id) ? 'on' : ''}" ${sp.sc === 'army' ? 'disabled' : `onclick="SFX_toggle('${x.u.id}')"`}><span>${P.sel.includes(x.u.id) ? '✓ ' : ''}${esc(x.name)}${sp.att && x.inf.nLead ? '<span class="cfg-opt-stat">　🤝 附屬單位</span>' : ''}${sp.sc === 'army' && sp.att && x.gate ? '<span class="cfg-opt-stat">　✓ 符合</span>' : ''}</span><span class="cfg-opt-stat">${x.u.pts} 分</span></button>`).join('') || `<div class="cfg-opt-stat">${sp.att ? '🚫 軍表中沒有符合的單位——此計謀只能用在' + SFX_ATT[sp.att].tag.replace('🤝 ', '') + '的單位。' : '目前軍表沒有符合條件的單位（可能本工具未收錄）。'}</div>`;
+  if (bad.length) h += `<div class="cfg-opt-stat" style="margin-top:6px;line-height:1.6;">已排除：${bad.map(x => `${esc(x.name)}<span style="color:#fca5a5;">（${esc(x.why)}）</span>`).join('、')}</div>`;
+  if (sp.att && sp.sc === 'army') h += cs.filter(x => !x.gate).length ? `<div class="cfg-opt-stat" style="margin-top:6px;">不符合觸發條件（仍受全軍效果影響）：${cs.filter(x => !x.gate).map(x => esc(x.name)).join('、')}</div>` : '';
+  if (sp.att) h += `<div class="ctrl-row" style="margin-top:8px;"><button class="seg-btn" onclick="closeModal('sfx-modal'); ATT.open()">🤝 開啟附屬設定</button></div>`;
   document.getElementById('sfx-body').innerHTML = h;
-  const ok = sp.sc === 'army' ? true : P.sel.length === need;
+  const ok = sp.sc === 'army' ? !blocked : P.sel.length === need;
   const noElig = !elig.length;
-  document.getElementById('sfx-foot').innerHTML = noElig
+  document.getElementById('sfx-foot').innerHTML = (sp.att && (blocked || noElig))
+    ? `<button class="btn-primary" id="sfx-confirm" disabled style="opacity:.45;">🚫 無符合的單位，不能施放</button>`
+    : noElig
     ? `<button class="btn-primary" id="sfx-confirm" onclick="SFX_confirm(true)">仍施放（-${cost}，只記錄）</button>`
     : `<button class="btn-primary" id="sfx-confirm" ${ok ? '' : 'disabled style="opacity:.45;"'} onclick="SFX_confirm()">施放（-${cost} 指揮點）</button>`;
 }
@@ -7288,6 +7584,7 @@ function SFX_setOpt(i) { if (SFX_SEL) { SFX_SEL.opt = i; SFX_renderPicker(); } }
 function SFX_toggle(uid) {
   const P = SFX_SEL; if (!P) return; const sp = SFX_spec(P.id);
   const max = sp.sc === 'one' ? 1 : sp.n;
+  if (!SFX_cands(sp).some(x => x.u.id === uid && x.ok)) { showToast('此單位不符合資格'); return; }
   if (P.sel.includes(uid)) P.sel = P.sel.filter(x => x !== uid);
   else if (max === 1) P.sel = [uid];
   else if (P.sel.length < max) P.sel.push(uid);
@@ -7303,17 +7600,20 @@ function SFX_phaseFor(s) {
 function SFX_confirm(logOnly) {
   const P = SFX_SEL; if (!P) return;
   const s = activeStrats().find(x => x.id === P.id), sp = SFX_spec(P.id); if (!s || !sp) { SFX_SEL = null; closeModal('sfx-modal'); showToast('此計謀已不在目前分遣隊'); return; }
-  P.sel = P.sel.filter(id => UNITS_DEF.some(u => u.id === id));
+  const cs0 = SFX_cands(sp);
+  P.sel = P.sel.filter(id => cs0.some(x => x.u.id === id && x.ok));
+  if (sp.att && !SFX_gateOK(sp)) { showToast('🚫 沒有符合資格的單位（需附屬單位／角色）'); return; }
   const cost = SFX_cost(s, sp, P.opt);
   if (state.cp < cost) { showToast(`指揮點不足！需要 ${cost} 點`); return; }
   const need = sp.sc === 'one' ? 1 : (sp.sc === 'n' ? sp.n : 0);
   if (!logOnly && need && P.sel.length !== need) { showToast(`請選擇 ${need} 個單位`); return; }
   state.cp = Math.max(0, state.cp - cost);
-  const names = P.sel.map(SFX_uname).filter(Boolean);
+  const names = P.sel.map(id => { const x = cs0.find(c => c.u.id === id); return x ? x.name : SFX_uname(id); }).filter(Boolean);
   const optL = sp.opts ? `【${SFX_opt(sp, P.opt).l}】` : '';
   state.stratLog.push(`第 ${state.round} 回合 ${SFX_PH()}階段：${s.name}${optL}（-${cost} 指揮點）${names.length ? '→ ' + (sp.sc === 'army' ? `全軍 ${names.length} 隊` : names.join('、')) : ''}`);
-  if (!logOnly && P.sel.length) {
-    SFX_list().push({ k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sid: s.id, name: s.name, cp: cost, units: P.sel.slice(), round: state.round, ph: SFX_phaseFor(s), dur: sp.dur || 'phase', opt: P.opt, scope: sp.sc });
+  const leaderPick = sp.act === 'attach' ? P.sel[0] : null;
+  if (!logOnly && P.sel.length && !sp.act) {
+    SFX_list().push({ k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sid: s.id, name: s.name, cp: cost, units: SFX_expand(sp, P.sel), round: state.round, ph: SFX_phaseFor(s), dur: sp.dur || 'phase', opt: P.opt, scope: sp.sc });
     if (sp.fx) { state.fx = state.fx || {}; Object.assign(state.fx, sp.fx); }
   }
   SFX_SEL = null;
@@ -7321,6 +7621,7 @@ function SFX_confirm(logOnly) {
   saveState(); render();
   if (document.getElementById('strat-modal').classList.contains('open')) openStratDrawer();
   showToast(`已施放 ${s.name}${names.length ? (sp.sc === 'army' ? `（全軍 ${names.length} 隊）` : `→ ${names.join('、')}`) : ''}`);
+  if (leaderPick) { ATT.open(leaderPick); showToast('請選擇要加入的單位（已扣指揮點）'); }
 }
 function SFX_fxCleanup() {
   const fx = state.fx || {};
@@ -7364,6 +7665,7 @@ castStrat = function (id) {
     return;
   }
   if (state.cp < s.cp) { showToast(`指揮點不足！需要 ${s.cp} 點`); return; }
+  if (sp.att && !SFX_gateOK(sp)) showToast(`🚫 ${s.name.split('（')[0]}：沒有符合資格的單位（${SFX_ATT[sp.att].tag.replace('🤝 ', '')}）`);
   SFX_openPicker(id);
 };
 const _sfxOSD = openStratDrawer;

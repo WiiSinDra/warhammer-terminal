@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.6・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.7・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.6・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.7・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -7692,6 +7692,433 @@ try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (r
 
 applyFactionChrome();
 render();
+// ==========================================
+// v12.7：日常檢視（瀏覽模式）＋確認軍表後進入戰鬥回合模式
+// 版面模式參考 40k.aiinpocket.com 的使用方式：漢堡選單＋陣營鈕的頂列、陣營橫幅、分頁列（底線標示）、
+// 篩選膠囊、資料卡格狀清單（手機 2 欄、桌機自動多欄）、點卡片開啟完整資料表（數值格、可帶領提示、武器表、能力）、
+// 分遣隊折疊清單、詞典搜尋框。文字、資料、配色皆為本工具自有（不使用該站的文字／翻譯／圖示）。
+// ==========================================
+const BV_MODE_KEY = STORAGE_KEY + '_mode_v127';
+const BV = {
+  tab: 'units', q: '', filter: 'all', gq: '', mounted: false, open: {},
+  // ---------- 模式 ----------
+  inProgress() {
+    try {
+      if (state.round > 1 || state.phaseIdx > 0) return true;
+      if ((state.stratLog || []).length || (state.sfx || []).length) return true;
+      return UNITS_DEF.some(u => { const us = state.unitState[u.id]; if (!us) return false;
+        if (us.moveStatus && us.moveStatus !== 'none') return true;
+        if (us.fired && Object.keys(us.fired).length) return true;
+        return (us.models || []).some((v, i) => u.models[i] && v < u.models[i].max); });
+    } catch (_) { return false; }
+  },
+  initialMode() {
+    const q = new URLSearchParams(location.search).get('mode');
+    if (q === 'battle' || q === 'browse') return q;
+    let m = null; try { m = localStorage.getItem(BV_MODE_KEY); } catch (_) {}
+    if (m === 'battle' || m === 'browse') return m;
+    let has = false; try { has = !!localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    return (has && BV.inProgress()) ? 'battle' : 'browse';
+  },
+  mode() { return document.body.classList.contains('mode-browse') ? 'browse' : 'battle'; },
+  setMode(m, quiet) {
+    state.mode = m;
+    try { localStorage.setItem(BV_MODE_KEY, m); } catch (_) {}
+    document.body.classList.toggle('mode-browse', m === 'browse');
+    document.body.classList.toggle('mode-battle', m === 'battle');
+    try { saveState(); } catch (_) {}
+    render();
+    if (m === 'browse') BV.render();
+    try { window.scrollTo(0, 0); } catch (_) {}
+    if (!quiet) showToast(m === 'battle' ? '⚔ 戰鬥回合模式' : '📚 日常檢視');
+  },
+  // ---------- 資料表 ----------
+  _cat: null,
+  fakeLo() { return IS_TAU ? { xcfg: {}, extras: [], starscythe: { suitType: '' } } : { xcfg: {}, extras: [] }; },
+  parseSub(s) {
+    s = String(s || ''); const o = {};
+    let m;
+    if ((m = s.match(/(?:\bT|韌性 ?)(\d+)/))) o.T = m[1];
+    if ((m = s.match(/(?:Sv|護甲 ?)(\d\+)/) || s.match(/T\d+／(\d\+)/))) o.Sv = m[1];
+    if ((m = s.match(/(\d\+)\+\+/) || s.match(/特保 ?(\d\+)/))) o.inv = m[1];
+    if ((m = s.match(/\bW ?(\d+)/))) o.W = m[1];
+    return o;
+  },
+  fromUnit(u, k, c) {
+    c = c || {};
+    const st = Object.assign({}, c.st || BV.parseSub(u.sub));
+    if (!st.M) st.M = c.mv || u.move || '—';
+    if (!st.W && u.models && u.models[0] && u.models[0].isHp) st.W = u.models[0].max;
+    const hyd = { ...u, models: u.models.map(m => ({ ...m, val: m.max })), us: {} };
+    const W = w => { try { return w.getAttacks(hyd); } catch (_) { return '—'; } };
+    const tags = (c.tags || []);
+    const isChar = IS_TAU ? (typeof ATT_TAU_CHAR !== 'undefined' && ATT_TAU_CHAR.includes(k)) || (!k && ATT.selfChars(u) > 0) : !!c.char;
+    return {
+      key: k || u.id, ext: !!k, uid: k ? null : u.id, name: k ? c.n : u.name, en: k ? (c.en || '') : (u.en || ''), sub: u.sub || '',
+      pts: k ? catCostLabel(k) : String(u.pts), ptsN: u.pts, type: u.type, fly: !!(c.fly || u.fly), lg: !!c.lg, bl: !!(c.battleline || c.dt || u.isBattleline), isChar, tags, st,
+      cnt: u.models && u.models[0] ? (u.models[0].isHp ? 1 : u.models[0].max) : 1, unverified: c.unverified || '',
+      ranged: (u.ranged || []).map(w => ({ name: w.name, range: w.range, a: W(w), bs: w.bs, s: w.s, ap: w.ap, d: w.d, kws: w.kws || [], note: w.extraNote || '', oc: w.overcharge })),
+      melee: (u.melee || []).map(w => ({ name: w.name, a: W(w), ws: w.ws, s: w.s, ap: w.ap, d: w.d, kws: w.kws || [], note: w.extraNote || '' })),
+      abilities: (u.abilities || []).map(a => ({ key: a.key, label: a.label }))
+    };
+  },
+  catalog() {
+    if (BV._cat) return BV._cat;
+    const lo = BV.fakeLo(), out = [];
+    Object.keys(UNIT_CATALOG).forEach(k => { try { out.push(BV.fromUnit(catalogUnit(k, 1, lo), k, UNIT_CATALOG[k])); } catch (e) { /* 單位資料不完整時略過 */ } });
+    BV._cat = out; return out;
+  },
+  sheets() {
+    const core = IS_TAU ? UNITS_DEF.filter(u => !u.isExtra).map(u => BV.fromUnit(u, null, {})) : [];
+    return [...core, ...BV.catalog()];
+  },
+  inList(s) { return s.ext ? (state.loadout.extras || []).filter(x => x === s.key).length : (UNITS_DEF.some(u => u.id === s.uid) ? 1 : 0); },
+  FILTERS: [
+    ['all', '全部', () => true], ['char', '角色', s => s.isChar], ['bl', '戰線', s => s.bl], ['inf', '步兵', s => s.type === 'infantry'],
+    ['veh', '載具', s => s.type === 'vehicle'], ['mon', '怪獸', s => s.type === 'monster'], ['fly', '飛行', s => s.fly], ['lg', '傳奇英雄', s => s.lg], ['mine', '我的軍表', s => BV.inList(s) > 0]
+  ],
+  kwName(k) { const g = GLOSSARY[k]; return g ? (g.short || g.title) : k; },
+  text(s) {
+    return [s.name, s.en, s.sub, ...s.ranged.map(w => w.name + ' ' + w.kws.map(BV.kwName).join(' ')), ...s.melee.map(w => w.name + ' ' + w.kws.map(BV.kwName).join(' ')), ...s.abilities.map(a => a.label)].join(' ').toLowerCase();
+  },
+  filtered() {
+    const f = (BV.FILTERS.find(x => x[0] === BV.filter) || BV.FILTERS[0])[2];
+    const q = BV.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return BV.sheets().filter(s => f(s) && q.every(t => BV.text(s).includes(t)));
+  },
+  // ---------- 外框 ----------
+  css() {
+    if (document.getElementById('bv-style')) return;
+    const st = document.createElement('style'); st.id = 'bv-style';
+    st.textContent = `
+    body.mode-browse .topbar, body.mode-browse .container, body.mode-browse .bottom-bar { display: none !important; }
+    body.mode-battle #bv-root { display: none !important; }
+    body.fac-tau { --fac: #f59e0b; } body.fac-dg { --fac: #a3b84a; } body.fac-orks { --fac: #4ade80; }
+    #bv-root { max-width: 1280px; margin: 0 auto; padding-bottom: 96px; }
+    .bv-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(11,17,26,.96); border-bottom: 1px solid var(--border); backdrop-filter: blur(6px); }
+    .bv-burger { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--fac); background: transparent; color: var(--fac); font-size: 20px; }
+    .bv-brand { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 800; }
+    .bv-brand .brand-badge { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; display:flex; align-items:center; justify-content:center; color:#0b111a; }
+    .bv-fac-btn { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--fac); background: rgba(255,255,255,.03); color: var(--fac); font-weight: 800; font-size: 13px; }
+    .bv-hero { text-align: center; padding: 22px 12px 16px; background: radial-gradient(ellipse at top, rgba(255,255,255,.06), transparent 70%); border-bottom: 1px solid var(--border); }
+    .bv-hero-badge { width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 14px; display:flex; align-items:center; justify-content:center; font-size: 24px; font-weight: 900; color: #0b111a; }
+    .bv-hero h1 { margin: 0; font-size: 22px; letter-spacing: .08em; }
+    .bv-hero .bv-en { color: var(--fac); font-size: 11px; letter-spacing: .35em; text-transform: uppercase; margin-top: 4px; }
+    .bv-hero .bv-ed { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+    .bv-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 8px; border-bottom: 1px solid var(--border); scrollbar-width: none; position: sticky; top: 59px; z-index: 25; background: var(--bg); }
+    .bv-tabs::-webkit-scrollbar { display: none; }
+    .bv-tab { flex: 0 0 auto; padding: 13px 12px 11px; background: none; color: var(--muted); font-size: 14px; font-weight: 700; border-bottom: 3px solid transparent; }
+    .bv-tab.on { color: var(--fac); border-bottom-color: var(--fac); }
+    .bv-sec { padding: 12px; }
+    .bv-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); margin-bottom: 10px; }
+    .bv-search input { flex: 1; min-width: 0; padding: 13px 0; background: none; border: none; color: var(--text); font-size: 15px; outline: none; }
+    .bv-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+    .bv-chip { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 13px; }
+    .bv-chip.on { border-color: var(--fac); color: var(--fac); background: rgba(255,255,255,.05); }
+    .bv-count { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
+    .bv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 720px) { .bv-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; } }
+    .bv-card { display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); border-top: 2px solid var(--fac); background: var(--panel); color: var(--text); }
+    .bv-art { position: relative; aspect-ratio: 1 / .78; display:flex; align-items:center; justify-content:center; background: linear-gradient(160deg, var(--panel-2), #0e1622); }
+    .bv-art span { font-size: 34px; font-weight: 900; color: var(--fac); opacity: .55; }
+    .bv-art .bv-mine { position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(34,197,94,.2); color: #86efac; border: 1px solid rgba(34,197,94,.5); opacity: 1; }
+    .bv-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .bv-nm { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+    .bv-nm b { font-size: 14.5px; line-height: 1.25; }
+    .bv-pts { color: var(--green); font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .bv-pts small { color: var(--muted); font-weight: 600; font-size: 10px; }
+    .bv-en2 { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bv-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .bv-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--fac); color: var(--fac); }
+    .bv-stats { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .bv-stat { font-size: 11px; padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
+    .bv-stat b { color: var(--text); margin-left: 3px; }
+    .bv-empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+    .bv-acc { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); margin-bottom: 10px; overflow: hidden; }
+    .bv-acc-h { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 14px; background: none; color: var(--text); }
+    .bv-acc-h .t { flex: 1; min-width: 0; }
+    .bv-acc-h .t b { font-size: 15px; }
+    .bv-dp { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--ochre); color: #fde68a; margin-left: 6px; }
+    .bv-acc-h .sub { font-size: 12px; color: var(--fac); margin-top: 3px; }
+    .bv-acc-h .arr { color: var(--muted); font-size: 16px; transition: transform .2s; }
+    .bv-acc.open .arr { transform: rotate(180deg); }
+    .bv-acc-b { display: none; padding: 0 14px 14px; font-size: 13.5px; line-height: 1.6; }
+    .bv-acc.open .bv-acc-b { display: block; }
+    .bv-h3 { font-size: 13px; color: var(--muted); letter-spacing: .1em; margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .bv-item { padding: 9px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 6px; }
+    .bv-item b { color: #fff; }
+    .bv-item .m { font-size: 11.5px; color: var(--muted); }
+    .bv-cp { display: inline-block; font-size: 11px; font-weight: 800; padding: 0 6px; border-radius: 5px; background: rgba(245,158,11,.2); color: #fde68a; margin-left: 6px; }
+    .bv-rule { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 14px; margin-bottom: 10px; }
+    .bv-rule h4 { margin: 0 0 8px; font-size: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .bv-rule .s { font-size: 13.5px; line-height: 1.65; }
+    .bv-rule .d { font-size: 12.5px; line-height: 1.6; color: #cbd5e1; margin-top: 6px; }
+    .bv-gcard { display: block; width: 100%; text-align: left; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 12px 14px; margin-bottom: 8px; color: var(--text); }
+    .bv-gcard b { color: var(--fac); font-size: 15px; } .bv-gcard .c { font-size: 10.5px; color: var(--muted); margin-left: 6px; }
+    .bv-gcard p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: #cbd5e1; }
+    .bv-army-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .bv-sum { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 10px; text-align: center; }
+    .bv-sum .v { font-size: 18px; font-weight: 900; } .bv-sum .l { font-size: 11px; color: var(--muted); }
+    .bv-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .bv-act { padding: 12px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; font-size: 13.5px; }
+    .bv-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); margin-bottom: 6px; }
+    .bv-row .n { flex: 1; min-width: 0; } .bv-row .n small { display: block; color: var(--muted); font-size: 11px; }
+    .bv-warn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(239,68,68,.5); background: rgba(239,68,68,.08); color: #fecaca; font-size: 12.5px; margin-bottom: 10px; line-height: 1.6; }
+    .bv-ok { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(34,197,94,.45); background: rgba(34,197,94,.08); color: #bbf7d0; font-size: 12.5px; margin-bottom: 10px; }
+    .bv-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(11,17,26,.97); border-top: 1px solid var(--border); }
+    .bv-foot .in { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+    .bv-foot .info { font-size: 12px; color: var(--muted); line-height: 1.3; } .bv-foot .info b { color: var(--text); font-size: 14px; }
+    .bv-go { flex: 1; padding: 13px 10px; border-radius: 12px; background: linear-gradient(135deg, var(--fac), #0e7490); color: #0b111a; font-weight: 900; font-size: 15px; }
+    .bv-drawer { position: fixed; inset: 0; z-index: 70; display: none; }
+    .bv-drawer.open { display: block; }
+    .bv-drawer .sh { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+    .bv-drawer nav { position: absolute; top: 0; left: 0; bottom: 0; width: min(78vw, 300px); background: var(--panel); border-right: 1px solid var(--border); padding: 14px 10px; overflow-y: auto; }
+    .bv-drawer nav button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 12px 10px; border-radius: 10px; background: none; color: var(--text); font-size: 15px; font-weight: 700; text-align: left; }
+    .bv-drawer nav button.on { background: rgba(255,255,255,.06); color: var(--fac); }
+    .bv-drawer nav hr { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+    #bv-sheet .modal-card { max-width: 820px; }
+    .bv-dh { display: flex; gap: 12px; align-items: flex-start; }
+    .bv-dh .art { flex: 0 0 auto; width: 92px; height: 92px; border-radius: 10px; border: 1px solid var(--border); display:flex; align-items:center; justify-content:center; background: linear-gradient(160deg, var(--panel-2), #0e1622); font-size: 34px; font-weight: 900; color: var(--fac); }
+    .bv-dh h2 { margin: 0; font-size: 19px; } .bv-dh .en { color: var(--fac); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 3px 0 7px; }
+    .bv-pill { display: inline-block; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); margin: 0 4px 4px 0; }
+    .bv-pill.p { border-color: rgba(34,197,94,.6); color: #86efac; font-weight: 800; }
+    .bv-dbtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0 8px; }
+    .bv-comp { padding: 9px 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); font-size: 12.5px; color: #cbd5e1; margin-bottom: 10px; }
+    .bv-sgrid { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .bv-sgrid div { text-align: center; padding: 8px 2px; background: var(--panel-2); border-right: 1px solid var(--border); }
+    .bv-sgrid div:last-child { border-right: none; }
+    .bv-sgrid small { display: block; font-size: 9.5px; color: var(--muted); } .bv-sgrid b { font-size: 18px; color: var(--fac); }
+    .bv-call { border-left: 3px solid var(--ochre); border-radius: 8px; background: var(--panel-2); padding: 9px 12px; margin-bottom: 10px; font-size: 13px; }
+    .bv-call b { color: #fde68a; display: block; margin-bottom: 2px; }
+    .bv-wt { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 6px; }
+    .bv-wt th { font-size: 10.5px; color: var(--muted); font-weight: 600; padding: 6px 4px; background: var(--panel-2); text-align: center; }
+    .bv-wt th:first-child, .bv-wt td:first-child { text-align: left; }
+    .bv-wt td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+    .bv-wt .wn { font-weight: 800; color: #fff; } .bv-wt .wk { font-size: 11px; }
+    .bv-kw { background: none; border: none; padding: 0; color: var(--fac); text-decoration: underline dotted; font-size: 11.5px; margin-right: 6px; }
+    @media (max-width: 719px) { .bv-wt .dk { display: none; } .bv-wt tr.wr td { border-bottom: none; padding-bottom: 0; } }
+    @media (min-width: 720px) { .bv-wt tr.wr, .bv-wt .mk { display: none; } }
+    .bv-ab { padding: 9px 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 6px; font-size: 13px; line-height: 1.55; }
+    .bv-ab .k { color: var(--fac); font-weight: 800; }
+    .battle-back { }
+    `;
+    document.head.appendChild(st);
+  },
+  mount() {
+    if (BV.mounted) return;
+    BV.css();
+    const f = FACTION_INFO;
+    const root = document.createElement('div'); root.id = 'bv-root';
+    root.innerHTML = `
+      <div class="bv-top">
+        <button class="bv-burger" aria-label="選單" onclick="BV.drawer(true)">☰</button>
+        <div class="bv-brand"><div class="brand-badge fac-${f.id}">${f.badge}</div><span>${esc(f.name)} 戰術終端</span></div>
+        <button class="bv-fac-btn" onclick="openHome()">⇄ 陣營</button>
+      </div>
+      <div class="bv-hero"><div class="bv-hero-badge brand-badge fac-${f.id}">${f.badge}</div><h1>${esc(f.name)}</h1><div class="bv-en">${esc(f.en)}</div><div class="bv-ed">第 11 版・日常檢視</div></div>
+      <div class="bv-tabs" id="bv-tabs"></div>
+      <div id="bv-main"></div>
+      <div class="bv-foot"><div class="in"><div class="info" id="bv-foot-info"></div><button class="bv-go" id="bv-go" onclick="BV.confirm()">⚔ 確認軍表・開始戰鬥</button></div></div>
+      <div class="bv-drawer" id="bv-drawer"><div class="sh" onclick="BV.drawer(false)"></div><nav id="bv-nav"></nav></div>`;
+    document.body.insertBefore(root, document.body.firstChild);
+    const sheet = document.createElement('div');
+    sheet.className = 'modal-backdrop'; sheet.id = 'bv-sheet';
+    sheet.setAttribute('onclick', "closeModalOnBackdrop(event, 'bv-sheet')");
+    sheet.innerHTML = `<div class="modal-card"><div class="modal-head"><div class="modal-title" id="bv-sheet-title"></div><button class="btn-chip" onclick="closeModal('bv-sheet')">關閉 ✕</button></div><div id="bv-sheet-body"></div></div>`;
+    document.body.appendChild(sheet);
+    const cm = document.createElement('div');
+    cm.className = 'modal-backdrop'; cm.id = 'bv-confirm';
+    cm.setAttribute('onclick', "closeModalOnBackdrop(event, 'bv-confirm')");
+    cm.innerHTML = `<div class="modal-card"><div class="modal-head"><div class="modal-title">⚔ 確認使用此軍表</div><button class="btn-chip" onclick="closeModal('bv-confirm')">取消 ✕</button></div><div id="bv-confirm-body"></div></div>`;
+    document.body.appendChild(cm);
+    // 戰鬥模式：返回日常檢視
+    const bar = document.querySelector('.top-actions');
+    if (bar && !document.getElementById('bv-back-btn')) {
+      const b = document.createElement('button'); b.id = 'bv-back-btn'; b.className = 'btn-chip green'; b.textContent = '📚 日常檢視';
+      b.setAttribute('onclick', 'BV.setMode(\'browse\')'); bar.insertBefore(b, bar.firstChild);
+    }
+    BV.mounted = true;
+  },
+  TABS: [['intro', '總覽'], ['units', '資料卡'], ['rules', '規則'], ['dets', '分遣隊'], ['strats', '計謀'], ['gloss', '詞典'], ['army', '建軍']],
+  go(t) { BV.tab = t; BV.drawer(false); BV.render(); try { window.scrollTo(0, 0); } catch (_) {} },
+  drawer(on) {
+    const d = document.getElementById('bv-drawer'); if (!d) return;
+    if (on) document.getElementById('bv-nav').innerHTML = `<div style="padding:4px 10px 10px;color:var(--muted);font-size:12px;">${esc(FACTION_INFO.name)}・日常檢視</div>`
+      + BV.TABS.map(([k, l]) => `<button class="${BV.tab === k ? 'on' : ''}" onclick="BV.go('${k}')">${l}</button>`).join('')
+      + `<hr><button onclick="BV.drawer(false); openHome()">⇄ 切換陣營</button><button onclick="BV.drawer(false); BV.confirm()">⚔ 開始戰鬥</button>`;
+    d.classList.toggle('open', !!on);
+  },
+  render() {
+    if (!BV.mounted || BV.mode() !== 'browse') return;
+    document.getElementById('bv-tabs').innerHTML = BV.TABS.map(([k, l]) => `<button class="bv-tab ${BV.tab === k ? 'on' : ''}" onclick="BV.go('${k}')">${l}</button>`).join('');
+    const main = document.getElementById('bv-main');
+    const fn = { intro: BV.rIntro, units: BV.rUnits, rules: BV.rRules, dets: BV.rDets, strats: BV.rStrats, gloss: BV.rGloss, army: BV.rArmy }[BV.tab] || BV.rUnits;
+    if (BV.tab === 'units' || BV.tab === 'gloss') {
+      if (main.getAttribute('data-tab') !== BV.tab) { main.setAttribute('data-tab', BV.tab); main.innerHTML = BV.tab === 'units' ? BV.unitsShell() : BV.glossShell(); }
+      fn();
+    } else { main.setAttribute('data-tab', BV.tab); main.innerHTML = `<div class="bv-sec">${fn()}</div>`; }
+    const pts = UNITS_DEF.reduce((s, u) => s + u.pts, 0), w = legalityWarnings().length;
+    document.getElementById('bv-foot-info').innerHTML = `<b>${pts}</b>／${sizeInfo().pts} 分<br>${UNITS_DEF.length} 隊${w ? `・<span style="color:#fca5a5">⚠️ ${w}</span>` : ''}`;
+    document.getElementById('bv-go').textContent = BV.inProgress() ? '⚔ 繼續戰鬥' : '⚔ 確認軍表・開始戰鬥';
+  },
+  // ---------- 各分頁 ----------
+  rIntro() {
+    const arm = Object.keys(GLOSSARY).filter(k => GLOSSARY[k].cat === '軍隊規則');
+    const nU = BV.sheets().length, nD = Object.keys(DETS).length;
+    const pts = UNITS_DEF.reduce((s, u) => s + u.pts, 0);
+    return `<div class="bv-rule"><h4>${esc(FACTION_INFO.name)}（${esc(FACTION_INFO.en)}）</h4><div class="s">${esc(FACTION_INFO.desc)}</div>
+      <div class="bv-army-sum" style="margin-top:12px;"><button class="bv-sum" onclick="BV.go('units')"><div class="v">${nU}</div><div class="l">資料卡</div></button><button class="bv-sum" onclick="BV.go('dets')"><div class="v">${nD}</div><div class="l">分遣隊</div></button><button class="bv-sum" onclick="BV.go('army')"><div class="v">${pts}</div><div class="l">目前軍表分數</div></button></div></div>`
+      + (arm.length ? `<div class="bv-h3">軍隊規則</div>` + arm.map(k => `<button class="bv-gcard" onclick="openGlossary('${k}')"><b>${esc(GLOSSARY[k].title)}</b><p>${esc(GLOSSARY[k].summary || '')}</p></button>`).join('') : '')
+      + `<div class="bv-h3">怎麼用</div><div class="bv-item" style="font-size:13px;line-height:1.7;">① 在「資料卡」搜尋、篩選並查看每個單位的完整數值、武器與能力（點關鍵字看詞典）。<br>② 在「我的軍表」用範本、⚙️ 構築、➕ 新增單位、🤝 附屬與存檔槽編好軍表。<br>③ 按下方「⚔ 確認軍表・開始戰鬥」檢查軍表後，切換到戰鬥回合模式（階段、指揮點、計謀與附屬照舊）。戰鬥中可按「📚 日常檢視」回來。</div>`;
+  },
+  unitsShell() {
+    return `<div class="bv-sec"><div class="bv-search"><span>🔍</span><input id="bv-q" type="search" placeholder="搜尋單位、武器、能力或關鍵字…" value="${esc(BV.q)}" oninput="BV.q=this.value; BV.rUnits()"></div>
+      <div class="bv-chips" id="bv-chips"></div><div class="bv-count" id="bv-count"></div><div class="bv-grid" id="bv-grid"></div></div>`;
+  },
+  rUnits() {
+    const chips = document.getElementById('bv-chips'); if (!chips) return;
+    const all = BV.sheets();
+    chips.innerHTML = BV.FILTERS.filter(([k, , f]) => k === 'all' || all.some(f)).map(([k, l]) => `<button class="bv-chip ${BV.filter === k ? 'on' : ''}" data-f="${k}" onclick="BV.filter='${k}'; BV.rUnits()">${l}</button>`).join('');
+    const list = BV.filtered();
+    document.getElementById('bv-count').textContent = `共 ${list.length} 張資料卡${BV.q.trim() ? `（搜尋「${BV.q.trim()}」）` : ''}`;
+    document.getElementById('bv-grid').innerHTML = list.map(s => {
+      const n = BV.inList(s), st = s.st;
+      const tags = [s.isChar ? '角色' : '', s.bl ? '戰線' : '', s.lg ? '傳奇' : '', s.fly ? '飛行' : '', !s.ext ? '核心' : ''].filter(Boolean);
+      return `<button class="bv-card" data-key="${s.key}" onclick="BV.sheet('${s.key}')"><div class="bv-art"><span>${FACTION_INFO.badge}</span>${n ? `<span class="bv-mine">軍表 ×${n}</span>` : ''}</div>
+        <div class="bv-body"><div class="bv-nm"><b>${esc(s.name)}</b><span class="bv-pts">${esc(String(s.pts).split('（')[0])} <small>分</small></span></div><div class="bv-en2">${esc(s.en || ' ')}</div>
+        <div class="bv-tags">${tags.map(t => `<span class="bv-tag">${t}</span>`).join('')}</div>
+        <div class="bv-stats">${[['M', st.M], ['T', st.T], ['Sv', st.Sv], ['W', st.W]].map(([l, v]) => `<span class="bv-stat">${l}<b>${esc(String(v == null ? '—' : v))}</b></span>`).join('')}</div></div></button>`;
+    }).join('') || '<div class="bv-empty" style="grid-column:1/-1;">找不到符合的資料卡，換個關鍵字或篩選試試。</div>';
+  },
+  kwBtns(kws) { return kws.map(k => GLOSSARY[k] ? `<button class="bv-kw" onclick="openGlossary('${k}')">${esc(BV.kwName(k))}</button>` : `<span class="bv-kw" style="text-decoration:none;color:var(--muted)">${esc(BV.kwName(k))}</span>`).join(''); },
+  wTable(ws, melee) {
+    if (!ws.length) return '';
+    const row = (w, nm) => {
+      const hit = melee ? w.ws : w.bs; const hitT = (!hit || hit === 0) ? 'N/A' : hit + '+';
+      const ap = w.ap === 0 ? '0' : w.ap;
+      const cells = `<td>${melee ? '近戰' : esc(String(w.range))}</td><td>${esc(String(w.a))}</td><td>${hitT}</td><td>${w.s}</td><td>${ap}</td><td>${esc(String(w.d))}</td>`;
+      const kw = BV.kwBtns(w.kws) + (w.note ? `<span style="font-size:11px;color:var(--muted)">${esc(w.note)}</span>` : '');
+      return `<tr class="wr"><td colspan="7" class="wn">${esc(nm)}</td></tr><tr><td class="wn dk">${esc(nm)}</td>${cells}<td class="wk dk">${kw}</td></tr>${kw ? `<tr class="mk"><td colspan="7" class="wk">${kw}</td></tr>` : ''}`;
+    };
+    const rows = ws.map(w => row(w, w.name) + (w.oc ? row({ ...w, s: w.oc.s, ap: w.oc.ap, d: w.oc.d, kws: w.oc.kws || w.kws, note: '' }, w.name + '（超載）') : '')).join('');
+    return `<div class="bv-h3">${melee ? '近戰武器' : '遠程武器'}</div><table class="bv-wt"><thead><tr><th class="dk">武器</th><th>射程</th><th>A</th><th>${melee ? 'WS' : 'BS'}</th><th>S</th><th>AP</th><th>D</th><th class="dk">關鍵字</th></tr></thead><tbody>${rows}</tbody></table>`;
+  },
+  abHtml(a) {
+    const i = a.label.indexOf('：'), key = a.key && GLOSSARY[a.key] ? a.key : null;
+    const head = i > 0 ? a.label.slice(0, i) : a.label, body = i > 0 ? a.label.slice(i + 1) : '';
+    return `<div class="bv-ab">${key ? `<button class="bv-kw" style="font-size:13px;font-weight:800" onclick="openGlossary('${key}')">${esc(head)}</button>` : `<span class="k">${esc(head)}</span>`}${body ? `：${esc(body)}` : ''}</div>`;
+  },
+  sheet(key) {
+    const s = BV.sheets().find(x => x.key === key); if (!s) return;
+    const n = BV.inList(s), st = s.st, f = FACTION_INFO;
+    const lead = (typeof ATT_LEADERS !== 'undefined' && s.ext && ATT_LEADERS[FID] && ATT_LEADERS[FID][s.key]) || null;
+    const ledBy = s.ext && typeof ATT_LEADERS !== 'undefined' ? Object.keys(ATT_LEADERS[FID] || {}).filter(l => ATT_LEADERS[FID][l].to.includes(s.key)).map(l => (UNIT_CATALOG[l] || {}).n || l) : [];
+    let h = `<div class="bv-dh"><div class="art">${f.badge}</div><div style="min-width:0;"><h2>${esc(s.name)}</h2><div class="en">${esc(s.en)}</div>
+      <span class="bv-pill p">${esc(String(s.pts))} 分</span>${s.isChar ? '<span class="bv-pill">角色</span>' : ''}${s.bl ? '<span class="bv-pill">戰線</span>' : ''}${s.lg ? '<span class="bv-pill">傳奇英雄</span>' : ''}${n ? `<span class="bv-pill" style="border-color:rgba(34,197,94,.6);color:#86efac">軍表中 ×${n}</span>` : ''}${s.unverified ? '<span class="bv-pill" style="border-color:var(--ochre);color:#fde68a">⚠️ 待確認</span>' : ''}</div></div>`;
+    h += `<div class="bv-dbtns">${s.ext ? `<button class="btn-chip accent" onclick="BV.add('${s.key}')">➕ 加入軍表</button>${n ? `<button class="btn-chip" onclick="BV.remove('${s.key}')">－ 移除 1 隊</button>` : ''}` : ''}${n ? `<button class="btn-chip purple" onclick="closeModal('bv-sheet'); openBuilderModal(${s.ext ? `'x_${s.key}_1'` : `'${s.uid}'`})">⚙️ 配置武裝</button>` : ''}${(lead || ledBy.length) && n ? `<button class="btn-chip purple" onclick="closeModal('bv-sheet'); ATT.open(${s.ext ? `'x_${s.key}_1'` : ''})">🤝 附屬</button>` : ''}</div>`;
+    h += `<div class="bv-comp">編制：${esc(s.sub || '—')}</div>`;
+    h += `<div class="bv-sgrid">${[['移動 M', st.M], ['韌性 T', st.T], ['護甲 Sv', st.Sv], ['耐傷 W', st.W], ['領導 Ld', st.Ld], ['佔點 OC', st.OC]].map(([l, v]) => `<div><small>${l}</small><b>${esc(String(v == null ? '—' : v))}</b></div>`).join('')}</div>`;
+    if (st.inv || st.fnp) h += `<div class="bv-comp">${st.inv ? `特保 ${esc(String(st.inv))}` : ''}${st.inv && st.fnp ? '・' : ''}${st.fnp ? `不覺疼痛 ${esc(String(st.fnp))}` : ''}</div>`;
+    if (lead) h += `<div class="bv-call"><b>可帶領單位（${lead.r === 'support' ? '支援' : '領袖'}）</b>${esc(lead.to.map(x => (UNIT_CATALOG[x] || {}).n || x).join('、') || '—')}${lead.x ? `；${esc(lead.x)}` : ''}${lead.m ? '<br>可在已有 1 名領袖時再附屬（同種不可重複）' : ''}</div>`;
+    if (ledBy.length) h += `<div class="bv-call"><b>可被以下角色帶領</b>${esc(ledBy.join('、'))}</div>`;
+    h += BV.wTable(s.ranged, false) + BV.wTable(s.melee, true);
+    if (s.abilities.length) h += `<div class="bv-h3">能力</div>` + s.abilities.map(BV.abHtml).join('');
+    document.getElementById('bv-sheet-title').textContent = '📄 資料卡';
+    document.getElementById('bv-sheet-body').innerHTML = h;
+    document.getElementById('bv-sheet').classList.add('open');
+  },
+  add(k) { addExtraUnit(k); closeModal('addunit-modal'); BV.sheet(k); BV.render(); },
+  remove(k) { removeExtraUnit(k); closeModal('addunit-modal'); BV.sheet(k); BV.render(); },
+  rRules() {
+    const cats = ['軍隊規則', '核心規則'];
+    return cats.map(c => { const ks = Object.keys(GLOSSARY).filter(k => GLOSSARY[k].cat === c); if (!ks.length) return '';
+      return `<div class="bv-h3">${c}</div>` + ks.map(k => { const g = GLOSSARY[k]; return `<div class="bv-rule"><h4>${esc(g.title)}</h4><div class="s">${esc(g.summary || '')}</div>${g.detail ? `<div class="d">${g.detail}</div>` : ''}</div>`; }).join(''); }).join('') || '<div class="bv-empty">尚無軍隊規則資料。</div>';
+  },
+  allStrats() { return [...STRATAGEMS, ...DET_STRATS].filter((s, i, a) => a.findIndex(x => x.id === s.id && x.det === s.det) === i); },
+  stratHtml(s) {
+    const sp = typeof SFX_spec === 'function' ? SFX_spec(s.id) : null;
+    const ph = (s.phases || []).map(p => (PHASES.find(x => x.id === p) || {}).name).filter(Boolean).join('／');
+    return `<div class="bv-item"><b>${esc(s.name)}</b><span class="bv-cp">${s.cp} CP</span>${sp && sp.att ? `<span class="bv-cp" style="background:rgba(168,85,247,.2);color:#e9d5ff">${esc(SFX_ATT[sp.att].tag)}</span>` : ''}<div class="m">${esc(ph)}階段</div><div style="font-size:12.5px;margin-top:3px;line-height:1.55;">${esc(s.desc || '')}</div></div>`;
+  },
+  rDets() {
+    const ids = Object.keys(DETS), all = BV.allStrats();
+    return `<div class="bv-count">共 ${ids.length} 個分遣隊・點開看規則、強化與計謀${IS_TAU ? '' : '・DP＝分遣隊點數'}</div>` + ids.map(id => {
+      const d = DETS[id], en = enhFor(id), st = all.filter(s => s.det === id), on = hasDet(id), op = !!BV.open[id];
+      const gk = Object.keys(GLOSSARY).filter(k => GLOSSARY[k].cat === '分遣隊規則' && (k.includes(id) || GLOSSARY[k].title.includes(d.name)));
+      return `<div class="bv-acc ${op ? 'open' : ''}" data-det="${id}"><button class="bv-acc-h" onclick="BV.open['${id}']=!BV.open['${id}']; BV.render()"><div class="t"><b>${esc(d.name)}</b>${d.dp ? `<span class="bv-dp">${d.dp} DP</span>` : ''}${on ? '<span class="bv-dp" style="border-color:var(--green);color:#86efac">使用中</span>' : ''}<div class="sub">${esc(d.en || d.short || '')}</div></div><span class="arr">▼</span></button>
+        <div class="bv-acc-b"><div class="bv-h3">分遣隊規則</div><div>${esc(d.desc || '')}</div>${gk.map(k => `<button class="bv-kw" style="font-size:12.5px;margin-top:6px" onclick="openGlossary('${k}')">ⓘ ${esc(GLOSSARY[k].title)}</button>`).join('')}
+        <div class="bv-h3">強化（${en.length}）</div>${en.map(e => `<div class="bv-item"><b>${esc(e.name)}</b><div style="font-size:12.5px;margin-top:3px;">${esc(e.desc || '')}</div></div>`).join('') || '<div class="m" style="color:var(--muted)">本工具尚無資料</div>'}
+        <div class="bv-h3">計謀（${st.length}）</div>${st.map(BV.stratHtml).join('') || '<div style="color:var(--muted)">本工具尚無資料</div>'}
+        ${on ? '' : `<div class="ctrl-row" style="margin-top:8px;"><button class="btn-chip purple" onclick="openRosterModal()">📂 到軍表／分遣隊設定</button></div>`}</div></div>`;
+    }).join('');
+  },
+  rStrats() {
+    const core = BV.allStrats().filter(s => !s.det), act = activeStrats().filter(s => s.det);
+    return `<div class="bv-count">目前分遣隊：${esc(activeDetIds().map(id => DETS[id].name).join('＋') || '—')}（其他分遣隊的計謀在「分遣隊」分頁）</div>`
+      + `<div class="bv-h3">目前分遣隊計謀（${act.length}）</div>` + (act.map(BV.stratHtml).join('') || '<div style="color:var(--muted)">本工具尚無資料</div>')
+      + `<div class="bv-h3">核心計謀（${core.length}）</div>` + core.map(BV.stratHtml).join('');
+  },
+  glossShell() {
+    return `<div class="bv-sec"><div class="bv-search"><span>🔍</span><input id="bv-gq" type="search" placeholder="搜尋詞典…" value="${esc(BV.gq)}" oninput="BV.gq=this.value; BV.rGloss()"></div><div id="bv-glist"></div></div>`;
+  },
+  rGloss() {
+    const el = document.getElementById('bv-glist'); if (!el) return;
+    const q = BV.gq.trim().toLowerCase();
+    const ks = Object.keys(GLOSSARY).filter(k => { const g = GLOSSARY[k]; return !q || [g.title, g.short, g.summary, g.cat].join(' ').toLowerCase().includes(q); });
+    const cats = [...new Set(ks.map(k => GLOSSARY[k].cat))];
+    el.innerHTML = `<div class="bv-count">共 ${ks.length} 個詞條</div>` + cats.map(c => `<div class="bv-h3">${esc(c)}</div>` + ks.filter(k => GLOSSARY[k].cat === c).map(k => { const g = GLOSSARY[k]; return `<button class="bv-gcard" data-g="${k}" onclick="openGlossary('${k}')"><b>${esc(g.title)}</b><p>${esc(g.summary || '')}</p></button>`; }).join('')).join('') || '<div class="bv-empty">找不到符合的詞條。</div>';
+  },
+  rArmy() {
+    const pts = UNITS_DEF.reduce((s, u) => s + u.pts, 0), sz = sizeInfo(), w = legalityWarnings(), att = ATT.lo();
+    const nAtt = Object.keys(att).filter(l => ATT.def(l) && ATT.def(att[l])).length;
+    let h = `<div class="bv-army-sum"><div class="bv-sum"><div class="v" style="color:${pts > sz.pts ? '#fca5a5' : 'var(--green)'}">${pts}</div><div class="l">／${sz.pts} 分（${esc(sz.name)}）</div></div><div class="bv-sum"><div class="v">${UNITS_DEF.length}</div><div class="l">單位</div></div><div class="bv-sum"><div class="v">${nAtt}</div><div class="l">附屬</div></div></div>`;
+    h += `<div class="bv-item" style="margin-bottom:10px;">分遣隊：<b>${esc(activeDetIds().map(id => DETS[id].name).join('＋') || '—')}</b></div>`;
+    h += w.length ? `<div class="bv-warn">⚠️ 軍表檢查 ${w.length} 項：<br>${w.map(esc).join('<br>')}</div>` : '<div class="bv-ok">✅ 軍表檢查通過</div>';
+    h += `<div class="bv-actions"><button class="bv-act" onclick="openRosterModal()">📂 範本／存檔／分遣隊</button><button class="bv-act" onclick="openBuilderModal()">⚙️ 構築與武裝</button><button class="bv-act" onclick="openAddUnitModal()">➕ 新增單位</button><button class="bv-act" onclick="ATT.open()">🤝 領袖附屬</button><button class="bv-act" onclick="openExportModal()">📋 匯出軍表</button><button class="bv-act" onclick="openMetaModal()">📊 Meta 名單</button></div>`;
+    h += `<div class="bv-h3">單位（${UNITS_DEF.length}）</div>` + UNITS_DEF.map(u => {
+      const k = u.isExtra ? u.extraKey : u.id, lead = att[u.id] && ATT.def(att[u.id]) ? `🤝 加入 ${ATT.name(att[u.id])}` : '', ls = ATT.leadersOf(u.id).map(ATT.name);
+      return `<button class="bv-row" onclick="BV.sheet('${k}')"><div class="n"><b>${esc(ATT.name(u.id))}</b>${state.loadout.warlord === u.id ? ' 👑' : ''}<small>${esc(lead || (ls.length ? '🤝 ' + ls.join('＋') : ''))}</small></div><span class="bv-pts">${u.pts} <small>分</small></span></button>`;
+    }).join('');
+    h += `<button class="btn-primary" style="width:100%;margin-top:10px;padding:14px;" onclick="BV.confirm()">⚔ 確認使用此軍表，開始戰鬥</button>`;
+    return h;
+  },
+  // ---------- 確認 → 戰鬥 ----------
+  confirm() {
+    const pts = UNITS_DEF.reduce((s, u) => s + u.pts, 0), sz = sizeInfo(), w = legalityWarnings(), prog = BV.inProgress();
+    const att = ATT.lo(), nAtt = Object.keys(att).length;
+    let h = `<div class="bv-army-sum"><div class="bv-sum"><div class="v">${pts}</div><div class="l">／${sz.pts} 分</div></div><div class="bv-sum"><div class="v">${UNITS_DEF.length}</div><div class="l">單位</div></div><div class="bv-sum"><div class="v">${nAtt}</div><div class="l">附屬</div></div></div>`;
+    h += `<div class="bv-item" style="margin-bottom:10px;">分遣隊：<b>${esc(activeDetIds().map(id => DETS[id].name).join('＋') || '—')}</b></div>`;
+    if (!UNITS_DEF.length) {
+      h += `<div class="bv-warn">🚫 軍表沒有任何單位，無法開始戰鬥。</div><div class="modal-footer"><button class="btn-chip" onclick="closeModal('bv-confirm'); BV.go('army')">回到我的軍表</button></div>`;
+    } else {
+      h += w.length ? `<div class="bv-warn">⚠️ 軍表檢查發現 ${w.length} 項問題：<br>${w.map(esc).join('<br>')}<br><span style="color:var(--muted)">建議先修正；比賽外的練習對戰仍可開始。</span></div>` : '<div class="bv-ok">✅ 軍表檢查通過（點數、分遣隊、強化、同名單位、附屬）</div>';
+      if (prog) h += `<div class="bv-item" style="margin-bottom:10px;">目前有進行中的戰局（第 ${state.round} 回合・${PHASES[state.phaseIdx].name}階段・${state.cp} 指揮點）。</div>`;
+      h += `<div class="modal-footer" style="flex-wrap:wrap;gap:8px;"><button class="btn-chip" onclick="closeModal('bv-confirm'); BV.go('army')">返回修改</button>`
+        + (prog ? `<button class="btn-chip danger" id="bv-new-battle" onclick="BV.start(true)">開始新戰局（重置）</button><button class="btn-primary" id="bv-start" style="flex:1 1 auto;padding:10px 16px;" onclick="BV.start(false)">⚔ 繼續戰鬥</button>`
+          : `<button class="btn-primary" id="bv-start" style="flex:1 1 auto;padding:10px 16px;" onclick="BV.start(true)">${w.length ? '⚠️ 仍要開始戰鬥' : '⚔ 開始戰鬥'}</button>`) + `</div>`;
+    }
+    document.getElementById('bv-confirm-body').innerHTML = h;
+    document.getElementById('bv-confirm').classList.add('open');
+  },
+  start(fresh) {
+    if (!UNITS_DEF.length) return false;
+    closeModal('bv-confirm'); closeModal('bv-sheet');
+    if (fresh && BV.inProgress()) { try { confirmReset(); } catch (_) {} }
+    try { state.stratLog = state.stratLog || []; } catch (_) {}
+    BV.setMode('battle', true);
+    showToast(fresh ? '⚔ 戰鬥開始：第 1 回合・指揮階段' : `⚔ 繼續戰鬥：第 ${state.round} 回合`);
+    return true;
+  }
+};
+// 任何會改動軍表的操作都會呼叫 render()：瀏覽模式時一併更新
+const _bvRender = render;
+render = function () { const r = _bvRender.apply(this, arguments); try { if (BV.mounted && BV.mode() === 'browse') BV.render(); } catch (e) { console.error(e); } return r; };
+BV.mount();
+document.body.classList.add(BV.initialMode() === 'battle' ? 'mode-battle' : 'mode-browse');
+state.mode = BV.mode();
+try { localStorage.setItem(BV_MODE_KEY, state.mode); } catch (_) {}
+BV.render();
+
 </script>
 
 <script>

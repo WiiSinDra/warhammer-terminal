@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.10・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.11・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.10・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.11・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -8560,6 +8560,101 @@ const BV128_TAU = {
     sunshark: { img: "99120113029_SunsharkBomber01.jpg", slug: "Tau-Empire-Sun-Shark-Bomber", box: "AX39 Sun Shark Bomber（與剃刀鯊打擊戰機共用機體組件）" },
     stormsurge: { img: "99120113036_TauKV128Stormsurge01.jpg", slug: "KV128-Stormsurge" },
   });
+  if (BV.mounted && BV.mode() === 'browse') BV.render();
+})();
+
+// ==========================================
+// v12.11：Warhammer Legends 資料卡用不同外框＋「Legends」標籤標示（資料卡格狀、詳細頁、➕ 新增單位、建軍分頁單位列）
+// 排序不變（角色 → 戰線 → 其他單位），不另開分區、不移到最下面。
+// Legends 依據：Wahapedia 第 11 版陣營頁與資料表頁的「Warhammer Legends」來源標記（2026-12-08 取得，存於 build1211/wp_*.html）。
+// ==========================================
+(() => {
+  const BV1211 = {
+    legends: {
+      tau: { longstrike: 1, hazard: 1, remora: 1 },
+      dg: { dg_lord: 1, cultists: 1 },
+      orks: { lootas: 1 }
+    },
+    is(key) { return !!(this.legends[FID] && this.legends[FID][key]); },
+    tag(cls) { return `<span class="lgd-tag ${cls || ''}" title="Warhammer Legends：非現行規則，賽事通常不可用">Legends</span>`; }
+  };
+  window.BV1211 = BV1211;
+  const keyFromOnclick = el => { const m = /BV\.sheet\('([^']+)'\)/.exec(el.getAttribute('onclick') || ''); if (!m) return null; const k = m[1]; const u = UNITS_DEF.find(x => x.id === k); return u && u.isExtra ? u.extraKey : k; };
+
+  // 資料卡格狀：外框＋標籤（插在類型標籤列）
+  const _rUnits = BV.rUnits.bind(BV);
+  BV.rUnits = function () {
+    const r = _rUnits();
+    document.querySelectorAll('#bv-grid .bv-card').forEach(c => {
+      if (!BV1211.is(c.dataset.key)) return;
+      c.classList.add('lgd');
+      if (c.querySelector('.lgd-tag')) return;
+      let tags = c.querySelector('.bv-tags');
+      if (!tags) { tags = document.createElement('div'); tags.className = 'bv-tags'; const st = c.querySelector('.bv-stats'); if (st) st.before(tags); else c.querySelector('.bv-body').appendChild(tags); }
+      tags.insertAdjacentHTML('beforeend', BV1211.tag());
+    });
+    return r;
+  };
+
+  // 詳細頁：照片外框＋標題旁標籤
+  const _sheet = BV.sheet.bind(BV);
+  BV.sheet = function (key) {
+    const r = _sheet(key);
+    if (BV1211.is(key)) {
+      const body = document.getElementById('bv-sheet-body');
+      const dh = body && body.querySelector('.bv-dh');
+      if (dh) {
+        dh.classList.add('lgd');
+        const box = dh.querySelector('h2') && dh.querySelector('h2').parentElement;
+        if (box && !box.querySelector('.lgd-tag')) {
+          const h2 = box.querySelector('h2');
+          h2.insertAdjacentHTML('afterend', BV1211.tag('lgd-tag-d'));
+        }
+      }
+    }
+    return r;
+  };
+
+  // ➕ 新增單位：列順序同 UNIT_CATALOG
+  if (typeof renderAddUnitModal === 'function') {
+    const _add = renderAddUnitModal;
+    renderAddUnitModal = function () {
+      const r = _add();
+      const keys = Object.keys(UNIT_CATALOG);
+      document.querySelectorAll('#addunit-body .cfg-opt-row').forEach((row, i) => {
+        if (!BV1211.is(keys[i])) return;
+        row.classList.add('lgd');
+        const nm = row.querySelector('.cfg-opt-name');
+        if (nm && !nm.querySelector('.lgd-tag')) nm.insertAdjacentHTML('beforeend', ' ' + BV1211.tag());
+      });
+      return r;
+    };
+  }
+
+  // 建軍分頁：目前軍表的單位列（rArmy 回傳 HTML 字串，由 BV.render 寫入，所以直接改字串）
+  const _rArmy = BV.rArmy.bind(BV);
+  BV.rArmy = function () {
+    let h = _rArmy();
+    if (typeof h !== 'string') return h;
+    h = h.replace(/<button class="bv-row" onclick="BV\.sheet\('([^']+)'\)"><div class="n"><b>([^<]*)<\/b>/g, (m, k, name) => {
+      const u = UNITS_DEF.find(x => x.id === k); const key = u && u.isExtra ? u.extraKey : k;
+      if (!BV1211.is(key)) return m;
+      return `<button class="bv-row lgd" onclick="BV.sheet('${k}')"><div class="n"><b>${name}</b> ${BV1211.tag()}`;
+    });
+    return h;
+  };
+
+  const css = `
+    .bv-card.lgd { border: 2px dashed #a78bfa; border-top: 2px dashed #a78bfa; }
+    .lgd-tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 0 6px; line-height: 16px; border-radius: 5px; border: 1px dashed #a78bfa; color: #c4b5fd; background: rgba(167,139,250,.10); vertical-align: middle; white-space: nowrap; }
+    .lgd-tag-d { font-size: 11px; line-height: 18px; margin: 0 0 4px; }
+    .bv-dh.lgd .art { outline: 2px dashed #a78bfa; outline-offset: -2px; border-radius: 10px; }
+    .cfg-opt-row.lgd { border: 1px dashed #a78bfa; }
+    .bv-row.lgd { border: 1px dashed #a78bfa; }
+  `;
+  const st = document.getElementById('bv-style');
+  if (st) st.textContent += css;
+  else { const s = document.createElement('style'); s.id = 'bv1211-style'; s.textContent = css; document.head.appendChild(s); }
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
 

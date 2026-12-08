@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.9・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.10・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.9・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.10・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -8524,6 +8524,42 @@ const BV128_TAU = {
   const st = document.getElementById('bv-style');
   if (st) st.textContent += css;
   else { const s = document.createElement('style'); s.id = 'bv129-style'; s.textContent = css; document.head.appendChild(s); }
+  if (BV.mounted && BV.mode() === 'browse') BV.render();
+})();
+
+// ==========================================
+// v12.10：鈦帝國官方 GW 商品照片（來源與 curl -I 核實結果見 build1210/tau_gw_map.json）
+// ==========================================
+(() => {
+  Object.assign(BV128.prod.tau, {
+    shadowsun: { img: "99120113066_ComShadowsun01.jpg", slug: "Tau-Empire-Commander-Shadowsun-2020" },
+    darkstrider: { img: "99070113005_TauDarkstriderLead.jpg", slug: "tau-empire-darkstrider-2022" },
+    farsight: { img: "99120113086_TAUEmpCommanderFarsight06.jpg", slug: "tau-empire-commander-farsight-2023" },
+    twin_lance: { img: "99120113101_TAUTwinLance1.jpg", slug: "tau-empire-the-twin-lance-2026" },
+    t_fireblade: { img: "99070113006_CadreFirebladeLead.jpg", slug: "Tau-Empire-Cadre-Fireblade-2017" },
+    ethereal: { img: "99070113003_EtherealLive.jpg", slug: "tau-empire-ethereal-2022" },
+    firesight: { img: "99810113001_SniperDroneTeamNEW01.jpg", slug: "Tau-Empire-Sniper-Drone-Team" },
+    t_enforcer: { img: "99120113037_TauEmpireCommanderEnforcer01.jpg", slug: "Tau-Empire-Commander-2017", box: "T'au Empire Commander（同一盒可組執法者或寒星戰鬥服指揮官）" },
+    t_coldstar: { img: "99120113037_TauEmpireCommanderColdStar01.jpg", slug: "Tau-Empire-Commander-2017", box: "T'au Empire Commander（同一盒可組執法者或寒星戰鬥服指揮官）" },
+    t_breacher: { img: "99120113039_TauBreacherTeam01.jpg", slug: "Tau-Fire-Warriors-Breacher-Team-2017" },
+    strike: { img: "99120113039_TauFirewarriorTeam01.jpg", slug: "Tau-Empire-Fire-Warriors-2017" },
+    devilfish: { img: "99120113074_TAUDevilfishLead.jpg", slug: "Tau-Empire-TY7-Devilfish-2015" },
+    pathfinders: { img: "99120113040_TauEmpirePathFinderTeam01.jpg", slug: "Pathfinder-Team-2017" },
+    stealth: { img: "99120113102_KTXV26StealthBattlesuits01.jpg", slug: "kill-team-xv26-stealth-battlesuits-2026", box: "Kill Team: XV26 Stealth Battlesuits（8 個模型，可用於 40K 鈦帝國軍）" },
+    vespid: { img: "60010199070_KTHivestorm3New.jpg", slug: "kill-team-tau-empire-vespid-stingwings-2024", box: "Kill Team: Vespid Stingwings" },
+    broadside: { img: "99120113045_TauXV88BroadSideBattleSuit01.jpg", slug: "Tau-Empire-XV88-Broadside-Battlesuit-2017" },
+    t_fireknife: { img: "99120113072_TAUCrisisBattlesuitLead.jpg", slug: "XV8-Crisis-Battlesuits", box: "XV8 Crisis Battlesuit Team（同一盒可組危機火刃／星鐮／陽炎戰鬥服）" },
+    t_starscythe: { img: "99120113072_TAUCrisisBattlesuitLead.jpg", slug: "XV8-Crisis-Battlesuits", box: "XV8 Crisis Battlesuit Team（同一盒可組危機火刃／星鐮／陽炎戰鬥服）" },
+    sunforge: { img: "99120113072_TAUCrisisBattlesuitLead.jpg", slug: "XV8-Crisis-Battlesuits", box: "XV8 Crisis Battlesuit Team（同一盒可組危機火刃／星鐮／陽炎戰鬥服）" },
+    ghostkeel: { img: "99120113035_TauEmpireGhostkeel01.jpg", slug: "XV95-Ghostkeel-Battlesuit" },
+    riptide: { img: "99120113077_TAURiptideBattlesuitLead.jpg", slug: "Tau-Empire-XV104-Riptide-Battlesuit-2017" },
+    piranha: { img: "99120113042_TauPirahna01.jpg", slug: "Tau-Empire-TX4-Piranha-2015" },
+    hammerhead: { img: "99120113028_TauHammerhead01.jpg", slug: "Tau-Empire-Hammerhead-Gunship", box: "Hammerhead Gunship（同一盒組件可組錘頭鯊砲艇或天鰩飛彈砲艇）" },
+    skyray: { img: "99120113028_TauSkyray01.jpg", slug: "Tau-Empire-Sky-Ray-Missile-Defence-Gunship", box: "Sky Ray Gunship（與錘頭鯊砲艇同一盒組件，可組錘頭鯊或天鰩）" },
+    razorshark: { img: "99120113029_RazorsharkFighter01.jpg", slug: "Tau-Empire-Razorshark-Strike-Fighter", box: "AX3 Razorshark Strike Fighter（與陽鯊轟炸機共用機體組件）" },
+    sunshark: { img: "99120113029_SunsharkBomber01.jpg", slug: "Tau-Empire-Sun-Shark-Bomber", box: "AX39 Sun Shark Bomber（與剃刀鯊打擊戰機共用機體組件）" },
+    stormsurge: { img: "99120113036_TauKV128Stormsurge01.jpg", slug: "KV128-Stormsurge" },
+  });
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
 

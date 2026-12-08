@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.11・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.12・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.11・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.12・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -8655,6 +8655,271 @@ const BV128_TAU = {
   const st = document.getElementById('bv-style');
   if (st) st.textContent += css;
   else { const s = document.createElement('style'); s.id = 'bv1211-style'; s.textContent = css; document.head.appendChild(s); }
+  if (BV.mounted && BV.mode() === 'browse') BV.render();
+})();
+
+// ==========================================
+// v12.12：① 資料卡「軍表 ×N」徽章改為紅色 ② 瀏覽模式「分遣隊／計謀／規則」分頁文字框內的關鍵字自動加連結
+// 關鍵字連結：已知 GLOSSARY 詞條、單位名稱（開資料卡）、以及本版新增的核心規則詞條（來源：Wahapedia 第 11 版核心規則）。
+// ==========================================
+(() => {
+  // ---------- ① 紅色「軍表 ×N」 ----------
+  const css = document.createElement('style');
+  css.id = 'bv1212-css';
+  css.textContent = `
+    .bv-art .bv-mine { background: #dc2626; color: #fff; font-weight: 800; border: 1px solid #fecaca; box-shadow: 0 1px 4px rgba(0,0,0,.55); }
+    .bv-pill.bv-mine-d { background: #dc2626; color: #fff; font-weight: 800; border-color: #fecaca; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+    button.bv-kw.bv-kl { font: inherit; line-height: inherit; margin: 0; padding: 0; display: inline; vertical-align: baseline; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button.bv-kw.bv-kl.bv-ku { text-decoration-style: dashed; }
+  `;
+  document.head.appendChild(css);
+
+  // 詳細頁的「軍表中 ×N」是行內樣式，改用 class 蓋掉
+  const _sheet = BV.sheet.bind(BV);
+  BV.sheet = function (key) {
+    const r = _sheet(key);
+    document.querySelectorAll('#bv-sheet .bv-pill, #bv-sheet-body .bv-pill').forEach(p => {
+      if (/^軍表中 ×/.test(p.textContent.trim())) { p.removeAttribute('style'); p.classList.add('bv-mine-d'); }
+    });
+    return r;
+  };
+
+  // ---------- ② 新增核心規則詞條（全部取自 Wahapedia 第 11 版核心規則，僅翻譯，不增刪內容） ----------
+  const SRC = '來源：Wahapedia 第 11 版核心規則';
+  const NEW_GLOSS = {
+    core_hidden: { cat: '核心規則', title: '隱藏（Hidden）', short: '隱藏',
+      summary: '符合條件的模型處於「隱藏」時，只有在其偵測範圍內的敵方模型才能看見它。',
+      detail: '13.09 模型在同時符合下列全部條件時處於「隱藏」：<br>・該模型具有 INFANTRY／BEASTS／SWARM 關鍵字，且位於含有一個以上輕型／濃密地形物件的地形區域內。<br>・該模型所屬單位在本回合與上一回合都沒有進行任何遠程攻擊。<br>模型處於隱藏時，只有在其偵測範圍內的敵方模型才能看見它。除非另有說明，模型的偵測範圍為 15"。<br>13.09.01 第一回合時，凡是要求「上一回合沒有發生某事」的條件都視為成立；因此第一回合時，單位視為上一回合沒有進行遠程攻擊。<br><small>' + SRC + ' 13.09、13.09.01</small>', tip: '' },
+    core_detection_range: { cat: '核心規則', title: '偵測範圍（Detection Range）', short: '偵測範圍',
+      summary: '除非另有說明，模型的偵測範圍為 15"；處於隱藏的模型只能被偵測範圍內的敵方模型看見。',
+      detail: '13.09 模型處於隱藏時，只有在其偵測範圍內的敵方模型才能看見它。除非另有說明，模型的偵測範圍為 15"。<br><small>' + SRC + ' 13.09（Hidden）</small>', tip: '' },
+    core_objective: { cat: '核心規則', title: '據點（Objective）', short: '據點',
+      summary: '雙方爭奪的關鍵地點；許多任務要求控制據點才能獲勝。',
+      detail: '14 據點代表雙方都試圖確保的關鍵地點，許多任務要求你的部隊控制據點以取得勝利。<br>14.01 若任務使用據點，會說明據點在戰場上的位置。通常部署圖會標示數個應放置據點的點；每個點的位置若與某個地形區域重合，該地形區域就是據點（稱為地形據點）。測量到／從據點的距離時，量到它最近的部分。<br><small>' + SRC + ' 14、14.01</small>', tip: '' },
+    core_secured: { cat: '核心規則', title: '已確保（Secured）', short: '已確保',
+      summary: '被某一方「確保」的據點會維持在該方控制下，直到對手在某階段結束時的控制等級超過該方。',
+      detail: '14.03 有些規則允許一方的軍隊「確保」某個據點。當據點被一方的軍隊確保時，該據點維持在該方控制下——即使該方已沒有任何單位在據點範圍內——直到對手在某階段結束時對該據點的控制等級高於該方。<br><small>' + SRC + ' 14.03</small>', tip: '' },
+    core_eligible_shoot: { cat: '核心規則', title: '射擊資格（Eligible to Shoot）', short: '射擊資格',
+      summary: '單位在戰場上、且本階段尚未被選擇射擊時，具有射擊資格。',
+      detail: '10.02 單位若在戰場上、且本階段尚未被選擇射擊，即具有射擊資格。選擇單位：選擇一個具有射擊資格的友方單位；該單位即為「被選擇射擊」。<br><small>' + SRC + ' 10.02</small>', tip: '' },
+    core_save: { cat: '核心規則', title: '護甲豁免（Save, Sv）', short: '護甲豁免',
+      summary: '資料卡上的 Sv 屬性，以擲骰結果表示（例如 4+），代表模型護甲提供的防護。',
+      detail: '02 資料卡「Save (Sv)」特性：以擲骰結果表示（例如 4+），代表模型護甲提供的防護。<br>05.03 豁免擲骰：防守方為每個造成傷害的攻擊擲一顆 D6，再檢查該擲骰是否使攻擊被豁免。<br><small>' + SRC + ' 02（Datasheets）、05.03</small>', tip: '' },
+    core_actions: { cat: '核心規則', title: '行動（Actions）', short: '行動',
+      summary: '有些規則允許單位執行「行動」；每個行動會說明何時開始、哪些單位可執行、完成時間與效果。',
+      detail: '16.01 有些規則允許單位執行「行動」。每個行動會說明：STARTS（何時開始）、UNITS（哪些友方單位可執行）、USE LIMIT（友方可開始的次數）、COMPLETES（何時完成）、EFFECT（完成後的效果），以及任何額外限制。<br>開始行動：單位具有開始行動的資格，除非符合下列一項以上：不在戰場上；是 AIRCRAFT／FORTIFICATION 單位；處於戰震；OC 屬性為 0 或「-」；處於交戰（TITANIC 單位除外）；本回合進行過衝刺或撤退移動；本回合已開始另一個行動。若單位開始行動，直到回合結束：該單位不具有射擊資格（TITANIC 單位除外），也不具有宣告衝鋒的資格。<br>完成行動：執行「行動」的單位若進行移動（貼近與重整移動除外）或離開戰場，該單位不會完成該行動；否則行動完成時觸發其「EFFECT」。<br><small>' + SRC + ' 16.01</small>', tip: '' },
+    core_command_phase: { cat: '核心規則', title: '指揮階段（Command Phase）', short: '指揮階段',
+      summary: '回合的第一個階段：雙方獲得核心指揮點，接著檢查部隊的戰鬥準備並使用戰略層級的能力。',
+      detail: '08 在指揮階段，雙方獲得核心指揮點，接著檢查部隊的戰鬥準備，並使用你擁有的戰略層級能力。步驟：1. 指揮階段開始 2. 獲得核心指揮點 3. 戰震 4. 指揮能力 5. 指揮階段結束。<br><small>' + SRC + ' 08</small>', tip: '' },
+    core_movement_phase: { cat: '核心規則', title: '移動階段（Movement Phase）', short: '移動階段',
+      summary: '在移動階段，你可以讓每個單位在戰場上移動；增援也可在此階段抵達。',
+      detail: '09 在移動階段，你可以讓每個單位在戰場上移動。增援也可以在此階段抵達以支援部隊。步驟：1. 移動階段開始 2. 移動單位 3. 移動階段結束。<br><small>' + SRC + ' 09</small>', tip: '' },
+    core_shooting_phase: { cat: '核心規則', title: '射擊階段（Shooting Phase）', short: '射擊階段',
+      summary: '主動玩家逐一選擇具有射擊資格的單位進行射擊。',
+      detail: '10.02 主動玩家逐一選擇具有射擊資格的單位射擊，直到所有選擇要射擊的單位都被選擇且攻擊都已結算。單位若在戰場上、且本階段尚未被選擇射擊，即具有射擊資格。步驟：1. 射擊階段開始 2. 射擊 3. 射擊階段結束。<br><small>' + SRC + ' 10.01～10.03</small>', tip: '' },
+    core_charge_phase: { cat: '核心規則', title: '衝鋒階段（Charge Phase）', short: '衝鋒階段',
+      summary: '在衝鋒階段，單位可以進行衝鋒移動，以拉近與敵方的距離、進入近戰。',
+      detail: '11 在衝鋒階段，你可以讓單位進行衝鋒移動。這代表部隊拉近與敵人的距離，以便進入血腥的近戰。步驟：1. 衝鋒階段開始 2. 衝鋒 3. 衝鋒階段結束。<br><small>' + SRC + ' 11</small>', tip: '' },
+    core_fight_phase: { cat: '核心規則', title: '肉搏階段（Fight Phase）', short: '肉搏階段',
+      summary: '肉搏階段雙方都能行動：先貼近以增加交戰模型數，再進行近戰攻擊，最後重整位置。',
+      detail: '12 在肉搏階段，雙方都能行動。首先單位會貼近（pile in）以盡量增加交戰的模型數，接著所有參戰者進行近戰攻擊，最後單位重整（consolidate）位置。步驟：1. 肉搏階段開始 2. 貼近 3. 戰鬥 4. 重整 5. 肉搏階段結束。<br><small>' + SRC + ' 12</small>', tip: '' },
+    core_engagement: { cat: '核心規則', title: '交戰（Engaged）', short: '交戰',
+      summary: '模型的交戰範圍是其水平 2"、垂直 5" 內；友方模型在敵方模型的交戰範圍內時，雙方（及其單位）互相交戰。',
+      detail: '03.04 模型的交戰範圍是戰場上距其水平 2"、垂直 5" 以內的區域。友方模型位於一個以上敵方模型的交戰範圍內時，這些模型——以及它們所屬的單位——互相交戰。單位內沒有任何交戰模型時，該單位為「未交戰」。<br><small>' + SRC + ' 03.04</small>', tip: '' },
+    core_advance: { cat: '核心規則', title: '衝刺（Advance）', short: '衝刺',
+      summary: '衝刺移動：最大距離為衝刺骰＋單位的 M 屬性；衝刺後直到回合結束，通常不可宣告衝鋒或開始行動。',
+      detail: '09.06 衝刺移動。最大距離：衝刺骰＋單位的 M 屬性。資格：單位在戰場上且未交戰。移動前：擲一顆 D6 作為衝刺骰。移動後：單位必須未交戰。直到回合結束，除非另有說明，該單位不具有宣告衝鋒或開始行動的資格。<br><small>' + SRC + ' 09.06</small>', tip: '' },
+    core_strategic_reserves: { cat: '核心規則', title: '戰略預備隊（Strategic Reserves）', short: '戰略預備隊',
+      summary: '戰前可將單位放到一旁作為戰略預備隊，之後再以入場移動抵達戰場。',
+      detail: '20.01 戰前，在「宣告戰鬥編制」步驟，你可以選擇一個以上友方單位（FORTIFICATIONS 除外）放入戰略預備隊。部署時不把它們放上戰場，而是放到一旁；它們是戰略預備隊單位，稍後才抵達。除非另有說明，所有戰略預備隊單位（包括搭載於本身也在戰略預備隊中的 TRANSPORT 內的單位）的合計點數，不可超過戰鬥規模點數上限的 50%。<br>20.03 戰略預備隊單位要抵達戰場，必須進行入場移動；除非另有說明，只能從第二戰鬥回合起入場。<br><small>' + SRC + ' 20.01、20.03</small>', tip: '' },
+    core_mortal_wounds: { cat: '核心規則', title: '致命傷（Mortal Wounds）', short: '致命傷',
+      summary: '每點致命傷使依順序選出的一個模型失去 1 點傷口；同一次攻擊同時造成一般傷害與致命傷時，先結算一般傷害。',
+      detail: '06.02 有些攻擊或規則會對單位造成致命傷。單位承受一點以上致命傷時，其控制玩家為每一點致命傷依序結算，直到全部施加完畢或該單位被摧毀：<br>選擇模型：依下列第一個適用的指示選擇該單位中的一個模型：若單位中有非 CHARACTER 模型已失去一點以上傷口，必須選該模型；否則若單位中有非 CHARACTER 模型，選其中一個；否則若有 CHARACTER 模型已失去一點以上傷口，選該模型；否則選一個 CHARACTER 模型。<br>結算傷害：所選模型失去 1 點傷口。若因此剩餘傷口降為 0，該模型被摧毀。<br>致命傷與一般傷害：結算攻擊骰時，若這些攻擊同時造成致命傷與一般傷害，先結算所有一般傷害，再結算所有致命傷。<br><small>' + SRC + ' 06.02</small>', tip: '' },
+    core_cover: { cat: '核心規則', title: '掩體（Benefit of Cover）', short: '掩體',
+      summary: '遠程攻擊以具有掩體的單位為目標時，該攻擊的 BS 屬性惡化 1。',
+      detail: '13.08 每次遠程攻擊以一個單位為目標時，若該單位中每個模型都符合下列一項以上條件，該單位對該攻擊具有掩體：<br>・該模型具有 INFANTRY／BEASTS／SWARM 關鍵字，且位於地形區域內。<br>・由於一個以上介於中間的地形物件及／或一個以上介於中間的遮蔽地形區域，該模型未被攻擊模型完全看見。<br>每次遠程攻擊以對該攻擊具有掩體的單位為目標時，該攻擊的 BS 屬性惡化 1。<br><small>' + SRC + ' 13.08</small>', tip: '' },
+    core_normal_move: { cat: '核心規則', title: '普通移動（Normal Move）', short: '普通移動',
+      summary: '一般移動：最大距離為單位的 M 屬性；資格為單位在戰場上且未交戰。',
+      detail: '09.05 普通移動。最大距離：單位的 M 屬性。資格：單位在戰場上且未交戰。移動後：單位必須未交戰。<br>09.05.01 單位在同一階段不能進行一次以上的普通移動。<br><small>' + SRC + ' 09.05</small>', tip: '' },
+    core_fallback: { cat: '核心規則', title: '撤退（Fall-back Move）', short: '撤退',
+      summary: '撤退移動：最大距離為單位的 M 屬性；資格為單位處於交戰。撤退後直到回合結束，通常不可射擊、宣告衝鋒或開始行動。',
+      detail: '09.07 撤退移動。最大距離：單位的 M 屬性。資格：單位處於交戰。<br>移動前選擇撤退模式：<br>・有序撤退：單位未處於戰震時可選擇此模式。<br>・絕望逃脫：否則必須選擇此模式；為單位中每個模型進行危險擲骰（06.03）。<br>移動後：單位必須未交戰。直到回合結束，除非另有說明，該單位不具有射擊、宣告衝鋒或開始行動的資格。絕望逃脫：若單位未處於戰震，必須為該單位進行戰震擲骰（01.07）。<br><small>' + SRC + ' 09.07</small>', tip: '' },
+    core_charge: { cat: '核心規則', title: '衝鋒（Charge）', short: '衝鋒',
+      summary: '衝鋒移動：最大距離為衝鋒骰；本階段已宣告衝鋒的單位可進行。',
+      detail: '11.04 衝鋒移動。最大距離：衝鋒骰。資格：單位本階段已宣告衝鋒。<br>移動前：選擇一個以上位於單位 12" 內、且在最大距離內的敵方單位；直到此次移動結束，這些敵方單位都是衝鋒目標。<br>移動中：每個模型必須結束在更靠近一個以上衝鋒目標的位置；能結束在衝鋒目標 1" 內的模型必須如此；能結束在與衝鋒目標交戰的模型必須如此。<br>移動後：單位必須與所有衝鋒目標交戰；不可與非衝鋒目標的敵方單位交戰。直到回合結束，單位中每個模型具有【先攻】能力（24.13）。<br><small>' + SRC + ' 11.04</small>', tip: '' },
+    core_snap: { cat: '核心規則', title: '快速射擊（Snap Shooting）', short: '快速射擊',
+      summary: '一種射擊類型（警戒射擊使用）：只能以 24" 內一個可見敵方單位為目標；每次攻擊只有未修正的命中骰 6 才命中。',
+      detail: '15.09 快速射擊。資格：依允許此射擊類型的規則所述。效果：依「進行攻擊」（04）射擊。<br>射擊中：只能以單位 24" 內一個可見敵方單位為目標（且須為合格目標）。每次攻擊只有未修正的命中骰 6 才命中（不論武器的 BS 屬性或任何修正）。這些命中不是致命命中。不可重骰命中骰。<br>射擊後：直到階段結束，該單位不具有開始行動的資格。<br><small>' + SRC + ' 15.09</small>', tip: '' },
+    core_desperate: { cat: '核心規則', title: '絕望逃脫（Desperate Escape）', short: '絕望逃脫',
+      summary: '撤退移動的一種模式：單位處於戰震時必須選擇；移動的模型可穿過敵方模型，撤退後須進行戰震擲骰。',
+      detail: '09.07 撤退移動的模式：<br>・有序撤退：單位未處於戰震時可選擇此模式。<br>・絕望逃脫：否則必須選擇此模式；為單位中每個模型進行危險擲骰（06.03）。移動中：絕望逃脫時，每個被移動的模型可以穿過敵方模型。<br>移動後：單位必須未交戰。直到回合結束，除非另有說明，該單位不具有射擊、宣告衝鋒或開始行動的資格。絕望逃脫：若單位未處於戰震，必須為該單位進行戰震擲骰（01.07）。<br>09.07.01 若計謀或能力迫使單位進行「絕望逃脫檢定」，該單位必須為單位中每個模型進行一次危險擲骰，並進行戰震擲骰。<br><small>' + SRC + ' 09.07、09.07.01</small>', tip: '' },
+    core_cp: { cat: '核心規則', title: '指揮點（Command Points, CP）', short: '指揮點',
+      summary: '用來施放計謀的資源；指揮階段的「獲得核心指揮點」步驟中，雙方各獲得 1 指揮點。',
+      detail: '08.02 雙方獲得 1 指揮點（CP）。指揮點是可以用來施放計謀（15）的寶貴資源。「獲得核心指揮點」步驟確保雙方每回合各獲得 1CP。這裡雖稱為核心 CP，它們與其他指揮點相同。<br><small>' + SRC + ' 08.02</small>', tip: '' }
+  };
+  // 先攻：鈦帝國詞典原本沒有此詞條；內容取自核心規則 24.13（與 DG／歐克既有詞條同義）
+  if (!GLOSSARY.fights_first) GLOSSARY.fights_first = { cat: '核心關鍵字', title: '先攻（Fights First）', short: '先攻',
+    summary: '單位中每個模型都具有此能力時，該單位是「先攻單位」；肉搏階段的「結算先攻戰鬥」步驟中先選擇戰鬥。',
+    detail: '24.13 單位中每個模型都具有此能力時，該單位是先攻單位。<br>12.04 結算先攻戰鬥：從輪到其回合的玩家開始，雙方輪流選擇一個具有戰鬥資格的友方先攻單位；該單位即為「被選擇戰鬥」。若無法如此：若沒有具有戰鬥資格的先攻單位，進入「結算其餘戰鬥」步驟，由該玩家選擇下一個單位；否則由另一方玩家選擇下一個單位。<br><small>' + SRC + ' 24.13、12.04</small>', tip: '' };
+  Object.keys(NEW_GLOSS).forEach(k => { if (!GLOSSARY[k]) GLOSSARY[k] = NEW_GLOSS[k]; });
+
+  // ---------- ③ 連結詞表 ----------
+  // 既有 GLOSSARY：只取關鍵字／規則類別（不取「分遣隊計謀」「強化技能」「單位技能」，避免把計謀名稱等誤連）
+  const GLOSS_CATS = ['武器關鍵字', '核心關鍵字', '核心規則', '軍隊規則'];
+  // 括號型武器關鍵字：【速射 1】、【持續命中 2】、【反步兵 4+】、【斥候 6"】…
+  const BRACKET_KW = {
+    sustained_hits: /^持續命中(?: \d+)?$/, lethal_hits: /^致命打擊$/, rapid_fire: /^速射(?: \d+)?$/, scouts: /^斥候(?: \d+(?:\.\d+)?")?$/,
+    blast: /^爆破(?: \d+)?$/, cleave: /^劈砍(?: \d+)?$/, anti_infantry: /^反步兵 \d\+$/, anti_mv: /^反怪獸／載具 \d\+$/, anti_fly: /^反飛行 \d\+$/,
+    anti_psyker: /^反靈能者 \d\+$/, melta: /^熔融(?: \d+)?$/, deadly_demise: /^致命毀滅(?: [^\s】]+)?$/, fnp: /^忽略痛苦(?: \d\+)?$/, firing_deck: /^射擊甲板(?: \d+)?$/
+  };
+  // 不連的短詞／容易誤判的詞（在本工具文字中多半是一般用語或名稱的一部分）
+  const SKIP_GLOSS = new Set(['fly', 'transport', 'leader', 'support', 'heavy', 'da_boss', 'psychic', 'lance', 'pistol', 'montka']);
+  // 個別詞條：只在特定寫法下才連
+  const ONLY_BRACKET = new Set(['assault', 'hazardous', 'precision', 'torrent', 'twin_linked', 'indirect_fire', 'one_shot', 'extra_attacks']);
+
+  // 單位名稱簡稱（文字中常用的省略寫法）；只列不會與其他單位混淆者
+  const UNIT_ALIAS = {
+    tau: { '尋路者': 'pathfinders', '鬼魅': 'ghostkeel' }
+  };
+  // 這些單位名稱太短或是一般用語，不自動連
+  const SKIP_UNIT = {
+    tau: new Set(['雙槍', '長擊', '以太']),
+    dg: new Set([]),
+    orks: new Set(['小子', '大佬', '頭目', '機械師', '突擊隊'])
+  };
+
+  function unitList() {
+    const out = [];
+    const seen = new Set();
+    const skip = SKIP_UNIT[FID] || new Set();
+    const sheets = (typeof BV.sheets === 'function') ? BV.sheets() : [];
+    sheets.forEach(u => {
+      const k = u.key;
+      const n = String(u.name || '').replace(/（.*$/, '').trim();
+      if (!k || !n || skip.has(n) || seen.has(n)) return;
+      seen.add(n); out.push({ term: n, type: 'u', key: k });
+    });
+    Object.entries(UNIT_ALIAS[FID] || {}).forEach(([a, k]) => { if (!seen.has(a)) out.push({ term: a, type: 'u', key: k }); });
+    return out;
+  }
+  function glossTerms() {
+    const out = [];
+    Object.entries(GLOSSARY).forEach(([k, g]) => {
+      if (!GLOSS_CATS.includes(g.cat) || SKIP_GLOSS.has(k)) return;
+      const zh = String(g.title || '').split(/（|\(/)[0].trim();
+      if (zh.length < 2) return;
+      out.push({ term: zh, type: 'g', key: k, bracketOnly: ONLY_BRACKET.has(k) });
+    });
+    // 鈦帝國軍隊規則中定義的用語
+    if (FID === 'tau' && GLOSSARY.ftgg) ['觀測單位', '受導引', '受標記單位', '受標記'].forEach(t => out.push({ term: t, type: 'g', key: 'ftgg' }));
+    if (GLOSSARY.ignores_cover) out.push({ term: '無視掩體', type: 'g', key: 'ignores_cover' });
+    if (GLOSSARY.battleshock) out.push({ term: '戰震檢定', type: 'g', key: 'battleshock' });
+    out.push({ term: '一般移動', type: 'g', key: 'core_normal_move' });
+    out.push({ term: '處於掩體', type: 'g', key: 'core_cover' });
+    return out;
+  }
+  let TERMS = null, RX = null, MAP = null;
+  const escRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function buildTerms() {
+    if (TERMS) return;
+    const all = [...unitList(), ...glossTerms()];
+    MAP = new Map();
+    all.forEach(t => { if (!MAP.has(t.term)) MAP.set(t.term, t); });   // 同名詞：單位優先（單位先加入）
+    TERMS = [...MAP.keys()].sort((a, b) => b.length - a.length);
+    RX = new RegExp(TERMS.map(escRx).join('|'), 'g');
+  }
+
+  function linkFor(t, label) {
+    const txt = esc(label);
+    if (t.type === 'u') return `<button type="button" class="bv-kw bv-kl bv-ku" data-u="${esc(t.key)}" title="開啟資料卡">${txt}</button>`;
+    return `<button type="button" class="bv-kw bv-kl" data-g="${esc(t.key)}" title="開啟詞條說明">${txt}</button>`;
+  }
+  // 判斷括號型關鍵字 【...】
+  function bracketKey(inner) {
+    buildTerms();
+    if (MAP.has(inner)) return MAP.get(inner);
+    for (const [k, rx] of Object.entries(BRACKET_KW)) if (GLOSSARY[k] && rx.test(inner)) return { type: 'g', key: k };
+    // 括號內的短寫法 → 既有詞條
+    const alias = { '危險': 'hazardous', '靈能': 'psychic', '重型': 'heavy', '先攻': 'fights_first' };
+    if (alias[inner] && GLOSSARY[alias[inner]]) return { type: 'g', key: alias[inner] };
+    return null;
+  }
+  function linkText(text) {
+    buildTerms();
+    let out = '', i = 0;
+    // 先切出 【...】 區段
+    const parts = text.split(/(【[^】]*】|「[^」]*」)/);
+    for (const p of parts) {
+      if (!p) continue;
+      if ((p.startsWith('【') && p.endsWith('】')) || (p.startsWith('「') && p.endsWith('」'))) {
+        const inner = p.slice(1, -1), o = p[0], c = p[p.length - 1];
+        const t = bracketKey(inner);
+        out += t ? o + linkFor(t, inner) + c : esc(p);
+        continue;
+      }
+      RX.lastIndex = 0;
+      let last = 0, m;
+      while ((m = RX.exec(p))) {
+        const t = MAP.get(m[0]);
+        let ok = true;
+        if (t.bracketOnly) ok = false;
+        // 「行動」：只連「開始行動／一項行動／「行動」」這類規則用語；「雙方都能行動」「執行動作」是一般動詞，不連
+        if (ok && m[0] === '行動') {
+          const prev = p.slice(Math.max(0, m.index - 2), m.index), next = p.slice(m.index + 2, m.index + 3);
+          ok = next !== '作' && !/能$/.test(prev) && (/開始$|一項$|「$/.test(prev));
+        }
+        // 「速射」：不連「快速射擊」中的字
+        if (ok && m[0] === '速射' && p[m.index - 1] === '快') ok = false;
+        // 「隱藏」：若後面接（Hidden）則一起連
+        out += esc(p.slice(last, m.index));
+        let label = m[0], end = m.index + m[0].length;
+        if (ok && label === '隱藏' && p.startsWith('（Hidden）', end)) { label += '（Hidden）'; end += '（Hidden）'.length; RX.lastIndex = end; }
+        out += ok ? linkFor(t, label) : esc(label);
+        last = end;
+      }
+      out += esc(p.slice(last));
+    }
+    return out;
+  }
+
+  // 可點擊元素、標題不處理（避免連結套連結）
+  const BLOCK = 'a,button,[onclick],b,h1,h2,h3,h4,h5,.bv-h3,.bv-cp,.bv-dp,.bv-acc-h,.bv-item .m';
+  function linkifyRoot(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (n.parentElement && n.parentElement.closest(BLOCK)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = []; let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(tn => {
+      const html = linkText(tn.nodeValue);
+      if (!html.includes('bv-kl')) return;
+      const span = document.createElement('span');
+      span.innerHTML = html;
+      tn.replaceWith(...span.childNodes);
+    });
+  }
+  function linkifyTab() {
+    const main = document.getElementById('bv-main');
+    if (!main) return;
+    if (BV.tab === 'dets' || BV.tab === 'strats' || BV.tab === 'rules') linkifyRoot(main);
+  }
+  const _render = BV.render.bind(BV);
+  BV.render = function () { const r = _render(); try { linkifyTab(); } catch (e) { console.error(e); } return r; };
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button.bv-kl');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.dataset.g) openGlossary(b.dataset.g);
+    else if (b.dataset.u) BV.sheet(b.dataset.u);
+  }, true);
+
+  window.BV1212 = { linkText, NEW_GLOSS, terms: () => { buildTerms(); return TERMS; } };
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
 

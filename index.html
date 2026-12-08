@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.8・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.9・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.8・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.9・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -8464,6 +8464,66 @@ const BV128_TAU = {
   `;
   const st = document.getElementById('bv-style');
   if (st) st.textContent += css;
+  if (BV.mounted && BV.mode() === 'browse') BV.render();
+})();
+
+// ==========================================
+// v12.9：底部「⚔ 確認軍表・開始戰鬥」列不再蓋住卡片（日常檢視改為內部捲動區，底部列排在捲動區下方）＋歐克官方 GW 商品照片
+// ==========================================
+(() => {
+  // ---------- 1. 版面：#bv-root 變成直向 flex；上列／橫幅／分頁／內容放進 #bv-scroll 捲動；.bv-foot 在捲動區之外 ----------
+  const root = document.getElementById('bv-root');
+  if (root && !document.getElementById('bv-scroll')) {
+    const foot = root.querySelector(':scope > .bv-foot');
+    const sc = document.createElement('div'); sc.id = 'bv-scroll';
+    [...root.children].forEach(ch => { if (ch !== foot && ch.id !== 'bv-drawer') sc.appendChild(ch); });
+    root.insertBefore(sc, foot || null);
+  }
+  const scrollEl = () => document.getElementById('bv-scroll');
+  const resetScroll = () => { const sc = scrollEl(); if (sc) sc.scrollTop = 0; };
+  const _go = BV.go.bind(BV);
+  BV.go = function (t) { const r = _go(t); resetScroll(); return r; };
+  const _setMode = BV.setMode.bind(BV);
+  BV.setMode = function (m, quiet) { const r = _setMode(m, quiet); if (m === 'browse') resetScroll(); return r; };
+
+  // ---------- 2. 歐克官方商品照片（來源見 build129/orks_gw_map.json；圖片與商品頁皆以 curl -I 核實） ----------
+  Object.assign(BV128.prod.orks, {
+    warboss: { img: '99120103141_OrksWarboss01.jpg', slug: 'orks-warboss-2026' },
+    warboss_mega: { img: '99120103105_WarbossinMegaArmourLead.jpg', slug: 'ork-warboss-in-mega-armour-2022' },
+    ghaz: { img: '99120103079_ThrakaLead.jpg', slug: 'Ghazghkull-Thraka-2020' },
+    beastboss: { img: '99120103078_BeastbossLead.jpg', slug: 'orks-beastboss-2021' },
+    bigmek_mega: { img: '99120103035_BigMekMega01.jpg', slug: 'Big-Mek-in-Mega-Armour' },
+    weirdboy: { img: '99120103133_OrksWeirdboy01.jpg', slug: 'orks-weirdboy-2026' },
+    painboy: { img: '99120103137_OrksArmageddonKommandKrew01.jpg', slug: 'orks-armageddon-kommand-krew-2026', box: 'Armageddon Kommand Krew（含痛苦小子＋格洛特助手、大頭目、旗幟頭目；舊版單獨盒裝 Ork-Painboy-2018 已從官方商店下架）' },
+    mek: { img: '99120103140_OrksMek01.jpg', slug: 'orks-mek-2026' },
+    boyz: { img: '99120103136_OrksBoyz01.jpg', slug: 'orks-boyz-2026' },
+    beast_snagga: { img: '99120103073_ORKSnaggaBoyzLead.jpg', slug: 'orks-beast-snagga-boyz-2021' },
+    gretchin: { img: '99120103053_OrkGretchin01.jpg', slug: 'Ork-Gretchin-2018' },
+    meganobz: { img: '99120103089_OrkMeganobzLead.jpg', slug: 'Meganobz' },
+    kommandos: { img: '99120103127_KT2Group2.jpg', slug: 'orks-kommandos-2025' },
+    tankbustas: { img: '99120103123_ENGKTBrutalCunning3.jpg', slug: 'kill-team-wrecka-krew-2025', box: 'Kill Team: Wrecka Krew（可組成坦克殺手或破壞小子）' },
+    stormboyz: { img: '99120103056_Stormboyz01.jpg', slug: 'Ork-Stormboyz-2018' },
+    squighogs: { img: '60010103001_BeastsnaggaHogzGroup2.jpg', slug: 'orks-squighog-boyz-2021' },
+    deff_dread: { img: '99120103023_DeffDreadNEW01.jpg', slug: 'Ork-Deff-Dread' },
+    battlewagon: { img: '99120103084_BattlewagonLead.jpg', slug: 'orks-battlewagon-2021' },
+    trukk: { img: '99120103139_OrksTrukk01.jpg', slug: 'orks-trukk-2026' },
+    mek_gunz: { img: '99120103029_OrkBubbleChukka01.jpg', slug: 'Mek-Gunz-Bubblechukka', box: '機械砲：泡泡槍（Mek Gunz: Bubblechukka）；官方商店另有碎擊砲、自製巨型加農砲、牽引砲版本' }
+  });
+
+  // ---------- CSS ----------
+  const css = `
+    html:has(body.mode-browse) { height: 100%; overflow: hidden; }
+    body.mode-browse { height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: 0; }
+    body.mode-browse #bv-root { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-bottom: 0; overflow: hidden; }
+    body.mode-battle #bv-root { display: none !important; }
+    #bv-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+    body.mode-browse .bv-foot { position: relative; left: auto; right: auto; bottom: auto; flex: 0 0 auto; }
+    #bv-sheet .modal-card { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    #bv-confirm .modal-card { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  `;
+  const st = document.getElementById('bv-style');
+  if (st) st.textContent += css;
+  else { const s = document.createElement('style'); s.id = 'bv129-style'; s.textContent = css; document.head.appendChild(s); }
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
 

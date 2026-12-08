@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.12・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.13・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.12・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.13・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -8922,6 +8922,171 @@ const BV128_TAU = {
   window.BV1212 = { linkText, NEW_GLOSS, terms: () => { buildTerms(); return TERMS; } };
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
+
+// ==========================================
+// v12.13：① 單位照片統一為正面照 ② Android 返回鍵／手勢：回到上一個畫面（History API）
+// ==========================================
+// ---------- ① 正面照片 ----------
+(function () {
+  const SWAP = {
+    dg: {
+      blightlords: '99120102074_DeathGuardBlightLordTerminators11.jpg', // 原 01：5 人合照
+      deathshroud: '99120102073_DeathshroudBodyguard08.jpg',            // 原 01：3 人合照
+      spawn: '99120201050_ChaosSpawn03.jpg'                             // 原 01：兩個模特堆疊
+    },
+    orks: {
+      bigmek_mega: '99120103035_BigMekMega02.jpg',                      // 原 01：合照
+      squighogs: '99120103076_ORKSquighogBoyzNobLead.jpg'               // 原 BeastsnaggaHogzGroup2：4 人合照
+    },
+    tau: {
+      t_coldstar: '99120113037_TauEmpireCommanderColdStar02.jpg',       // 原 01：側面
+      razorshark: '99120113029_RazorsharkFighter02.jpg',                // 原 01：斜上俯視
+      sunshark: '99120113029_SunsharkBomber02.jpg'                      // 原 01：斜上俯視
+    }
+  };
+  try {
+    for (const f in SWAP) { const p = BV128.prod[f] || {}; for (const k in SWAP[f]) if (p[k]) p[k].img = SWAP[f][k]; }
+  } catch (e) { console.error(e); }
+  // 初次繪製在本模組之前完成，換圖後需重繪資料卡格狀清單
+  try { if (BV.mounted && BV.mode() === 'browse') BV.render(); } catch (e) { console.error(e); }
+})();
+
+// ---------- ② 返回鍵（History API） ----------
+// 畫面變化（開啟／關閉浮層、換分頁、換模式）由 MutationObserver 在畫面更新後偵測並和上一個畫面比較：
+//   ・浮層變多、換到新的分頁／模式 → pushState 新增一筆
+//   ・用畫面內的 ✕／背景關閉浮層、或用按鈕回到先前的畫面 → 退回我們推入的那一筆（history.go(-n)）
+//   ・開啟選單後從選單換分頁、確認視窗後開始戰鬥 → 以 replaceState 取代浮層那一筆（返回不會重新打開選單／確認視窗）
+// 系統返回鍵觸發 popstate → 還原該筆紀錄的畫面：先關最上層浮層，再回到上一個分頁／模式。
+// 最初的那筆紀錄代表根畫面（日常檢視・資料卡分頁、沒有浮層）；在根畫面按返回才會離開 App。
+// 只寫 history.state，不改網址，所以 ?f= 與 ?mode= 不受影響。戰鬥狀態本來就會保存，返回只切換畫面。
+const NH = {
+  TAG: 'nh1213',
+  ROOT: { mode: 'browse', tab: 'units', ov: [] },
+  views: [],           // views[d]：距離最初紀錄 d 步的畫面
+  depth: 0,
+  prev: null,
+  restoring: false,
+  pending: 0,          // 我們自己呼叫 history.go 所產生、尚未處理的 popstate 數
+  scheduled: false,
+  supported: !!(window.history && history.pushState && window.MutationObserver),
+  overlays() {
+    const out = [];
+    document.querySelectorAll('.modal-backdrop.open, .bv-drawer.open, .home-overlay.open').forEach(el => {
+      if (!el.id) return;
+      let z = parseInt(getComputedStyle(el).zIndex, 10); if (isNaN(z)) z = 0;
+      out.push({ id: el.id, z, i: out.length });
+    });
+    out.sort((a, b) => a.z - b.z || a.i - b.i);
+    return out.map(o => o.id);
+  },
+  snap() {
+    let mode = 'battle';
+    try { mode = BV.mode() === 'battle' ? 'battle' : 'browse'; } catch (_) {}
+    return { mode, tab: BV.tab, ov: NH.overlays() };
+  },
+  key(s) { return s ? s.mode + '|' + s.tab + '|' + s.ov.join(',') : ''; },
+  isSubseq(a, b) { // a 是 b 的子序列
+    let i = 0; for (const x of b) if (i < a.length && a[i] === x) i++; return i === a.length;
+  },
+  st(d, view) { return { [NH.TAG]: 1, d, view }; },
+  schedule(now) {
+    if (!NH.supported || NH.restoring) return;
+    if (now === true) { NH.scheduled = false; NH.sync(); return; }
+    NH.scheduled = true;
+    setTimeout(() => { NH.scheduled = false; NH.sync(); }, 0);
+  },
+  sync() {
+    if (!NH.supported || NH.restoring) return;
+    const B = NH.snap(), A = NH.prev;
+    if (!A || NH.key(A) === NH.key(B)) { NH.prev = B; return; }
+    NH.prev = B;
+    const d = NH.depth;
+    // 1) 回到先前的畫面（例如用 ✕ 關閉浮層）→ 退回那一筆
+    for (let j = d - 1; j >= 0; j--) {
+      if (NH.key(NH.views[j]) === NH.key(B)) {
+        const n = d - j;
+        NH.depth = j;
+        NH.pending += 1;
+        history.go(-n);
+        return;
+      }
+    }
+    // 2) 浮層關閉的同時換了分頁／模式，且關掉的是目前這筆的浮層 → 取代目前這筆
+    const closed = A.ov.filter(id => !B.ov.includes(id));
+    const opened = B.ov.filter(id => !A.ov.includes(id));
+    if (d > 0 && closed.length && !opened.length && NH.isSubseq(B.ov, A.ov) && (A.tab !== B.tab || A.mode !== B.mode)) {
+      NH.views[d] = B;
+      history.replaceState(NH.st(d, B), '', location.href);
+      return;
+    }
+    // 3) 往前
+    NH.depth = d + 1;
+    NH.views.length = d + 1;
+    NH.views[d + 1] = B;
+    history.pushState(NH.st(d + 1, B), '', location.href);
+  },
+  closeOverlay(id) {
+    const el = document.getElementById(id); if (!el) return;
+    if (id === 'bv-drawer') { try { BV.drawer(false); } catch (_) { el.classList.remove('open'); } return; }
+    if (id === 'home-overlay') { try { if (!ACTIVE_FACTION) return; } catch (_) {} }
+    el.classList.remove('open');
+  },
+  apply(T) {
+    if (!T) return;
+    NH.restoring = true;
+    try {
+      NH.overlays().reverse().forEach(id => { if (!T.ov.includes(id)) NH.closeOverlay(id); });
+      let m = 'browse'; try { m = BV.mode(); } catch (_) {}
+      if (m !== T.mode) { try { BV.setMode(T.mode, true); } catch (_) {} }
+      if (BV.tab !== T.tab) {
+        BV.tab = T.tab;
+        try { if (BV.mode() === 'browse') BV.render(); } catch (_) {}
+      }
+      T.ov.forEach(id => { const el = document.getElementById(id); if (el && !el.classList.contains('open')) el.classList.add('open'); });
+    } catch (e) { console.error(e); }
+    finally { NH.restoring = false; NH.prev = NH.snap(); }
+  },
+  onPop(e) {
+    const st = e.state;
+    if (NH.pending > 0) {
+      NH.pending -= 1;
+      if (st && st[NH.TAG]) NH.depth = st.d | 0;
+      NH.prev = NH.snap();
+      return;
+    }
+    if (st && st[NH.TAG]) {
+      NH.depth = st.d | 0;
+      NH.apply(st.view || NH.ROOT);
+    } else {
+      // 不是我們的紀錄（例如從外部網站連進來的前一頁）：不攔截
+      NH.depth = 0;
+    }
+  },
+  init() {
+    if (!NH.supported) return;
+    const cur = NH.snap();
+    const old = history.state && typeof history.state === 'object' ? history.state : {};
+    NH.views = [NH.ROOT];
+    if (NH.key(cur) === NH.key(NH.ROOT)) {
+      history.replaceState(Object.assign({}, old, NH.st(0, NH.ROOT)), '', location.href);
+      NH.depth = 0;
+    } else {
+      history.replaceState(Object.assign({}, old, NH.st(0, NH.ROOT)), '', location.href);
+      NH.depth = 1; NH.views[1] = cur;
+      history.pushState(NH.st(1, cur), '', location.href);
+    }
+    NH.prev = cur;
+    window.addEventListener('popstate', NH.onPop);
+    NH.mo = new MutationObserver(() => NH.schedule());
+    NH.mo.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
+    // BV.go／BV.setMode 不一定改 class，另外包一層以確保偵測
+    ['go', 'setMode', 'drawer'].forEach(fn => {
+      const o = BV[fn]; if (typeof o !== 'function') return;
+      BV[fn] = function () { const r = o.apply(this, arguments); NH.schedule(true); return r; };
+    });
+  }
+};
+NH.init();
 
 </script>
 

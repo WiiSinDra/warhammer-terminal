@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.7・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.8・更新 2026-12-08<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.7・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.8・更新 2026-12-08<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -8118,6 +8118,354 @@ document.body.classList.add(BV.initialMode() === 'battle' ? 'mode-battle' : 'mod
 state.mode = BV.mode();
 try { localStorage.setItem(BV_MODE_KEY, state.mode); } catch (_) {}
 BV.render();
+
+// ==========================================
+// v12.8：資料卡排版修正、官方 GW 商品照片、資料卡以「單一資料表」列出（鈦核心聯合單位拆分）、詳細頁摘要去重
+// 照片：執行時從 Games Workshop 官方網址載入（hotlink、lazy、no-referrer），不存入 repo；載入失敗或離線時顯示原本的陣營徽章。
+// ==========================================
+const BV128 = {
+  IMG: 'https://www.warhammer.com/app/resources/catalog/product/920x950/',
+  SHOP: 'https://www.warhammer.com/en-GB/shop/',
+  // img：官方商品圖檔名；slug：官方商品頁；box：這盒裝的內容（多單位合售時說明）；note：沒有單獨盒裝時的說明
+  prod: {
+    dg: {
+      typhus: { img: '99120102076_DeathGuardTyphus01.jpg', slug: 'Death-Guard-Typhus-2020' },
+      dg_lord: { img: '99120102192_CSMLordPowerArmour1.jpg', slug: 'chaos-space-marines-chaos-lord-2024', box: '混沌星際戰士：混沌領主（通用款，漆成死亡守衛配色使用）' },
+      lord_virulence: { img: '99120102117_DGLordofVirulenceLead.jpg', slug: 'Death-Guard-Lord-of-Virulence-2020' },
+      lord_contagion: { img: '99120102150_LordFelthiusCohortLead.jpg', slug: 'Lord-Felthius-And-The-Tainted-Cohort-2021', box: '傳染領主＋枯萎領主終結者 ×3（Lord of Contagion and Blightlord Terminators）' },
+      lord_poxes: { img: '99120102198_ChaosSpaceMarineDeathGuardLordofPoxes1.jpg', slug: 'death-guard-lord-of-poxes-2025' },
+      plaguecaster: { img: '99120102114_DGChosenofMortarionLead.jpg', slug: 'Death-Guard-Chosen-Of-Mortarion-2020', box: '惡毒瘟疫術士＋毒瘴報喪者＋瘟疫戰士冠軍（Malignant Plaguecaster, Noxious Blightbringer, and Plague Marine Champion）' },
+      blightbringer: { img: '99120102114_DGChosenofMortarionLead.jpg', slug: 'Death-Guard-Chosen-Of-Mortarion-2020', box: '惡毒瘟疫術士＋毒瘴報喪者＋瘟疫戰士冠軍（Malignant Plaguecaster, Noxious Blightbringer, and Plague Marine Champion）' },
+      putrifier: { img: '99070102005_BiologusPutrifier01.jpg', slug: 'Death-Guard-Biologus-Putrifier-2020' },
+      blightspawn: { img: '99070102002_DeathGuardFoulBlightSpawn01.jpg', slug: 'Death-Guard-Foul-Blightspawn-2020' },
+      daemon_prince: { img: '99120201130_S2DDaemonPrince01.jpg', slug: 'slaves-to-darkness-daemon-prince-2023', box: '惡魔親王（Daemon Prince，可組成納垢惡魔親王）' },
+      mortarion: { img: '99120102072_DaemonPrimarchMortarion01.jpg', slug: 'Death-Guard-Daemon-Primarch-Mortarion-2020' },
+      plague_marines: { img: '99120102078_PlagueMarines01.jpg', slug: 'Death-Guard-Plague-Marines-2020' },
+      poxwalkers: { img: '99120102115_CSMDGPoxwalkersFeature1.jpg', slug: 'Death-Guard-Poxwalkers-2021' },
+      blightlords: { img: '99120102074_DeathGuardBlightLordTerminators01.jpg', slug: 'Death-Guard-Blightlord-Terminators-2020' },
+      deathshroud: { img: '99120102073_DeathshroudBodyguard01.jpg', slug: 'Death-Guard-Deathshroud-Bodyguard-2020' },
+      crawler: { img: '99120102075_Crawler01.jpg', slug: 'Death-Guard-Plagueburst-Crawler-2020' },
+      bloat_drone: { img: '99120102077_BloatDrone01.jpg', slug: 'Death-Guard-Foetid-Bloat-drone-2020' },
+      bloat_drone_hbl: { img: '99120102077_BloatDrone01.jpg', slug: 'Death-Guard-Foetid-Bloat-drone-2020', box: '腐臭膨脹無人機（同一盒可組重型枯萎發射器版本）' },
+      blight_hauler: { img: '99120102080_ETBDeathGuardBlighthauler01.jpg', slug: 'Etb-Death-Guard-Myphitic-Blight-hauler-2020' },
+      rhino: { img: '99120102092_CSMRhino01.jpg', slug: 'Chaos-Space-Marine-Rhino-2019' },
+      spawn: { img: '99120201050_ChaosSpawn01.jpg', slug: 'Chaos-Spawn-2016' }
+    },
+    orks: {}, tau: {}
+  },
+  // 沒有單獨官方盒裝／無法確認的單位
+  noProd: {
+    dg: { cultists: { t: '待確認', d: '找不到目前在官方商店單獨販售的死亡守衛邪教徒盒裝。' } },
+    orks: {}, tau: {}
+  },
+  prodOf(key) { return ((BV128.prod[FID] || {})[key]) || null; },
+  noProdOf(key) { return ((BV128.noProd[FID] || {})[key]) || null; },
+  imgUrl(p) { return BV128.IMG + p.img; },
+  pageUrl(p) { return BV128.SHOP + p.slug; },
+  photo(key, cls) {
+    const p = BV128.prodOf(key);
+    if (!p || !p.img) return '';
+    return `<img class="bv-photo ${cls || ''}" src="${BV128.imgUrl(p)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()">`;
+  },
+  prodBox(key) {
+    const p = BV128.prodOf(key), np = BV128.noProdOf(key);
+    if (p && p.img) {
+      return `<div class="bv-prod">${p.box ? `<div class="bv-prod-b">盒裝：${esc(p.box)}</div>` : ''}<a class="bv-prod-a" href="${BV128.pageUrl(p)}" target="_blank" rel="noopener noreferrer">🛒 官方商品頁 ↗</a></div>`;
+    }
+    if (np) return `<div class="bv-prod"><div class="bv-prod-t">🛒 官方商品：${esc(np.t)}</div><div class="bv-prod-b">${esc(np.d)}</div>${np.slug ? `<a class="bv-prod-a" href="${BV128.SHOP + np.slug}" target="_blank" rel="noopener noreferrer">🛒 ${esc(np.link || '相關官方商品頁')} ↗</a>` : ''}</div>`;
+    return '';  // 沒有已核實的官方商品頁：不顯示商品框（避免每張卡都出現「待確認」）
+  },
+  // ---------- 分數：拆成小標籤（依「・」分段；「（前 N 隊）／」也拆開），不超出卡片 ----------
+  ptsChips(pts) {
+    const s = String(pts == null ? '' : pts);
+    const parts = s.split('・').flatMap(x => x.split(/(?<=）)／/)).map(x => x.trim()).filter(Boolean);
+    return parts.map(x => `<span class="bv-ptsc">${esc(x)} <small>分</small></span>`).join('');
+  },
+  // ---------- 摘要去重：只留下關鍵字／編制 ----------
+  summaryParts(sub) {
+    // 數值片段：M/T/Sv/W/Ld/OC、"T4／3+／5++"、"韌性 9／護甲 3+／特保 4+"、FNP
+    const statTok = /^(?:[MT]\s*\S+|(?:Sv|W|Ld|OC)\s*\d+\+?(?:×\d+)?|\d\+\+?|—|(?:韌性|護甲|特保|不覺疼痛|FNP|命中)\s*(?:\d+\+?|—))$/i;
+    return String(sub || '').split('・').map(x => x.trim()).filter(Boolean).filter(seg => {
+      if (/^可帶領/.test(seg)) return false;
+      if (/領袖/.test(seg) && /可帶領/.test(seg)) return false;
+      if (/^(?:特保|FNP|不覺疼痛)\s*\d\+?$/i.test(seg) || /^致命傷\s*\d\+\s*忽略痛苦$/.test(seg)) return false;
+      const toks = seg.replace(/（[^）]*）/g, '').split(/[\s／]+/).filter(Boolean);
+      // 拆開後若有「韌性」「護甲」等標籤，後面的數字要併回標籤
+      const merged = [];
+      for (let i = 0; i < toks.length; i++) {
+        if (/^(?:韌性|護甲|特保|不覺疼痛|FNP|命中)$/i.test(toks[i]) && i + 1 < toks.length && /^(?:\d+\+?|—)$/.test(toks[i + 1])) { merged.push(toks[i] + ' ' + toks[i + 1]); i++; }
+        else merged.push(toks[i]);
+      }
+      if (merged.length && merged.every(t => statTok.test(t)) && merged.some(t => /\d|—/.test(t))) return false;
+      return true;
+    });
+  },
+  summaryHtml(s) {
+    const parts = BV128.summaryParts(s.sub);
+    return parts.length ? `<div class="bv-comp">編制／關鍵字：${esc(parts.join('・'))}</div>` : '';
+  }
+};
+
+// ---------- 鈦：核心聯合單位 → 單一資料表（只影響日常檢視的「資料卡」；建軍、戰鬥模式照舊） ----------
+// 數值、武器、能力、關鍵字來源：Wahapedia 第 11 版資料表（經 wh-rules.ru 第 11 版資料表頁核對，2026-12-08）
+const BV128_TAU = {
+  order: ['shadowsun', 'darkstrider', 'farsight', 'twin_lance', 'longstrike', 't_fireblade', 'ethereal', 'firesight', 't_enforcer', 't_coldstar',
+    't_breacher', 'strike', 'devilfish', 'pathfinders', 'stealth', 'vespid', 'broadside', 't_fireknife', 't_starscythe', 'sunforge', 'ghostkeel', 'riptide', 'hazard',
+    'piranha', 'hammerhead', 'skyray', 'remora', 'razorshark', 'sunshark', 'stormsurge'],
+  noFly: ['darkstrider', 'firesight', 'ethereal', 'strike'],
+  stats: {
+    shadowsun: { M: '10"', T: 4, Sv: '3+', W: 6, Ld: '6+', OC: 1, inv: '5+' },
+    darkstrider: { M: '7"', T: 3, Sv: '4+', W: 3, Ld: '7+', OC: 1 },
+    farsight: { M: '10"', T: 5, Sv: '2+', W: 8, Ld: '6+', OC: 2, inv: '4+' },
+    twin_lance: { M: '10"', T: 6, Sv: '2+', W: 8, Ld: '6+', OC: 2, inv: '4+' },
+    longstrike: { M: '10"', T: 10, Sv: '3+', W: 14, Ld: '7+', OC: 3 },
+    ethereal: { M: '6"', T: 3, Sv: '5+', W: 3, Ld: '6+', OC: 1, inv: '5+' },
+    firesight: { M: '6"', T: 3, Sv: '4+', W: 4, Ld: '7+', OC: 3 },
+    strike: { M: '6"', T: 3, Sv: '4+', W: 1, Ld: '7+', OC: 2 },
+    devilfish: { M: '12"', T: 9, Sv: '3+', W: 13, Ld: '7+', OC: 2 },
+    pathfinders: { M: '7"', T: 3, Sv: '4+', W: 1, Ld: '7+', OC: 1 },
+    stealth: { M: '8"', T: 4, Sv: '3+', W: 2, Ld: '7+', OC: 1 },
+    vespid: { M: '12"', T: 4, Sv: '4+', W: 1, Ld: '7+', OC: 1 },
+    broadside: { M: '5"', T: 6, Sv: '2+', W: 8, Ld: '7+', OC: 2 },
+    sunforge: { M: '10"', T: 5, Sv: '3+', W: 4, Ld: '7+', OC: 2, inv: '4+' },
+    ghostkeel: { M: '10"', T: 8, Sv: '2+', W: 12, Ld: '7+', OC: 3 },
+    riptide: { M: '10"', T: 9, Sv: '2+', W: 14, Ld: '7+', OC: 4, inv: '4+' },
+    hazard: { M: '8"', T: 6, Sv: '3+', W: 4, Ld: '7+', OC: 2 },
+    piranha: { M: '14"', T: 7, Sv: '4+', W: 7, Ld: '7+', OC: 2 },
+    hammerhead: { M: '10"', T: 10, Sv: '3+', W: 14, Ld: '7+', OC: 3 },
+    skyray: { M: '10"', T: 10, Sv: '3+', W: 14, Ld: '7+', OC: 3 },
+    remora: { M: '16"', T: 6, Sv: '3+', W: 5, Ld: '7+', OC: 0 },
+    razorshark: { M: '—', T: 10, Sv: '3+', W: 12, Ld: '7+', OC: '—' },
+    sunshark: { M: '—', T: 9, Sv: '3+', W: 12, Ld: '7+', OC: '—' },
+    stormsurge: { M: '8"', T: 11, Sv: '2+', W: 20, Ld: '7+', OC: 6, inv: '4+' }
+  },
+  virt: {
+    t_fireblade: { name: '火刃首領', en: 'Cadre Fireblade', pts: '50', type: 'infantry', isChar: true, sub: '步兵・手榴彈',
+      st: { M: '6"', T: 3, Sv: '4+', W: 3, Ld: '7+', OC: 1 },
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['火刃脈衝步槍', '30"', 1, 3, 5, 0, '2', ['rapid_fire']]],
+      melee: [['近戰武器', 3, 4, 3, 0, '1']],
+      abilities: [['volley_fire', '齊射火力：帶領單位時，該單位模型的遠程武器攻擊次數 +1'], [null, '精準射擊：本模型遠程攻擊造成致命傷時，該攻擊穿甲 -3']] },
+    t_breacher: { name: '攻堅小隊', en: 'Breacher Team', pts: '80', type: 'infantry', bl: true, sub: '10 人・步兵・戰線・手榴彈・標記光束',
+      st: { M: '6"', T: 3, Sv: '4+', W: 1, Ld: '7+', OC: 2 },
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['脈衝爆矢槍', '10"', 2, 3, 6, -1, '1', ['assault']], ['脈衝手槍', '12"', 1, 4, 5, 0, '1', ['pistol']], ['支援砲塔', '30"', 2, 5, 5, 0, '1', ['indirect_fire', 'twin_linked']]],
+      melee: [['近戰武器', 1, 5, 3, 0, '1']],
+      abilities: [['breach_clear', '破陣清場：遠程攻擊目標位於目標標記範圍內時，可重骰造傷'], [null, 'DS8 支援砲塔：移動階段若本單位保持靜止，直到你下個回合開始，隊長裝備支援砲塔']] },
+    t_enforcer: { name: '執法者戰鬥服指揮官', en: 'Commander in Enforcer Battlesuit', pts: '80', type: 'vehicle', isChar: true, fly: true, sub: '戰鬥服・載具・步行者・飛行',
+      st: { M: '8"', T: 5, Sv: '2+', W: 6, Ld: '7+', OC: 2 },
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['空爆破片投射器', '24"', 'D6', 3, 3, 0, '1', ['blast', 'indirect_fire']], ['連發砲', '18"', 4, 3, 5, 0, '1', []],
+        ['循環離子槍（標準）', '18"', 3, 3, 7, -1, '1', [], { oc: { s: 8, ap: -2, d: '2', kws: ['hazardous'] } }], ['融合槍', '12"', 1, 3, 9, -4, 'D6', ['melta']], ['飛彈莢艙', '30"', 2, 3, 7, -1, '2', []], ['電漿步槍', '18"', 1, 3, 8, -3, '3', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
+      melee: [['戰鬥服鐵拳', 3, 4, 5, 0, '1']],
+      abilities: [['enforcer_armour', '執法者指揮官：帶領單位時，對該單位的遠程攻擊穿甲減少 1 點'], ['deep_strike', '深度打擊']] },
+    t_coldstar: { name: '寒星戰鬥服指揮官', en: 'Commander in Coldstar Battlesuit', pts: '95', type: 'vehicle', isChar: true, fly: true, sub: '戰鬥服・載具・步行者・飛行',
+      st: { M: '12"', T: 5, Sv: '3+', W: 6, Ld: '7+', OC: 2 },
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['空爆破片投射器', '24"', 'D6', 3, 3, 0, '1', ['blast', 'indirect_fire']], ['連發砲', '18"', 4, 3, 5, 0, '1', []],
+        ['循環離子槍（標準）', '18"', 3, 3, 7, -1, '1', [], { oc: { s: 8, ap: -2, d: '2', kws: ['hazardous'] } }], ['融合槍', '12"', 1, 3, 9, -4, 'D6', ['melta']], ['高輸出連發砲', '18"', 8, 3, 5, 0, '1', []], ['飛彈莢艙', '30"', 2, 3, 7, -1, '2', []], ['電漿步槍', '18"', 1, 3, 8, -3, '3', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
+      melee: [['戰鬥服鐵拳', 3, 4, 5, 0, '1']],
+      abilities: [['coldstar_commander', '寒星指揮官：帶領單位時，該單位模型移動 12"，遠程武器獲得【突擊】'], ['deep_strike', '深度打擊']] },
+    t_starscythe: { name: '危機星鐮戰鬥服', en: 'Crisis Starscythe Battlesuits', pts: '100（前 2 隊）／110', type: 'vehicle', fly: true, sub: '3 機・載具・戰鬥服・步行者・飛行',
+      st: { M: '10"', T: 5, Sv: '3+', W: 4, Ld: '7+', OC: 2 },
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['連發砲', '18"', 4, 4, 5, 0, '1', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
+      melee: [['戰鬥服鐵拳', 3, 5, 5, 0, '1']],
+      abilities: [['starscythe_rule', '星鐮：遠程攻擊（目標為怪獸或載具除外）穿甲 +1'], [null, '戰鬥服支援系統：撤退的回合仍可射擊']] },
+    t_fireknife: { name: '危機火刃戰鬥服', en: 'Crisis Fireknife Battlesuits', pts: '100（前 2 隊）／110', type: 'vehicle', fly: true, sub: '3 機・載具・戰鬥服・步行者・飛行',
+      st: { M: '10"', T: 5, Sv: '3+', W: 4, Ld: '7+', OC: 2 },
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['飛彈莢艙', '30"', 2, 4, 7, -1, '2', []], ['電漿步槍', '18"', 1, 4, 8, -3, '3', []]],
+      melee: [['戰鬥服鐵拳', 3, 5, 5, 0, '1']],
+      abilities: [['fireknife_rule', '火刃：遠程攻擊可重骰命中 1；目標為滿編單位時可改為重骰命中'], ['wss', '武器支援系統：遠程攻擊可無視命中骰修正']] }
+  },
+  // 領袖 → 可帶領（Wahapedia 第 11 版 LEADER 欄）
+  leads: {
+    t_fireblade: { r: 'leader', to: ['t_breacher', 'strike'] },
+    ethereal: { r: 'leader', to: ['t_breacher', 'strike'] },
+    darkstrider: { r: 'leader', to: ['pathfinders'] },
+    farsight: { r: 'leader', to: ['t_fireknife', 't_starscythe', 'sunforge'] },
+    t_enforcer: { r: 'leader', to: ['t_fireknife', 't_starscythe', 'sunforge'] },
+    t_coldstar: { r: 'leader', to: ['t_fireknife', 't_starscythe', 'sunforge'] }
+  },
+  corePresent(id) { return UNITS_DEF.some(u => u.id === id && !u.isExtra); },
+  extraCount(k) { return (state.loadout.extras || []).filter(x => x === k).length; },
+  inList(key) {
+    const lo = state.loadout, b = lo.breachers || {}, st = lo.starscythe || {}, pf = lo.pathfinders || {};
+    const coreB = BV128_TAU.corePresent('breachers'), coreS = BV128_TAU.corePresent('starscythe');
+    switch (key) {
+      case 't_fireblade': return coreB && b.leader === 'fireblade' ? 1 : 0;
+      case 'ethereal': return BV128_TAU.extraCount('ethereal') + (coreB && b.leader === 'ethereal' ? 1 : 0);
+      case 't_breacher': return coreB && b.squad !== 'strike' ? 1 : 0;
+      case 'strike': return BV128_TAU.extraCount('strike') + (coreB && b.squad === 'strike' ? 1 : 0);
+      case 't_enforcer': return coreS && st.leader === 'enforcer' ? 1 : 0;
+      case 't_coldstar': return coreS && st.leader === 'coldstar' ? 1 : 0;
+      case 'farsight': return BV128_TAU.extraCount('farsight') + (coreS && st.leader === 'farsight' ? 1 : 0);
+      case 't_starscythe': return coreS && !['fireknife', 'sunforge'].includes(st.suitType) ? 1 : 0;
+      case 't_fireknife': return coreS && st.suitType === 'fireknife' ? 1 : 0;
+      case 'sunforge': return BV128_TAU.extraCount('sunforge') + (coreS && st.suitType === 'sunforge' ? 1 : 0);
+      case 'darkstrider': return BV128_TAU.extraCount('darkstrider') + (BV128_TAU.corePresent('pathfinders') && pf.leader === 'darkstrider' ? 1 : 0);
+      case 'pathfinders': return BV128_TAU.corePresent('pathfinders') ? 1 : 0;
+      case 'devilfish': return BV128_TAU.extraCount('devilfish') + (BV128_TAU.corePresent('devilfish') ? 1 : 0);
+      default: return null;
+    }
+  },
+  virtSheet(k) {
+    const v = BV128_TAU.virt[k];
+    const W = w => ({ name: w[0], range: w[1], a: w[2], bs: w[3], s: w[4], ap: w[5], d: w[6], kws: w[7] || [], note: '', oc: (w[8] || {}).oc });
+    const M = w => ({ name: w[0], a: w[1], ws: w[2], s: w[3], ap: w[4], d: w[5], kws: w[6] || [], note: '' });
+    return { key: k, ext: false, virt: true, uid: null, name: v.name, en: v.en, sub: v.sub, pts: v.pts, type: v.type, fly: !!v.fly, lg: !!v.lg, bl: !!v.bl, isChar: !!v.isChar, tags: [],
+      st: { ...v.st }, ranged: v.ranged.map(W), melee: v.melee.map(M), abilities: v.abilities.map(([key, label]) => ({ key, label })), unverified: '' };
+  },
+  sheets() {
+    const cat = BV.catalog().filter(s => !(s.key === 'devilfish' && BV128_TAU.corePresent('devilfish')));
+    const core = UNITS_DEF.filter(u => !u.isExtra && u.id !== 'breachers' && u.id !== 'starscythe').map(u => {
+      const s = BV.fromUnit(u, null, {});
+      if (u.id === 'pathfinders') { s.name = '尋路者小隊'; s.en = s.en || 'Pathfinder Team'; }
+      return s;
+    });
+    const EN = { twin_lance: 'The Twin Lance', devilfish: 'Devilfish', stealth: 'Stealth Battlesuits', broadside: 'Broadside Battlesuits', piranha: 'Piranhas', pathfinders: 'Pathfinder Team' };
+    core.forEach(s => { if (!s.en && EN[s.key]) s.en = EN[s.key]; });
+    const virt = Object.keys(BV128_TAU.virt).map(k => BV128_TAU.virtSheet(k));
+    const all = [...core, ...virt, ...cat];
+    all.forEach(s => { const st = BV128_TAU.stats[s.key]; if (st) s.st = { ...s.st, ...st }; });
+    // catalogUnit 對未設定 fly 的資料庫單位預設為飛行；瀏覽用的「飛行」標籤改依 Wahapedia 第 11 版關鍵字（黑暗行者、火視小隊、以太、突擊小隊皆無 FLY）
+    all.forEach(s => { if (BV128_TAU.noFly.includes(s.key)) s.fly = false; });
+    const idx = k => { const i = BV128_TAU.order.indexOf(k); return i < 0 ? 999 : i; };
+    return all.sort((a, b) => idx(a.key) - idx(b.key));
+  }
+};
+
+// ---------- 套用到 BV ----------
+(() => {
+  const _sheets = BV.sheets.bind(BV), _inList = BV.inList.bind(BV), _rUnits = BV.rUnits.bind(BV), _sheet = BV.sheet.bind(BV);
+  BV.sheets = function () { return IS_TAU ? BV128_TAU.sheets() : _sheets(); };
+  BV.inList = function (s) {
+    if (IS_TAU) { const n = BV128_TAU.inList(s.key); if (n !== null) return n; }
+    return _inList(s);
+  };
+
+  // 卡片：照片 → 名稱（獨佔一行）→ 英文名 → 分數標籤 → 標籤 → 數值
+  BV.rUnits = function () {
+    const chips = document.getElementById('bv-chips'); if (!chips) return;
+    const all = BV.sheets();
+    chips.innerHTML = BV.FILTERS.filter(([k, , f]) => k === 'all' || all.some(f)).map(([k, l]) => `<button class="bv-chip ${BV.filter === k ? 'on' : ''}" data-f="${k}" onclick="BV.filter='${k}'; BV.rUnits()">${l}</button>`).join('');
+    const list = BV.filtered();
+    document.getElementById('bv-count').textContent = `共 ${list.length} 張資料卡${BV.q.trim() ? `（搜尋「${BV.q.trim()}」）` : ''}`;
+    document.getElementById('bv-grid').innerHTML = list.map(s => {
+      const n = BV.inList(s), st = s.st;
+      const tags = [s.isChar ? '角色' : '', s.bl ? '戰線' : '', s.lg ? '傳奇英雄' : '', s.fly ? '飛行' : ''].filter(Boolean);
+      return `<button class="bv-card" data-key="${s.key}" onclick="BV.sheet('${s.key}')"><div class="bv-art"><span class="bv-ph">${FACTION_INFO.badge}</span>${BV128.photo(s.key)}${n ? `<span class="bv-mine">軍表 ×${n}</span>` : ''}</div>
+        <div class="bv-body"><div class="bv-nm"><b>${esc(s.name)}</b></div><div class="bv-en2">${esc(s.en || ' ')}</div>
+        <div class="bv-ptsl">${BV128.ptsChips(s.pts)}</div>
+        ${tags.length ? `<div class="bv-tags">${tags.map(t => `<span class="bv-tag">${t}</span>`).join('')}</div>` : ''}
+        <div class="bv-stats">${[['M', st.M], ['T', st.T], ['Sv', st.Sv], ['W', st.W]].map(([l, v]) => `<span class="bv-stat">${l}<b>${esc(String(v == null ? '—' : v))}</b></span>`).join('')}</div></div></button>`;
+    }).join('') || '<div class="bv-empty" style="grid-column:1/-1;">找不到符合的資料卡，換個關鍵字或篩選試試。</div>';
+  };
+
+  // 領袖關係（瀏覽用）：鈦使用 Wahapedia 第 11 版的單一資料表對應；其他陣營沿用 ATT_LEADERS
+  BV.leadMap = function () {
+    const base = (typeof ATT_LEADERS !== 'undefined' && ATT_LEADERS[FID]) || {};
+    if (!IS_TAU) return base;
+    const m = {};
+    Object.keys(base).forEach(k => { m[k] = { ...base[k], to: [...base[k].to], x: '' }; });
+    Object.keys(BV128_TAU.leads).forEach(k => { m[k] = { ...BV128_TAU.leads[k], to: [...BV128_TAU.leads[k].to] }; });
+    return m;
+  };
+  BV.nameOf = function (k) { const s = BV.sheets().find(x => x.key === k); return s ? s.name : ((UNIT_CATALOG[k] || {}).n || k); };
+
+  // 詳細頁：大照片、官方商品頁、摘要去重
+  BV.sheet = function (key) {
+    const all = BV.sheets();
+    const s = all.find(x => x.key === key);
+    if (!s) {
+      // 建軍頁點到鈦核心聯合單位：列出組成它的單一資料表
+      if (IS_TAU && ['breachers', 'starscythe', 'pathfinders'].includes(key) && UNITS_DEF.some(u => u.id === key)) return BV128.comboSheet(key);
+      return _sheet(key);
+    }
+    const n = BV.inList(s), st = s.st, f = FACTION_INFO;
+    const lm = BV.leadMap();
+    const lead = lm[s.key] || null;
+    const ledBy = Object.keys(lm).filter(l => (lm[l].to || []).includes(s.key)).map(l => BV.nameOf(l));
+    const combo = IS_TAU ? BV128.comboOf(s.key) : null;
+    let h = `<div class="bv-dh"><div class="art"><span class="bv-ph">${f.badge}</span>${BV128.photo(s.key)}</div><div style="min-width:0;"><h2>${esc(s.name)}</h2><div class="en">${esc(s.en)}</div>
+      <span class="bv-ptsl">${BV128.ptsChips(s.pts)}</span>${s.isChar ? '<span class="bv-pill">角色</span>' : ''}${s.bl ? '<span class="bv-pill">戰線</span>' : ''}${s.lg ? '<span class="bv-pill">傳奇英雄</span>' : ''}${n ? `<span class="bv-pill" style="border-color:rgba(34,197,94,.6);color:#86efac">軍表中 ×${n}</span>` : ''}${s.unverified ? '<span class="bv-pill" style="border-color:var(--ochre);color:#fde68a">⚠️ 待確認</span>' : ''}</div></div>`;
+    h += BV128.prodBox(s.key);
+    const addBtn = s.ext ? `<button class="btn-chip accent" onclick="BV.add('${s.key}')">➕ 加入軍表</button>${n ? `<button class="btn-chip" onclick="BV.remove('${s.key}')">－ 移除 1 隊</button>` : ''}` : '';
+    const cfgId = combo ? combo : (s.ext ? `x_${s.key}_1` : s.uid);
+    const cfgBtn = cfgId && UNITS_DEF.some(u => u.id === cfgId) ? `<button class="btn-chip purple" onclick="closeModal('bv-sheet'); openBuilderModal('${cfgId}')">⚙️ 配置武裝${combo && combo !== s.key ? '（' + esc(UNITS_DEF.find(u => u.id === combo).name) + '）' : ''}</button>` : '';
+    h += (addBtn || cfgBtn) ? `<div class="bv-dbtns">${addBtn}${cfgBtn}</div>` : '';
+    h += BV128.summaryHtml(s);
+    h += `<div class="bv-sgrid">${[['移動 M', st.M], ['韌性 T', st.T], ['護甲 Sv', st.Sv], ['耐傷 W', st.W], ['領導 Ld', st.Ld], ['佔點 OC', st.OC]].map(([l, v]) => `<div><small>${l}</small><b>${esc(String(v == null ? '—' : v))}</b></div>`).join('')}</div>`;
+    if (st.inv || st.fnp) h += `<div class="bv-comp">${st.inv ? `特保 ${esc(String(st.inv))}` : ''}${st.inv && st.fnp ? '・' : ''}${st.fnp ? `不覺疼痛 ${esc(String(st.fnp))}` : ''}</div>`;
+    if (lead && ((lead.to || []).length || lead.x)) h += `<div class="bv-call"><b>可帶領單位（${lead.r === 'support' ? '支援' : '領袖'}）</b>${esc((lead.to || []).map(x => BV.nameOf(x)).join('、') || '—')}${lead.x ? `；${esc(lead.x)}` : ''}${lead.m ? '<br>可在已有 1 名領袖時再附屬（同種不可重複）' : ''}</div>`;
+    if (ledBy.length) h += `<div class="bv-call"><b>可被以下角色帶領</b>${esc(ledBy.join('、'))}</div>`;
+    h += BV.wTable(s.ranged, false) + BV.wTable(s.melee, true);
+    if (s.abilities.length) h += `<div class="bv-h3">能力</div>` + s.abilities.map(BV.abHtml).join('');
+    document.getElementById('bv-sheet-title').textContent = '📄 資料卡';
+    document.getElementById('bv-sheet-body').innerHTML = h;
+    document.getElementById('bv-sheet').classList.add('open');
+  };
+
+  BV128.comboOf = function (key) {
+    const lo = state.loadout;
+    if (['t_fireblade', 't_breacher'].includes(key)) return 'breachers';
+    if (key === 'ethereal' && (lo.breachers || {}).leader === 'ethereal' && !BV128_TAU.extraCount('ethereal')) return 'breachers';
+    if (key === 'strike' && (lo.breachers || {}).squad === 'strike' && !BV128_TAU.extraCount('strike')) return 'breachers';
+    if (['t_enforcer', 't_coldstar', 't_starscythe', 't_fireknife'].includes(key)) return 'starscythe';
+    if (key === 'farsight' && (lo.starscythe || {}).leader === 'farsight' && !BV128_TAU.extraCount('farsight')) return 'starscythe';
+    if (key === 'sunforge' && (lo.starscythe || {}).suitType === 'sunforge' && !BV128_TAU.extraCount('sunforge')) return 'starscythe';
+    if (key === 'pathfinders') return 'pathfinders';
+    if (key === 'darkstrider' && (lo.pathfinders || {}).leader === 'darkstrider' && !BV128_TAU.extraCount('darkstrider')) return 'pathfinders';
+    if (['devilfish', 'twin_lance', 'broadside', 'stealth', 'piranha'].includes(key)) return key;
+    return null;
+  };
+  BV128.comboParts = function (id) {
+    const lo = state.loadout, out = [];
+    if (id === 'breachers') {
+      const b = lo.breachers || {};
+      if (b.leader === 'fireblade') out.push('t_fireblade'); else if (b.leader === 'ethereal') out.push('ethereal');
+      out.push(b.squad === 'strike' ? 'strike' : 't_breacher');
+    } else if (id === 'starscythe') {
+      const st = lo.starscythe || {};
+      if (st.leader === 'enforcer') out.push('t_enforcer'); else if (st.leader === 'coldstar') out.push('t_coldstar'); else if (st.leader === 'farsight') out.push('farsight');
+      out.push(st.suitType === 'fireknife' ? 't_fireknife' : st.suitType === 'sunforge' ? 'sunforge' : 't_starscythe');
+    } else if (id === 'pathfinders') {
+      if ((lo.pathfinders || {}).leader === 'darkstrider') out.push('darkstrider');
+      out.push('pathfinders');
+    }
+    return out;
+  };
+  BV128.comboSheet = function (id) {
+    const u = UNITS_DEF.find(x => x.id === id), parts = BV128.comboParts(id);
+    const h = `<div class="bv-comp">「${esc(u.name)}」是軍表中的聯合單位（戰鬥模式照舊以一個單位計算）。它由以下資料表組成：</div>`
+      + parts.map(k => { const s = BV.sheets().find(x => x.key === k); return `<button class="bv-row" onclick="BV.sheet('${k}')"><div class="n"><b>📄 ${esc(s ? s.name : k)}</b><small>${esc(s ? s.en : '')}</small></div><span class="bv-pts">查看 ›</span></button>`; }).join('')
+      + `<div class="bv-dbtns"><button class="btn-chip purple" onclick="closeModal('bv-sheet'); openBuilderModal('${id}')">⚙️ 配置武裝</button></div>`;
+    document.getElementById('bv-sheet-title').textContent = '📄 資料卡';
+    document.getElementById('bv-sheet-body').innerHTML = h;
+    document.getElementById('bv-sheet').classList.add('open');
+  };
+
+  // ---------- CSS ----------
+  const css = `
+    .bv-art { aspect-ratio: 1 / 1; background: linear-gradient(160deg, var(--panel-2), #0e1622); overflow: hidden; }
+    .bv-art .bv-ph { font-size: 34px; font-weight: 900; color: var(--fac); opacity: .55; }
+    .bv-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; opacity: 0; transition: opacity .2s; }
+    .bv-photo.ok { opacity: 1; }
+    .bv-dh .art { position: relative; width: 140px; height: 140px; overflow: hidden; }
+    .bv-dh .art .bv-ph { font-size: 44px; font-weight: 900; color: var(--fac); opacity: .55; }
+    @media (max-width: 379px) { .bv-dh .art { width: 112px; height: 112px; } }
+    .bv-body { min-width: 0; }
+    .bv-nm { display: block; }
+    .bv-nm b { display: block; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; word-break: normal; }
+    .bv-en2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
+    .bv-ptsl { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .bv-ptsc { display: inline-block; max-width: 100%; font-size: 12px; font-weight: 800; color: #86efac; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.4); border-radius: 6px; padding: 1px 6px; line-height: 1.45; overflow-wrap: anywhere; }
+    .bv-ptsc small { font-size: 10px; font-weight: 600; color: #bbf7d0; }
+    .bv-dh .bv-ptsl { display: inline-flex; margin: 0 4px 4px 0; vertical-align: top; }
+    .bv-prod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--border); margin: 4px 0 10px; font-size: 12.5px; }
+    .bv-prod-t { font-weight: 800; color: var(--text); }
+    .bv-prod-b { color: var(--muted); flex: 1 1 100%; line-height: 1.5; }
+    .bv-prod-a { display: inline-block; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--fac); color: var(--fac); font-weight: 800; text-decoration: none; }
+  `;
+  const st = document.getElementById('bv-style');
+  if (st) st.textContent += css;
+  if (BV.mounted && BV.mode() === 'browse') BV.render();
+})();
 
 </script>
 

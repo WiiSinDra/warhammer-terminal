@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.13・更新 2026-12-08<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.14・更新 2026-12-09<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.13・更新 2026-12-08<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.14・更新 2026-12-09<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -882,8 +882,8 @@ const { W, M } = packTools(DSW_DG);
 const PM = 'Plague-Marines';
 const U = {
   typhus: { n: '泰風斯', en: 'Typhus', role: '史詩英雄・角色・靈能者・終結者', t: 'infantry', char: true, lg: true, tags: ['terminator', 'psyker'],
-    st: { M: '5"', T: 7, Sv: '2+', W: 6, Ld: '6+', OC: 1, inv: '4+' }, cost: { first: 90 }, leads: '枯萎領主終結者／死亡裹屍布終結者／行屍',
-    ab: ['深度打擊', '毀滅者蜂巢：帶領時，近戰攻擊此單位命中 -1', '食者瘟疫（靈能）：射擊階段選 18" 內可見敵 1 隊擲 D6：1＝自身 D3 致命傷；2–5＝敵 D6；6＝敵 D3+3'],
+    st: { M: '5"', T: 7, Sv: '2+', W: 6, Ld: '6+', OC: 1, inv: '4+' }, cost: { first: 105 }, leads: '枯萎領主終結者／死亡裹屍布終結者／行屍',
+    ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '深度打擊', '毀滅者蜂巢：帶領時，近戰攻擊此單位命中 -1', '食者瘟疫（靈能）：射擊階段選 18" 內可見敵 1 隊擲 D6：1＝自身 D3 致命傷；2–5＝敵 D6；6＝敵 D3+3'],
     m: [M('Typhus', 'Lakrimae – strike', '拉克里瑪（重擊）'), M('Typhus', 'Lakrimae – sweep', '拉克里瑪（橫掃）')] },
   dg_lord: { n: '混沌領主（死亡守衛）', en: 'Death Guard Chaos Lord', role: '角色', t: 'infantry', char: true, tags: [],
     st: { M: '5"', T: 5, Sv: '3+', W: 5, Ld: '6+', OC: 1, inv: '4+' }, cost: { first: 65 }, leads: '瘟疫戰士',
@@ -898,18 +898,18 @@ const U = {
         const out = [L[c.m1] || L.sword]; if ((c.r1 === 'fist' || c.r1 === 'exalted') && c.r1 !== c.m1) out.push(L[c.r1]); return out; } } },
   lord_virulence: { n: '毒疫領主', en: 'Lord of Virulence', role: '角色・終結者', t: 'infantry', char: true, tags: ['terminator'],
     st: { M: '5"', T: 7, Sv: '2+', W: 6, Ld: '6+', OC: 1, inv: '4+' }, cost: { first: 90 }, leads: '枯萎領主終結者／死亡裹屍布終結者',
-    ab: ['深度打擊', '毒疫光環：帶領時，此單位遠程攻擊可重擲造傷', '枯萎轟炸：射擊階段開始選 30" 內可見敵 1 隊，本階段友軍 DG 遠程攻擊它時命中擲 1 可重擲（爆破武器可全重擲）'],
+    ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '深度打擊', '毒疫光環：帶領時，此單位遠程攻擊可重擲造傷', '枯萎轟炸：射擊階段開始選 30" 內可見敵 1 隊，本階段友軍 DG 遠程攻擊它時命中擲 1 可重擲（爆破武器可全重擲）'],
     r: [W('Lord-of-Virulence', 'Twin plague spewer', '雙聯瘟疫噴射器')], m: [M('Lord-of-Virulence', 'Power fist', '動力拳')] },
   lord_contagion: { n: '傳染領主', en: 'Lord of Contagion', role: '角色・終結者', t: 'infantry', char: true, tags: ['terminator'],
     st: { M: '5"', T: 7, Sv: '2+', W: 6, Ld: '6+', OC: 1, inv: '4+' }, cost: { first: 110 }, leads: '枯萎領主終結者／死亡裹屍布終結者',
-    ab: ['深度打擊', '疾病載體：帶領單位時，該單位所有模型的近戰武器獲【持續命中 1】與【長矛】', '不潔韌性：每輪首次被摧毀時，階段結束擲 D6，2+ 以 3 血原地復活（每場 1 次）'],
+    ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '深度打擊', '疾病載體：帶領單位時，該單位所有模型的近戰武器獲【持續命中 1】與【長矛】', '不潔韌性（每場每單位 1 次・v1.7 勘誤）：被摧毀時，於階段結束擲 D6，2+ 以剩 3 血放回戰場（盡量靠近原位、不可處於交戰）'],
     m: [M('Lord-of-Contagion', 'Manreaper – strike', '收割者鐮刀（重擊）'), M('Lord-of-Contagion', 'Manreaper – sweep', '收割者鐮刀（橫掃）')] },
   lord_poxes: { n: '膿瘡領主', en: 'Lord of Poxes', role: '角色', t: 'infantry', char: true, tags: [],
     st: { M: '5"', T: 6, Sv: '3+', W: 5, Ld: '6+', OC: 1, inv: '4+' }, cost: { first: 65 }, leads: '瘟疫戰士',
-    ab: ['膿瘡之賜：自身傳染範圍 +3"', '疾病帷幕：帶領時，只有 18" 內的攻擊模型能以遠程攻擊選此單位為目標'],
+    ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '膿瘡之賜：自身傳染範圍 +3"', '疾病帷幕：帶領時，只有 18" 內的攻擊模型能以遠程攻擊選此單位為目標'],
     r: [W('Lord-of-Poxes', 'Plasma pistol – standard', '電漿手槍', { ocb: 'Plasma pistol – supercharge' })], m: [M('Lord-of-Poxes', 'Great plague blade', '巨型瘟疫之刃')] },
   plaguecaster: { n: '惡毒瘟疫術士', en: 'Malignant Plaguecaster', role: '角色・靈能者', t: 'infantry', char: true, tags: ['psyker', 'plaguecaster'],
-    st: { M: '5"', T: 6, Sv: '3+', W: 4, Ld: '6+', OC: 1 }, cost: { first: 60 }, leads: '瘟疫戰士／行屍',
+    st: { M: '5"', T: 6, Sv: '3+', W: 4, Ld: '6+', OC: 1 }, cost: { first: 75, later: 85, after: 2 }, leads: '瘟疫戰士／行屍',
     ab: ['傳染之禮（靈能）：帶領時，此單位攻擊受折磨目標獲【持續命中 1】', '瘟疫落塵（靈能）：射擊後，被瘟疫之風命中的敵步兵 1 隊移動 -2"，至對手下回合結束'],
     r: [W('Malignant-Plaguecaster', 'Plague Wind – witchfire', '瘟疫之風（巫火）', { ocb: 'Plague Wind – focused witchfire' }), W('Malignant-Plaguecaster', 'Bolt pistol', '爆矢手槍')],
     m: [M('Malignant-Plaguecaster', 'Corrupted staff', '腐化法杖')] },
@@ -922,15 +922,15 @@ const U = {
     ab: ['致盲噴霧：戰鬥階段讓所屬單位獲「先攻」至階段結束（每模型每場 1 次）', '腐臭惡息：敵模型不能在此模型 9" 內開始或結束衝刺移動'],
     r: [W('Foul-Blightspawn', 'Plague sprayer', '瘟疫噴灑器')], m: [M('Foul-Blightspawn', 'Close combat weapon', '近戰武器')] },
   daemon_prince: { n: '納垢惡魔親王', en: 'Daemon Prince of Nurgle', role: '怪獸・角色・惡魔', t: 'monster', char: true, dd: 'D3', tags: ['daemon'],
-    st: { M: '8"', T: 12, Sv: '2+', W: 10, Ld: '6+', OC: 3, inv: '4+' }, cost: { first: 185 },
-    ab: ['致命毀滅 D3', '死亡守衛守護者：3" 內有友軍 DG 步兵時獲「孤狼」', '狂熱戰略家：每輪 1 次，12" 內友軍 DG 單位成為計謀目標時該計謀 -1CP', '瘟疫瘴氣（光環）：6" 內友軍 DG 單位被遠程攻擊時獲掩體效益'],
+    st: { M: '8"', T: 12, Sv: '2+', W: 10, Ld: '6+', OC: 3, inv: '4+' }, cost: { first: 170 },
+    ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '致命毀滅 D3', '死亡守衛守護者：3" 內有友軍 DG 步兵時獲「孤狼」', '戰術領袖（每戰鬥輪全軍 1 次）：以核心計謀指定本單位為目標時，該次 -1CP（v1.7 取代狂熱戰略家）', '瘟疫瘴氣（光環）：6" 內友軍 DG 單位被遠程攻擊時獲掩體效益'],
     r: [W('Daemon-Prince-of-Nurgle', 'Infernal cannon', '地獄砲')], m: [M('Daemon-Prince-of-Nurgle', 'Hellforged weapons – strike', '地獄鍛造武器（重擊）'), M('Daemon-Prince-of-Nurgle', 'Hellforged weapons – sweep', '地獄鍛造武器（橫掃）')] },
   mortarion: { n: '莫塔里安', en: 'Mortarion', role: '史詩英雄・原體・怪獸・飛行・靈能者', t: 'monster', char: true, lg: true, fly: true, dd: 'D6', dmg: 6, tags: ['psyker', 'daemon'],
-    st: { M: '10"', T: 12, Sv: '2+', W: 16, Ld: '5+', OC: 6, inv: '4+', fnp: '5+' }, cost: { first: 375 },
-    ab: ['深度打擊・致命毀滅 D6・受損 1–6 血命中 -1', '死亡守衛之主：每回合可用 1 項「死亡守衛之主」能力（疾病影響／死亡恩賜／激怒報復，點開看說明）', '瘟疫宿主：你的移動階段結束時，6" 內每個敵單位擲 D6（受折磨 +1），3+ 受 D3 致命傷'],
+    st: { M: '10"', T: 12, Sv: '2+', W: 16, Ld: '5+', OC: 6, inv: '4+', fnp: '5+' }, cost: { first: 390 },
+    ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '深度打擊・致命毀滅 D6・受損 1–6 血命中 -1', '死亡守衛之主：每回合可用 1 項「死亡守衛之主」能力（疾病影響／死亡恩賜／激怒報復，點開看說明）', '瘟疫宿主：你的移動階段結束時，6" 內每個敵單位擲 D6（受折磨 +1），3+ 受 D3 致命傷'],
     r: [W('Mortarion', 'Lantern pistol', '提燈手槍'), W('Mortarion', 'Rotwind', '腐風')], m: [M('Mortarion', 'Silence – strike', '寂靜（重擊）'), M('Mortarion', 'Silence – sweep', '寂靜（橫掃）')] },
   plague_marines: { n: '瘟疫戰士', en: 'Plague Marines', role: '戰線', t: 'infantry', bl: true, tags: ['plague_marines'],
-    st: { M: '5"', T: 6, Sv: '3+', W: 2, Ld: '6+', OC: 2 }, sizes: [[5, 90], [7, 125], [10, 175]],
+    st: { M: '5"', T: 6, Sv: '3+', W: 2, Ld: '6+', OC: 2 }, sizes: [[5, 100], [7, 125], [10, 190]],
     ab: ['納垢祝福灌注：射擊後選 1 個被命中的敵單位，直到你下回合開始該單位受折磨'],
     cfg: { def: { champR: 'boltgun', champM: 'knives', blight: 0, spewer: 0, melta: 0, belcher: 0, plasma: 0, bubotic: 0, heavy: 0, icon: false },
       opts: [{ k: 'champR', t: 'radio', label: '👑 冠軍遠程', ch: [{ v: 'boltgun', l: '爆矢槍', s: '預設' }, { v: 'bp', l: '爆矢手槍', s: '' }, { v: 'plasma', l: '電漿槍', s: '' }, { v: 'pp', l: '電漿手槍', s: '' }] },
@@ -953,7 +953,7 @@ const U = {
       m: c => { const champOff = c.champM === 'knives' ? 0 : 1, bub = (c.bubotic || 0) + (c.champM === 'bubotic' ? 1 : 0);
         return [M(PM, 'Plague knives', '瘟疫小刀', RO((c.bubotic || 0) + (c.heavy || 0) + champOff)), bub && M(PM, 'Bubotic weapons', '膿瘡武器', Q(bub)), c.heavy && M(PM, 'Heavy plague weapon', '重型瘟疫武器', Q(c.heavy)), c.champM === 'fist' && M(PM, 'Power fist', '動力拳（冠軍）', Q(1))].filter(Boolean); } } },
   poxwalkers: { n: '行屍', en: 'Poxwalkers', role: '步兵', t: 'infantry', tags: ['poxwalkers'],
-    st: { M: '5"', T: 4, Sv: '7+', W: 1, Ld: '8+', OC: 1, fnp: '5+' }, sizes: [[10, 65], [20, 130]],
+    st: { M: '5"', T: 4, Sv: '7+', W: 1, Ld: '8+', OC: 1, fnp: '5+' }, sizes: [[10, 65], [20, 140]],
     ab: ['滲透・忽略痛苦 5+', '行屍瘟疫詛咒：擊殺非怪獸／載具敵模型後，可讓 1 名陣亡行屍歸隊（泰風斯帶領時，食者瘟疫擊殺也算）'],
     m: [M('Poxwalkers', 'Improvised weapon', '臨時武器')] },
   cultists: { n: '死亡守衛邪教徒', en: 'Death Guard Cultists', role: '步兵', t: 'infantry', tags: [],
@@ -966,7 +966,7 @@ const U = {
         c.stubber && W('Death-Guard-Cultists', 'Heavy stubber', '重機槍', Q(c.stubber)), c.gl && W('Death-Guard-Cultists', 'Grenade launcher – frag', '榴彈（破片）', Q(c.gl)), c.gl && W('Death-Guard-Cultists', 'Grenade launcher – krak', '榴彈（穿甲）', Q(c.gl))].filter(Boolean),
       m: () => [M('Death-Guard-Cultists', 'Brutal assault weapon', '殘暴突擊武器')] } },
   blightlords: { n: '枯萎領主終結者', en: 'Blightlord Terminators', role: '終結者', t: 'infantry', tags: ['terminator'],
-    st: { M: '5"', T: 7, Sv: '2+', W: 3, Ld: '6+', OC: 1, inv: '4+' }, sizes: [[3, 115, 145], [5, 185, 215], [10, 370, 400]], cost: { first: 115, later: 145, after: 2 },
+    st: { M: '5"', T: 7, Sv: '2+', W: 3, Ld: '6+', OC: 1, inv: '4+' }, sizes: [[3, 115, 145], [5, 185, 215], [10, 390, 420]], cost: { first: 115, later: 145, after: 2 },
     ab: ['深度打擊', '灼熱齊射：起始兵力 ≥5 或有角色帶領時，遠程攻擊受折磨目標 S 與 AP 各改善 1'],
     cfg: { def: { combi: 0, flail: 0, blight: 0, reaper: 0, spewer: 0, spewer3: false },
       opts: [{ k: 'combi', t: 'count', label: '組合武器', stat: '每 5 人至多 3', max: c => per(c.size, 5, 3) }, { k: 'flail', t: 'count', label: '腐化連枷（取代組合爆矢＋膿瘡刃）', stat: '每 5 人 1', max: c => per(c.size, 5) },
@@ -1003,12 +1003,12 @@ const U = {
     ab: ['致命毀滅 D3', '爆裂枯萎：你的射擊階段，此模型的攻擊摧毀敵單位時，在移除最後一個模型前擲 D6（該單位受折磨 +1），5+ 則該模型 6" 內每個敵單位受折磨至你下回合開始'],
     r: [W('Foetid-Bloat-drone-with-Heavy-Blight-Launcher', 'Heavy blight launcher', '重型枯萎發射器')], m: [M('Foetid-Bloat-drone-with-Heavy-Blight-Launcher', 'Plague probe', '瘟疫探針')] },
   blight_hauler: { n: '惡臭枯萎運輸者', en: 'Myphitic Blight-hauler', role: '載具・惡魔', t: 'vehicle', dd: 'D3', tags: ['vehicle', 'daemon', 'engine', 'hauler'],
-    st: { M: '10"', T: 9, Sv: '3+', W: 10, Ld: '6+', OC: 3, inv: '5+' }, sizes: [[1, 95], [2, 190]],
+    st: { M: '10"', T: 9, Sv: '3+', W: 10, Ld: '6+', OC: 3, inv: '5+' }, sizes: [[1, 105, 115], [2, 190, 200]], cost: { first: 105, later: 115, after: 2 },
     ab: ['致命毀滅 D3', '坦克獵手：射擊階段攻擊怪獸／載具時命中 +1、造傷 +1'],
     r: [W('Myphitic-Blight-hauler', 'Multi-melta', '多管熔融砲'), W('Myphitic-Blight-hauler', 'Missile launcher – krak', '飛彈（穿甲）'), W('Myphitic-Blight-hauler', 'Missile launcher – frag', '飛彈（破片）'), W('Myphitic-Blight-hauler', 'Bile spurt', '膽汁噴射')],
     m: [M('Myphitic-Blight-hauler', 'Gnashing maw', '咬合巨口')] },
   rhino: { n: '混沌犀牛運輸車', en: 'Chaos Rhino', role: '專用運輸・載具', t: 'vehicle', dt: true, dd: 'D3', tags: ['vehicle', 'transport'],
-    st: { M: '12"', T: 9, Sv: '3+', W: 10, Ld: '6+', OC: 2 }, cost: { first: 75, later: 85, after: 3 },
+    st: { M: '12"', T: 9, Sv: '3+', W: 10, Ld: '6+', OC: 2 }, cost: { first: 85, later: 95, after: 3 },
     ab: ['致命毀滅 D3・射擊甲板 2', '火力支援：射擊後選 1 個被命中敵單位，本回合從本車下車的友軍攻擊它可重擲造傷', '運輸：12 名 DG 步兵（不可載終結者）'],
     cfg: { def: { extra: 'none', havoc: 'none' },
       opts: [{ k: 'extra', t: 'radio', label: '🔫 額外武器', ch: [{ v: 'none', l: '無', s: '' }, { v: 'cb', l: '額外組合爆矢槍', s: '' }, { v: 'combi', l: '組合武器', s: '' }] },
@@ -1030,10 +1030,10 @@ const U = {
     cfg: { def: { cannon: 'hades', exc: 'exc', flamer: 'flamer', hml: 'hml' },
       opts: [{ k: 'cannon', t: 'radio', label: '🔫 主砲位', ch: [{ v: 'hades', l: '哈迪斯戰砲', s: '預設' }, { v: 'ecto', l: '幽質毀滅砲', s: '' }] },
         { k: 'exc', t: 'radio', label: '🔫 側砲位', ch: [{ v: 'exc', l: '2 門折磨加農砲', s: '預設' }, { v: 'magma', l: '2 門熔融切割器', s: '' }] },
-        { k: 'flamer', t: 'radio', label: '🔫 重型災焰噴射器位', ch: [{ v: 'flamer', l: '重型災焰噴射器', s: '預設' }, { v: 'lasc', l: '哈迪斯雷射砲', s: '+15 分' }, { v: 'hra', l: '重型收割者自動砲', s: '+15 分' }, { v: 'escourge', l: '電擊鞭（近戰・全車限 1）', s: '' }] },
-        { k: 'hml', t: 'radio', label: '🚀 重型飛彈位', ch: [{ v: 'hml', l: '重型飛彈發射器', s: '預設' }, { v: 'lasc', l: '哈迪斯雷射砲', s: '+15 分' }, { v: 'hra', l: '重型收割者自動砲', s: '+15 分' }, { v: 'escourge', l: '電擊鞭（近戰・全車限 1）', s: '' }] }],
+        { k: 'flamer', t: 'radio', label: '🔫 重型災焰噴射器位', ch: [{ v: 'flamer', l: '重型災焰噴射器', s: '預設' }, { v: 'lasc', l: '哈迪斯雷射砲', s: '+10 分' }, { v: 'hra', l: '重型收割者自動砲', s: '+15 分' }, { v: 'escourge', l: '電擊鞭（近戰・全車限 1）', s: '' }] },
+        { k: 'hml', t: 'radio', label: '🚀 重型飛彈位', ch: [{ v: 'hml', l: '重型飛彈發射器', s: '預設' }, { v: 'lasc', l: '哈迪斯雷射砲', s: '+10 分' }, { v: 'hra', l: '重型收割者自動砲', s: '+15 分' }, { v: 'escourge', l: '電擊鞭（近戰・全車限 1）', s: '' }] }],
       fix: c => { if (c.flamer === 'escourge' && c.hml === 'escourge') c.hml = 'hml'; },
-      extraPts: c => 15 * ((c.flamer === 'lasc' || c.flamer === 'hra' ? 1 : 0) + (c.hml === 'lasc' || c.hml === 'hra' ? 1 : 0)),
+      extraPts: c => 10 * ((c.flamer === 'lasc' ? 1 : 0) + (c.hml === 'lasc' ? 1 : 0)) + 15 * ((c.flamer === 'hra' ? 1 : 0) + (c.hml === 'hra' ? 1 : 0)),
       r: c => [c.cannon === 'ecto' ? W('Defiler', 'Ectoplasma destructor', '幽質毀滅砲') : W('Defiler', 'Hades battle cannon', '哈迪斯戰砲'),
         c.exc === 'magma' ? W('Defiler', 'Magma cutters', '熔融切割器 ×2', { mul: 2 }) : W('Defiler', 'Excruciator cannon', '折磨加農砲 ×2', { mul: 2 }),
         c.flamer === 'flamer' && W('Defiler', 'Heavy baleflamer', '重型災焰噴射器'),
@@ -1075,8 +1075,8 @@ const DETS = {
 const E = (det, id, name, en, pts, desc, req, unitOnly) => ({ det, id, name: `${name}（${pts} 分${unitOnly ? '・單位升級' : ''}）`, en, pts, desc, req, unitOnly: !!unitOnly });
 const isChar = c => c.char && !c.lg, tagIs = t => c => (c.tags || []).includes(t);
 const ENH = [
-  E('paragons', 'rejuv_swarm', '再生蟲群', 'Rejuvenating Swarm', 20, '僅限 DG 步兵（非終結者）：S 大於本單位 T 的攻擊造傷 -1', c => isChar(c) && c.t === 'infantry' && !tagIs('terminator')(c)),
-  E('paragons', 'hybrid_pox', '混種瘟疫宿主', 'Host of the Hybridised Pox', 40, '僅限 DG 步兵：每場全軍 1 次，指揮階段選 1 種瘟疫，傳染範圍內敵單位同時承受該瘟疫至戰鬥結束', c => isChar(c) && c.t === 'infantry'),
+  E('paragons', 'rejuv_swarm', '再生蟲群', 'Rejuvenating Swarm', 30, '僅限 DG 步兵（非終結者）：S 大於本單位 T 的攻擊造傷 -1', c => isChar(c) && c.t === 'infantry' && !tagIs('terminator')(c)),
+  E('paragons', 'hybrid_pox', '混種瘟疫宿主', 'Host of the Hybridised Pox', 25, '僅限 DG 步兵：每場全軍 1 次，指揮階段選 1 種瘟疫，傳染範圍內敵單位同時承受該瘟疫至戰鬥結束', c => isChar(c) && c.t === 'infantry'),
   E('shamblerot', 'witherbone', '枯骨笛', 'Witherbone Pipes', 25, '僅限毒瘴報喪者：帶領行屍時，該單位 OC +1，且戰震與領導力檢定 +1', c => c.en === 'Noxious Blightbringer'),
   E('shamblerot', 'lord_pox', '行屍之主', 'Lord of the Walking Pox', 15, '帶領行屍且在戰略預備隊時，部署時視為第 3 輪', c => isChar(c)),
   E('shamblerot', 'sorrowsyphon', '哀傷虹吸', 'Sorrowsyphon', 10, '僅限瘟疫術士：帶領行屍時瘟疫之風 D +1；每次使用後本單位 D3 名護衛被摧毀', tagIs('plaguecaster')),
@@ -1090,7 +1090,7 @@ const ENH = [
   E('champions', 'final_ingredient', '最後原料', 'Final Ingredient', 20, '僅限腐化生物學家：每場 1 次，戰鬥後若擊殺角色，選 1 種瘟疫，受折磨敵單位額外承受', c => c.en === 'Biologus Putrifier'),
   E('champions', 'visions_virulence', '毒疫幻象', 'Visions of Virulence', 15, '僅限瘟疫術士：被瘟疫落塵削弱的敵單位同時受折磨', tagIs('plaguecaster')),
   E('champions', 'needle_nurgle', '納垢之針', 'Needle of Nurgle', 25, '僅限瘟疫軍醫（本工具未收錄該單位）：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個）', () => false),
-  E('champions', 'cornucophagus', '豐饒吞噬器', 'Cornucophagus', 35, '僅限膿瘡領主：宣告編組時選 1 種瘟疫，其傳染範圍內敵單位額外承受', c => c.en === 'Lord of Poxes'),
+  E('champions', 'cornucophagus', '豐饒吞噬器', 'Cornucophagus', 20, '僅限膿瘡領主：宣告編組時選 1 種瘟疫，其傳染範圍內敵單位額外承受', c => c.en === 'Lord of Poxes'),
   E('hammer', 'eye_affliction', '折磨之眼', 'Eye of Affliction', 20, '所屬單位遠程攻擊受折磨敵單位時獲【忽略掩體】', isChar),
   E('hammer', 'bilemaw', '膽汁之口枯萎', 'Bilemaw Blight', 10, '僅限瘟疫術士：射擊階段開始時，瘟疫之風射程 +12"', tagIs('plaguecaster')),
   E('hammer', 'shriekworm', '尖嘯蠕蟲使魔', 'Shriekworm Familiar', 15, '每輪 1 次，所屬單位可用 0CP 施放「警戒射擊」', isChar),
@@ -1117,7 +1117,7 @@ const STR = [
   S('shamblerot', 'gnawing_hunger', '啃噬飢餓（Gnawing Hunger）', 1, ['command'], '你的指揮階段。目標：1 隊行屍。效果：至回合結束 M +1，近戰 A 與 S +1。'),
   S('shamblerot', 'hidden_dead', '藏身死者（Hidden Amongst the Dead）', 1, ['movement'], '你的移動階段增援步驟。目標：戰略預備隊中、非附屬的行屍。效果：本階段獲深度打擊。'),
   S('shamblerot', 'shock_horror', '震驚恐怖（Shock and Horror）', 1, ['charge'], '你的衝鋒階段，DG 單位結束衝鋒移動後。效果：交戰範圍內每個敵單位做戰震檢定 -1。'),
-  S('shamblerot', 'shambling_wall', '蹣跚之牆（Shambling Wall）', 1, ['shooting'], '對手射擊階段敵方選定目標後。目標：被選中的 DG 單位＋其 3" 內可見的行屍。效果：攻擊改由行屍承受，不擲保護，按傷害值移除行屍。'),
+  S('shamblerot', 'shambling_wall', '蹣跚之牆（Shambling Wall）', 1, ['shooting'], '對手射擊階段敵方選定目標後。目標：被選中的 DG 單位＋其 3" 內的行屍。效果（v1.7 勘誤）：敵方攻擊結算到造傷擲骰步驟結束時，若行屍對攻擊單位可見，由對手逐一選 1 個造傷——結束該造傷的攻擊流程，並摧毀等同該攻擊傷害值（D）的行屍模型；重複直到沒有造傷或行屍被摧毀為止，之後剩餘攻擊照常結算。FAQ：最後一名行屍被摧毀時多餘的傷害不會溢出；【毀滅性創傷】的致命造傷不進入此造傷池，其致命傷仍由原目標承受。'),
   S('engines', 'fresh_vectors', '新鮮媒介（Fresh Vectors）', 1, ['shooting', 'fight'], '你的射擊階段或肉搏階段，傳染引擎被選為攻擊時。效果：造傷擲 1 可重擲。'),
   S('engines', 'bloodrust', '血鏽洪流（Bloodrust Deluge）', 1, ['shooting'], '你的射擊階段，傳染引擎被選為射擊時。效果：選 1 個可見敵單位，受折磨至本單位攻擊完畢。'),
   S('engines', 'soulrot_flux', '靈魂腐蝕洪流（Soulrot Flux）', 1, ['movement'], '對手移動階段，與傳染引擎交戰的敵單位撤退時。效果：擲 D6：1＝1 致命傷；2–5＝D3；6＝3。'),
@@ -1244,7 +1244,7 @@ const U = {
     ab: ['粗糙手術：指揮階段本單位回復 3 血', '抓住那紅色的（每場 1 次）：粗糙手術額外回復 D3'],
     m: [M('Painboy', "Dok's Toolz", '醫生工具'), M('Painboy', "'Urty Syringe", '痛痛針筒')] },
   mek: { n: '機械師', en: 'Mek', role: '角色（支援）', t: 'infantry', char: true, tags: ['infantry_char', 'mek'],
-    st: { M: '6"', T: 5, Sv: '5+', W: 4, Ld: '7+', OC: 1 }, cost: { first: 55 }, leads: '支援：小子／閃亮佬／機械砲／頭目／坦克殺手',
+    st: { M: '6"', T: 5, Sv: '5+', W: 4, Ld: '7+', OC: 1 }, cost: { first: 65 }, leads: '支援：小子／閃亮佬／機械砲／頭目／坦克殺手',
     ab: ['客製火力：遠程獲【忽略掩體】', '機械知識：移動階段選 3" 內 1 輛友軍歐克載具（非飛機／泰坦）回復 D3 血，且命中 +1 至你下個移動階段開始'],
     r: [W('Mek', 'Kustom Mega-slugga', '客製超級手槍')], m: [M('Mek', "Mek's Toolz", '機械工具')] },
   boyz: { n: '小子', en: 'Boyz', role: '戰線', t: 'infantry', bl: true, tags: ['boyz'],
@@ -1268,11 +1268,11 @@ const U = {
       r: c => [W('Beast-Snagga-Boyz', 'Slugga', '手炮'), c.thump && W('Beast-Snagga-Boyz', 'Thump Gun', '重擊槍', Q(c.thump))].filter(Boolean),
       m: c => { const nob = per(c.size, 10); return [M('Beast-Snagga-Boyz', 'Choppa - Standard', '砍刀（標準）', RO(nob)), M('Beast-Snagga-Boyz', 'Choppa - Hunter', '砍刀（獵殺：僅限怪獸／載具）', { ...RO(nob), ...HUNT }), M('Beast-Snagga-Boyz', 'Power Snappa', '頭目動力咬顎', Q(nob))]; } } },
   gretchin: { n: '格雷欽', en: 'Gretchin', role: '步兵・小鬼', t: 'infantry', tags: ['gretchin'],
-    st: { M: '6"', T: 2, Sv: '6+', W: 1, Ld: '8+', OC: 1 }, sizes: [[10, 45], [20, 80]],
+    st: { M: '6"', T: 2, Sv: '6+', W: 1, Ld: '8+', OC: 1 }, sizes: [[10, 45], [20, 90]],
     ab: ['被踐踏者：運輸容量每 2 隻（進位）算 1', '小偷搜刮者：移動階段結束時若控制據點，該據點被鞏固'],
     r: [W('Gretchin', 'Grot Blasta', '小鬼爆破槍')], m: [M('Gretchin', 'Scavenged Shivs', '撿來的小刀')] },
   nobz: { n: '頭目', en: 'Nobz', role: '步兵', t: 'infantry', tags: ['nobz'],
-    st: { M: '6"', T: 5, Sv: '4+', W: 3, Ld: '7+', OC: 1 }, sizes: [[5, 115, 145], [10, 230, 260]], cost: { first: 115, later: 145, after: 2 },
+    st: { M: '6"', T: 5, Sv: '4+', W: 3, Ld: '7+', OC: 1 }, sizes: [[5, 110, 130], [10, 220, 240]], cost: { first: 110, later: 130, after: 2 },
     ab: ['讓開！：衝鋒移動可穿過模型（怪獸／載具除外）', '彈藥小鬼（每場 1 次）：射擊時遠程命中 +1'],
     cfg: { def: { bigsk: 0, kbs: 0, bc: 0, paired: 0, kombi: 0 },
       opts: [{ k: 'bigsk', t: 'count', label: '大火焰＋客製砍刀', stat: '每 5 人 1', max: c => per(c.size, 5) }, { k: 'kbs', t: 'count', label: '客製大射手槍＋客製砍刀', stat: '每 5 人 1', max: c => per(c.size, 5) },
@@ -1297,7 +1297,7 @@ const U = {
         c.kombi && W(G, 'Kombi-weapon - Shoota', '組合武器：射手槍', Q(c.kombi)), c.kombi && W(G, 'Kombi-weapon - Kill Shot', '組合武器：必殺射擊', Q(c.kombi)), c.kombi && W(G, 'Kombi-weapon - Point Blank', '組合武器：近距離', Q(c.kombi))].filter(Boolean); },
       m: c => { const G = 'Meganobz'; return [M(G, 'Power Klaw', '動力爪', RO(c.saw + c.twin)), c.saw && M(G, 'Killsaw', '殺戮鋸', Q(c.saw)), c.twin && M(G, 'Twin Killsaws', '雙殺戮鋸', Q(c.twin))].filter(Boolean); } } },
   kommandos: { n: '突擊隊', en: 'Kommandos', role: '步兵・滲透・潛行', t: 'infantry', cnt: 10, tags: ['kommandos'],
-    st: { M: '6"', T: 5, Sv: '5+', W: 1, Ld: '7+', OC: 1 }, cost: { first: 125 },
+    st: { M: '6"', T: 5, Sv: '5+', W: 1, Ld: '7+', OC: 1 }, cost: { first: 115 },
     ab: ['滲透・潛行', '找到你了！：移動階段選 12" 內 1 個敵單位，偵測範圍 +3" 至回合結束', '戰術知識：宣告編組時可拆成 2 隊 5 人（各得一項技能）', '無處可藏：攻擊隱藏單位命中 +1', '炸彈鬆鼠（每場 1 次）：一般移動結束時選 12" 內可見敵單位擲 D6，3+ 受 D3 致命傷'],
     cfg: { def: { nob: 'choppa', burna: false, rokkit: false, ram: false, kshoota: 0 },
       opts: [{ k: 'nob', t: 'radio', label: '👊 頭目近戰', ch: [{ v: 'choppa', l: '砍刀', s: '預設' }, { v: 'bc', l: '大砍刀', s: '' }, { v: 'pk', l: '動力爪', s: '' }] },
@@ -1311,19 +1311,19 @@ const U = {
       r: c => { const L = 'Lootas', n = per(c.size, 5); return [W(L, 'Deffgun', '死亡槍', RO(n)), c.sp === 'bs' && W(L, 'Big Shoota', '扳手：大射手槍', Q(n)), c.sp === 'mb' && W(L, 'Kustom Mega-blasta', '扳手：客製超級爆破槍', Q(n)), c.sp === 'rk' && W(L, 'Rokkit Launcha - Busta', '扳手：火箭（破甲）', Q(n)), c.sp === 'rk' && W(L, 'Rokkit Launcha - Blasta', '扳手：火箭（爆破）', Q(n))].filter(Boolean); },
       m: () => [M('Lootas', 'Gun Stock and Fists', '槍托與拳頭')] } },
   tankbustas: { n: '坦克殺手', en: 'Tankbustas', role: '步兵', t: 'infantry', cnt: 6, tags: [],
-    st: { M: '6"', T: 5, Sv: '4+', W: 2, Ld: '7+', OC: 1 }, cost: { first: 160, later: 170, after: 2 },
+    st: { M: '6"', T: 5, Sv: '4+', W: 2, Ld: '7+', OC: 1 }, cost: { first: 170, later: 180, after: 2 },
     cfg: { def: { nob: 'pistols', extra: 'none' },
       opts: [{ k: 'nob', t: 'radio', label: '👊 頭目', ch: [{ v: 'pistols', l: '2 把火箭手槍', s: '預設' }, { v: 'hammer', l: '粉碎錘', s: '' }] }, { k: 'extra', t: 'radio', label: '🚀 1 名坦克殺手額外', ch: [{ v: 'none', l: '無', s: '' }, { v: 'launcha', l: '額外破甲火箭發射器', s: '' }, { v: 'pulsa', l: '脈衝火箭', s: '每場 1 次' }] }],
       ab: c => ['火箭彈幕：射擊後選 1 個被命中敵單位做戰震擲骰 -1', '炸彈鬆鼠（每回合 1 次、每場 2 次）：一般移動結束時 12" 內可見敵擲 D6，3+ 受 D3 致命傷', ...(c.extra === 'pulsa' ? ['脈衝火箭（每場 1 次）：選 24" 內敵怪獸／載具，本單位攻擊它 AP +1 並獲【致命打擊】'] : [])],
       r: c => { const T = 'Tankbustas', ex = c.extra === 'launcha' ? 1 : 0; return [W(T, 'Busta Rokkit Launcha - Standard', '破甲火箭發射器（標準）', { qty: 5 + ex }), W(T, 'Busta Rokkit Launcha - Hunter', '破甲火箭發射器（獵殺：僅限怪獸／載具）', { qty: 5 + ex, ...HUNT }), c.nob === 'pistols' && W(T, 'Rokkit Pistol', '頭目火箭手槍 ×2', { qty: 1, mul: 2 })].filter(Boolean); },
       m: c => { const T = 'Tankbustas'; return [M(T, 'Gitstikka', '刺棒', RO(1)), M(T, 'Choppa', '頭目砍刀', Q(1)), c.nob === 'hammer' && M(T, 'Smash Hammer - Standard', '頭目粉碎錘（標準）', Q(1)), c.nob === 'hammer' && M(T, 'Smash Hammer - Hunter', '頭目粉碎錘（獵殺：僅限怪獸／載具）', { ...Q(1), ...HUNT })].filter(Boolean); } } },
   stormboyz: { n: '風暴小子', en: 'Stormboyz', role: '步兵・飛行・噴射背包', t: 'infantry', fly: true, tags: ['stormboyz'],
-    st: { M: '12"', T: 5, Sv: '5+', W: 1, Ld: '7+', OC: 1 }, sizes: [[5, 70], [10, 140]],
+    st: { M: '12"', T: 5, Sv: '5+', W: 1, Ld: '7+', OC: 1 }, sizes: [[5, 65], [10, 130]],
     ab: ['深度打擊', '火箭衝鋒：有衝鋒的回合被選為戰鬥時，可讓近戰 A 與 S +1，並獲【危險】'],
     cfg: { def: { nob: 'kc' }, opts: [{ k: 'nob', t: 'radio', label: '👊 頭目近戰', ch: [{ v: 'kc', l: '客製砍刀', s: '預設' }, { v: 'pk', l: '動力爪', s: '' }] }],
       r: () => [W('Stormboyz', 'Slugga', '手炮')], m: c => [M('Stormboyz', 'Choppa', '砍刀', RO(1)), c.nob === 'pk' ? M('Stormboyz', 'Power Klaw', '頭目動力爪', Q(1)) : M('Stormboyz', 'Kustom Choppa', '頭目客製砍刀', Q(1))] } },
   squighogs: { n: '鬆鼠豬小子', en: 'Squighog Boyz', role: '騎乘・野獸獵手', t: 'mounted', tags: ['beast_snagga', 'mounted'],
-    st: { M: '10"', T: 6, Sv: '4+', W: 3, Ld: '7+', OC: 2, inv: '6+' }, sizes: [[4, 130, 160], [8, 260, 290]], cost: { first: 130, later: 160, after: 2 },
+    st: { M: '10"', T: 6, Sv: '4+', W: 3, Ld: '7+', OC: 2, inv: '6+' }, sizes: [[4, 120, 150], [8, 240, 270]], cost: { first: 120, later: 150, after: 2 },
     ab: ['炸彈鬆鼠（每場 1 次）：一般移動結束時 12" 內可見敵擲 D6，3+ 受 D3 致命傷', '野蠻衝擊：有衝鋒的回合，本單位攻擊 D +1'],
     cfg: { def: {}, opts: [],
       r: c => { const S = 'Squighog-Boyz', nob = Number(c.size) === 8 ? 2 : 1; return [W(S, 'Stikka', '刺矛（投擲）', RO(nob)), W(S, "Saddlegit's Shiv", '騎手小刀', RO(nob)), W(S, 'Slugga', '頭目手炮', Q(nob))]; },
@@ -1340,13 +1340,13 @@ const U = {
         if (n('rk')) { L.push(W(D, 'Rokkit Launcha - Busta', '火箭（破甲）' + (n('rk') > 1 ? ' ×2' : ''), { mul: n('rk') })); L.push(W(D, 'Rokkit Launcha - Blasta', '火箭（爆破）' + (n('rk') > 1 ? ' ×2' : ''), { mul: n('rk') })); } return L; },
       m: c => { const k = [c.a1, c.a2].filter(x => x === 'klaw').length; return [M('Deff-Dread', 'Dread Klaws', '無畏爪'), k && M('Deff-Dread', 'Extra Klaw', k > 1 ? '額外爪 ×2' : '額外爪', { mul: k })].filter(Boolean); } } },
   battlewagon: { n: '戰鬥馬車', en: 'Battlewagon', role: '載具・運輸', t: 'vehicle', dd: 'D6', dmg: 6, tags: ['wagon', 'vehicle', 'transport'],
-    st: { M: '10"', T: 11, Sv: '3+', W: 16, Ld: '7+', OC: 5, inv: '6+' }, cost: { first: 160, later: 180, after: 2 },
+    st: { M: '10"', T: 11, Sv: '3+', W: 16, Ld: '7+', OC: 5, inv: '6+' }, cost: { first: 170, later: 190, after: 2 },
     ab: ['受損 6・致命毀滅 D6・射擊甲板 11', '移動堡壘：遠程攻擊本單位 D -1', '運輸：22 名歐克步兵（超重裝甲／噴射背包佔 2、加茲古爾佔 4）'],
     cfg: { def: { ball: false, bs: 0, klaw: false }, opts: [{ k: 'ball', t: 'bool', label: '破壞球' }, { k: 'bs', t: 'count', label: '大射手槍', stat: '至多 4', max: 4 }, { k: 'klaw', t: 'bool', label: '抓取爪' }],
       r: c => c.bs ? [W('Battlewagon', 'Big Shoota', '大射手槍' + (c.bs > 1 ? ' ×' + c.bs : ''), { mul: c.bs })] : [],
       m: c => [M('Battlewagon', "Crushin' Bulk", '碾壓車體'), c.ball && M('Battlewagon', "Wreckin' Ball", '破壞球'), c.klaw && M('Battlewagon', "Grabbin' Klaw", '抓取爪')].filter(Boolean) } },
   trukk: { n: '卡車', en: 'Trukk', role: '專用運輸・載具', t: 'vehicle', dt: true, dd: 'D3', tags: ['vehicle', 'transport', 'speed_freeks'],
-    st: { M: '12"', T: 8, Sv: '4+', W: 10, Ld: '7+', OC: 2, inv: '6+' }, cost: { first: 60, later: 70, after: 3 },
+    st: { M: '12"', T: 8, Sv: '4+', W: 10, Ld: '7+', OC: 2, inv: '6+' }, cost: { first: 70, later: 80, after: 3 },
     ab: ['致命毀滅 D3・射擊甲板 12', '跳車出擊：對手移動階段敵單位在 8" 內結束移動時，搭載單位可用快速下車模式下車', '運輸：12 名歐克步兵（超重裝甲佔 2；不可載加茲古爾／噴射背包）'],
     cfg: { def: { gun: 'dbs', ml: 'none' }, opts: [{ k: 'gun', t: 'radio', label: '🔫 主武器', ch: [{ v: 'dbs', l: '雙聯大射手槍', s: '預設' }, { v: 'rk', l: '火箭發射器', s: '' }] }, { k: 'ml', t: 'radio', label: '⚙️ 近戰附件', ch: [{ v: 'none', l: '無', s: '' }, { v: 'saw', l: '電鋸', s: '' }, { v: 'klaw', l: '抓取爪', s: '' }] }],
       r: c => c.gun === 'rk' ? [W('Trukk', 'Rokkit Launcha - Busta', '火箭（破甲）'), W('Trukk', 'Rokkit Launcha - Blasta', '火箭（爆破）')] : [W('Trukk', 'Dual Big Shoota', '雙聯大射手槍')],
@@ -1392,7 +1392,7 @@ const ENH = [
   E('shoota_boyz', 'targetin_squigs', '瞄準鬆鼠', "Targetin' Squigs", 20, '僅限大機械師／大佬：本單位遠程（洪流除外）射程 +3"', c => isChar(c) && (tg('warboss')(c) || tg('bigmek')(c))),
   E('taktikal', 'kill_kommanda', '殺戮指揮官', 'Kill Kommanda', 20, '僅限大機械師／大佬步兵：可帶領突擊隊；在附屬單位中時獲滲透與潛行', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
   E('taktikal', 'throat_slittas', '割喉者', 'Throat-slittas', 15, '僅限突擊隊／風暴小子單位：近戰獲【致命打擊：非怪獸／載具】', c => tg('kommandos')(c) || tg('stormboyz')(c), true),
-  E('wreckas', 'kaptins_hat', '船長帽', "Kaptin's Hat", 25, '僅限大機械師／大佬步兵：可帶領閃亮佬（本工具未收錄）；雙方部署後可重新部署至多 3 個歐克步兵單位（可進戰略預備隊）', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
+  E('wreckas', 'kaptins_hat', '船長帽', "Kaptin's Hat", 35, '僅限大機械師／大佬步兵：可帶領閃亮佬（本工具未收錄）；雙方部署後可重新部署至多 3 個歐克步兵單位（可進戰略預備隊）', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
   E('wreckas', 'supa_snazz', '超時髦火力', 'Supa-snazz Dakka', 25, '僅限閃亮佬單位（本工具未收錄）：其噴射槍（Snazzgun）獲【速射 1】', () => false, true),
   E('big_hunt', 'glory_hog', '搶功豬', 'Glory Hog', 25, '僅限野獸獵手模型：撤退後仍可宣告衝鋒', c => isChar(c) && tg('beast_snagga')(c)),
   E('big_hunt', 'came_from_drops', '從空投艙來的', 'It Came from da Drops', 20, '僅限騎 Squigosaur 的野獸老大（本工具未收錄該配置）：T +1', () => false),
@@ -1401,7 +1401,7 @@ const ENH = [
   E('madcap', 'runt_maw', '強化小鬼嘴', 'Enhanced Runt-maw', 10, '僅限帶震擊攻擊砲的大機械師（本工具未收錄）：射擊後，選 1 個被命中的敵單位被小鬼寄生至你下回合開始，該單位 Ld -1', () => false, true),
   E('dread_mob', 'cybork_boosta', '機械加速器', 'Cybork Boosta', 10, '僅限大機械師／機械師：本模型 M +2"', c => isChar(c) && (tg('bigmek')(c) || tg('mek')(c))),
   E('dread_mob', 'dreadherder', '無畏牧者', 'Dreadherder', 30, '僅限大機械師：3" 內有友軍步行者時獲孤狼；射擊階段可讓 3" 內 1 個步行者命中擲 1 重擲至回合結束', tg('bigmek')),
-  E('blitz', 'targetin_gizmos', '瞄準小玩意', "Targetin' Gizmos", 25, '僅限戰鬥馬車類：搭載大機械師時遠程獲【忽略掩體】，激昂時再獲【持續命中 1】', tg('wagon'), true),
+  E('blitz', 'targetin_gizmos', '瞄準小玩意', "Targetin' Gizmos", 35, '僅限戰鬥馬車類：搭載大機械師時遠程獲【忽略掩體】，激昂時再獲【持續命中 1】', tg('wagon'), true),
   E('blitz', 'boss_boomer', '老大轟轟車', 'Boss Boomer', 10, '僅限戰鬥馬車類：搭載大佬時本車獲得其「威嚇激勵／繼續獵！」能力', tg('wagon'), true),
   E('kult_speed', 'smoky_gubbinz', '煙霧零件', 'Smoky Gubbinz', 10, '僅限速度狂徒單位（非飛機）：被本單位遮擋視線的目標獲掩體', tg('speed_freeks'), true),
   E('kult_speed', 'competitive_streak', '好勝心', 'Competitive Streak', 15, '僅限死亡殺手三輪車（本工具未收錄）：可重擲衝鋒擲骰', () => false),
@@ -1434,7 +1434,7 @@ const STR = [
   S('bully_boyz', 'hulking_brutes', '巨大蠻漢（Hulking Brutes）', 1, ['shooting'], '對手射擊階段，敵單位以超重裝甲頭目／頭目為目標時。效果：S 大於本單位 T 的遠程攻擊造傷 -1；+1CP 改為所有遠程攻擊造傷 -1。'),
   S('runt_swarm', 'infested', '蟲滿戰區（Infested War Zone）', 2, ALL, '任何階段，格雷欽單位剛被摧毀時。效果：以完整兵力的同款格雷欽重新加入戰略預備隊。'),
   S('runt_swarm', 'scarper', '快逃！（Scarper!）', 1, ['movement'], '對手移動階段，敵單位在未交戰的格雷欽 8" 內結束移動時。效果：格雷欽可一般移動 D6"（附屬單位改為 6"）。'),
-  S('runt_swarm', 'grot_shields', '小鬼肉盾（Grot Shields）', 1, ['shooting'], '對手射擊階段，敵單位以歐克步兵（非格雷欽）為目標時。目標：其 3" 內的格雷欽。效果：命中改為格雷欽承受 1 致命傷（洪流不適用）。'),
+  S('runt_swarm', 'grot_shields', '小鬼肉盾（Grot Shields）', 1, ['shooting'], '對手射擊階段，敵單位以歐克步兵（非格雷欽）為目標時。目標：其 3" 內的格雷欽。效果（v1.7 勘誤）：敵方攻擊結算到命中擲骰步驟結束時，由對手逐一選 1 個命中——結束該命中的攻擊流程，格雷欽承受 1 致命傷；重複直到沒有命中或格雷欽被摧毀，之後剩餘命中照常結算。FAQ：【洪流】不算擲骰命中，不受影響；【致命打擊】的致命命中被結束後沒有自動造傷；【持續命中】產生的額外命中也逐一處理（例：持續命中 2 的致命命中＝格雷欽承受 3 致命傷）；尚未開始攻擊的其他武器不受此計謀影響。⚠️ 官方 FAQ 另一條寫「格雷欽被摧毀後，該武器剩餘攻擊仍結束流程」，與勘誤文字「剩餘命中照常結算」說法不一，實戰請與對手事先確認。'),
   S('shoota_boyz', 'kustom_dakka', '客製火力（Kustom Dakka）', 1, ['shooting'], '你的射擊階段，歐克步兵被選為射擊時。效果：攻擊非怪獸／載具目標造傷 +1。'),
   S('shoota_boyz', 'glowin_dakka', '發光火力（Glowin\' Dakka）', 1, ['shooting'], '你的射擊階段，歐克步兵被選為射擊時。效果：對 9" 內目標 AP +1。'),
   S('shoota_boyz', 'never_enough', '火力永遠不夠（Never Enough Dakka）', 1, ['shooting'], '你的射擊階段，歐克步兵被選為射擊時。效果：遠程獲【持續命中 1】。'),
@@ -1442,7 +1442,7 @@ const STR = [
   S('taktikal', 'mind_mission', '心思大概在任務上（Mind Mostly on the Mission）', 1, ['movement'], '你的移動階段，小子／突擊隊／風暴小子衝刺或撤退時。效果：仍可開始行動。'),
   S('taktikal', 'backs_turned', '趁他們轉身（While Their Backs Are Turned）', 1, ['movement'], '對手移動階段結束。目標：階段開始時有交戰、現在未交戰的小子／突擊隊／風暴小子。效果：一般移動至多 6"。'),
   S('wreckas', 'drive_by', '飛車掃射（Drive-by Bustin\'）', 1, ['shooting'], '你的射擊階段，歐克運輸被選為射擊時。效果：以射擊甲板選用的武器命中 +1。'),
-  S('wreckas', 'grab_it', '搶了就跑（Grab It）', 1, ['shooting'], '你的射擊階段，未交戰的破壞小子／閃亮佬／坦克殺手射擊後。效果：一般移動至多 6"，須結束在據點範圍內；本回合不能衝鋒。'),
+  S('wreckas', 'grab_it', '搶了就跑（Grab It）', 1, ['shooting'], '你的射擊階段，未交戰的破壞小子／閃亮佬／坦克殺手射擊後。效果（v1.7 勘誤）：該單位可一般移動至多 6"，且必須結束在據點範圍內；直到回合結束，不能宣告衝鋒，也不能登上運輸載具。'),
   S('wreckas', 'gun_crazy', '槍械狂愛現（Gun-crazy Show-offs）', 1, ['shooting'], '對手射擊階段，敵單位射擊後。目標：被命中的閃亮佬／坦克殺手。效果：立刻對該敵單位反擊射擊。'),
   S('big_hunt', 'where_ya_going', '你想去哪？（Where D\'ya Fink You\'re Going?）', 1, ['movement'], '對手移動階段，與野獸獵手交戰的敵單位撤退時。效果：必須用絕望逃脫；怪獸／載具每個交戰的野獸獵手單位多做 3 次危險擲骰。'),
   S('big_hunt', 'goaded', '被激怒（Goaded into Action）', 1, ['shooting'], '對手射擊階段敵單位射擊後。目標：失血的未交戰野獸獵手。效果：突進移動 D6"（激昂可重擲）。'),
@@ -2247,7 +2247,7 @@ let DET_STRATS = [
   { id: 'k_ambush', det: 'kauyon', name: '近身伏擊（Point-Blank Ambush）', cp: 1, phases: ['shooting'], desc: '你的射擊階段。選 1 個尚未射擊的鈦帝國單位；本階段其遠程攻擊目標在 9" 內時，穿甲改善 1。限制：第 1、2 回合不可使用。' },
   { id: 'k_coord', det: 'kauyon', name: '協調交戰（Coordinate to Engage）', cp: 1, phases: ['shooting'], desc: '你的射擊階段。對剛被選為觀測單位的鈦帝國單位施放：本階段其攻擊「受標記單位」時 BS 改善 1；若該單位有標記光束關鍵字，該攻擊另有【無視掩體】。' },
   { id: 'k_embark', det: 'kauyon', name: '戰鬥登艇（Combat Embarkation）', cp: 1, phases: ['charge'], desc: '對手衝鋒階段，敵方剛宣告衝鋒後。目標：被選為衝鋒目標的鈦帝國步兵單位（全員須在運輸載具 3" 內且載量足夠）＋1 台友方運輸載具。該單位可登上載具；對手可重新選擇衝鋒目標。' },
-  { id: 'k_photon', det: 'kauyon', name: '光子手榴彈（Photon Grenades）', cp: 1, phases: ['charge'], desc: '對手衝鋒階段，敵方剛選定衝鋒目標後。目標：被選為衝鋒目標的鈦帝國【手榴彈】單位（不可處於交戰）。該敵方單位立即進行戰震檢定，且本階段其衝鋒骰 -2。' },
+  { id: 'k_photon', det: 'kauyon', name: '光子手榴彈（Photon Grenades）', cp: 1, phases: ['charge'], desc: '對手衝鋒階段，敵方剛選定衝鋒目標後。目標：被選為衝鋒目標的鈦帝國【手榴彈】單位（不可處於交戰）。該敵方單位立即進行戰震檢定，且直到本階段結束，其衝鋒骰 -1（v1.7 勘誤）。' },
   { id: 'k_wall', det: 'kauyon', name: '鏡牆（Wall of Mirrors）', cp: 1, phases: ['fight'], desc: '對手肉搏階段結束時。目標：1 個隱形戰鬥服、鬼魅戰鬥服或暗影太陽指揮官單位（不可處於交戰）。將該單位移出戰場並置入戰略預備隊。' },
   // ── 先攻搶佔核心隊（Advanced Acquisition Cadre・1 DP）──
   { id: 'p_beacon', det: 'pathfinder', name: '標記信標（Marker Beacon）', cp: 1, phases: ['movement'], desc: '你的移動階段結束時。目標：1 個尋路者小隊／隱形戰鬥服單位；選 1 個其控制的據點，該據點視為「已確保」。' },
@@ -2287,7 +2287,7 @@ let STRATAGEMS = [
 // 執法者指揮官可選武器／系統庫
 function brLeaderName(lo, en) { const l = lo.breachers.leader; return l === 'ethereal' ? (en ? 'Ethereal' : '以太') : (l === 'none' ? (en ? 'No leader' : '無領袖') : (en ? 'Cadre Fireblade' : '火刃首領')); }
 function brSquadName(lo, en) { return lo.breachers.squad === 'strike' ? (en ? 'Strike Team' : '突擊小隊') : (en ? 'Breacher Team' : '攻堅小隊'); }
-function brBasePts(lo) { return (lo.breachers.leader === 'none' ? 0 : 50) + (lo.breachers.squad === 'strike' ? 70 : 80); }
+function brBasePts(lo) { return (lo.breachers.leader === 'none' ? 0 : 40) + (lo.breachers.squad === 'strike' ? 65 : 80); }
 function brGearZh(lo) { return lo.breachers.leader === 'ethereal' ? '榮譽之刃' : `脈衝步槍、近戰武器、${fmtDroneList(lo.breachers.fbDrones, 'zh').join('、')}`; }
 function brWeaponZh(lo) { return lo.breachers.squad === 'strike' ? '脈衝步槍 ×10、脈衝手槍 ×10' : '脈衝爆矢槍 ×10、脈衝手槍 ×10'; }
 function brWeaponEn(lo) { return lo.breachers.squad === 'strike' ? 'Pulse rifle' : 'Pulse blaster'; }
@@ -2650,7 +2650,7 @@ function buildCoreUnits(lo) {
   const twinLanceUnit = {
     id: 'twin_lance', name: '雙槍',
     sub: '傳奇英雄載具・韌性 6／護甲 2+／特保 4+・命中 2+',
-    pts: 240, type: 'vehicle', move: '10"', fly: true, fixedLoadout: true,
+    pts: 250, type: 'vehicle', move: '10"', fly: true, fixedLoadout: true,
     moveNote: '斥候 8 吋・肉搏階段結束時可額外移動 6 吋或撤退',
     models: [
       { key: 'rilantar_hp', label: '瑞蘭塔爾（融合）血量', val: 8, max: 8, isHp: true },
@@ -2915,6 +2915,43 @@ let DETS = {
   experimental: { name: '實驗原型幹部', short: '實驗原型幹部（Experimental Prototype Cadre）', dp: 1, tag: 'battlesuit', desc: '戰鬥服角色單位遠程攻擊射程 +6"（1 DP；與其他戰鬥服分遣隊不可同時攜帶）' },
   pathfinder: { name: '先攻搶佔核心隊', short: '先攻搶佔核心隊（Advanced Acquisition Cadre・1 DP）', dp: 1, tag: 'auxiliary', desc: '專家戰技：射擊階段，尋路者小隊與隱形戰鬥服射擊時不會解除隱藏（Hidden）' }
 };
+// v12.14：③ 鈦帝國新分遣隊——輔助核心隊（Auxiliary Cadre・1 DP）、克魯特獵群（Kroot Hunting Pack・2 DP）
+// 來源：輔助核心隊＝GW 官方 T'au Faction Pack v1.2（2026-08-26 起合法）＋官方規則站 v1.7 勘誤；
+//       克魯特獵群＝Wahapedia 11 版（官方中文規則站僅列點數，規則文字未能與官方原文逐字比對，標「待確認」）。
+//       點數＝官方 MFM v1.7。文字為本工具自行整理的繁中說明。
+if (IS_TAU) {
+  Object.assign(DETS, {
+    aux_cadre: { name: '輔助核心隊', short: '輔助核心隊（Auxiliary Cadre・1 DP）', en: 'Auxiliary Cadre', dp: 1, tag: 'auxiliary', v1214: true,
+      desc: '整合指揮結構（v1.7 勘誤版）：友軍克魯特／維斯皮德刺翼單位獲「駕馭異族本能」——你的射擊階段可選 24" 內 1 個可見敵單位，使其成為「獵物標記」（偵測範圍 +3"）。友軍鬼魅戰鬥服／尋路者小隊／隱形戰鬥服獲「局部隱形投影器（光環）」——其 9" 內的友軍克魯特／維斯皮德刺翼單位射擊後，該次攻擊不會使其失去隱藏。具 AUXILIARIES 標籤，不可與其他 AUXILIARIES 分遣隊（如先攻搶佔核心隊）同時攜帶。⚠️ 本工具未收錄克魯特單位，相關效果僅作參考。' },
+    kroot_hunt: { name: '克魯特獵群', short: '克魯特獵群（Kroot Hunting Pack・2 DP）', en: 'Kroot Hunting Pack', dp: 2, v1214: true,
+      desc: '獵手本能：克魯特模型攻擊時，若目標低於起始兵力，命中 +1；若目標低於半數兵力，造傷也 +1。散兵戰士：克魯特模型對近戰攻擊有 6+ 不受傷害保護、對遠程攻擊有 5+ 不受傷害保護。選擇本分遣隊時，克魯特食肉者單位獲【戰線】關鍵字。⚠️ 本工具未收錄克魯特單位；規則文字來源為 Wahapedia 11 版（待確認，以官方原文為準）。' }
+  });
+  ENHANCEMENTS.push(
+    { det: 'aux_cadre', id: 'aux_student', name: '考勇的學徒（20 分）', en: 'Student of Kauyon', pts: 20, desc: '僅限克魯特塑形師：宣告戰鬥編成步驟時，可選至多 3 個友軍克魯特食肉者／遠行獵手單位，使其獲得【深度打擊】。（本工具未收錄克魯特單位，無法指定）' },
+    { det: 'aux_cadre', id: 'aux_admired', name: '受敬仰的領袖（20 分）', en: 'Admired Leader', pts: 20, desc: '僅限鈦帝國模型（克魯特除外）：你的指揮階段，可選此模型 12" 內 1 個克魯特／維斯皮德刺翼單位，其領導力與目標控制 +1，直到你下一個指揮階段開始。' },
+    { det: 'kroot_hunt', id: 'kh_borthrod', name: '波斯羅德腺體（15 分）', en: 'Borthrod Gland', pts: 15, desc: '僅限克魯特血肉塑形師：裝備者帶領單位時，該單位模型近戰攻擊未修正命中骰 5+ 即為致命命中。（待確認・本工具未收錄克魯特單位）' },
+    { det: 'kroot_hunt', id: 'kh_kroothawk', name: '克魯特鷹群（10 分）', en: 'Kroothawk Flock', pts: 10, desc: '僅限克魯特模型：裝備者單位的遠程武器獲【無視掩體】；敵方以增援方式部署的單位不能部署在裝備者水平 12" 內。（待確認・本工具未收錄克魯特單位）' },
+    { det: 'kroot_hunt', id: 'kh_nomadic', name: '遊牧獵手（20 分）', en: 'Nomadic Hunter', pts: 20, desc: '僅限克魯特追蹤塑形師：裝備者帶領單位時，該單位模型移動力 +3"，遠程武器獲【突擊】。（待確認・本工具未收錄克魯特單位）' },
+    { det: 'kroot_hunt', id: 'kh_rootcarved', name: '根雕武器（10 分）', en: 'Root-carved Weapons', pts: 10, desc: '僅限克魯特戰爭塑形師：裝備者所有武器獲【精準】與【毀滅性創傷】。（待確認・本工具未收錄克魯特單位）' }
+  );
+  ['aux_student', 'kh_borthrod', 'kh_kroothawk', 'kh_nomadic', 'kh_rootcarved'].forEach(id => { ENH_SCOPE[id] = 'kroot'; });
+  DET_STRATS.push(
+    // ── 輔助核心隊（官方 Faction Pack v1.2＋v1.7 勘誤）──
+    { id: 'a_mods', det: 'aux_cadre', name: '實驗性改裝（Experimental Modifications）', cp: 1, phases: ['shooting', 'fight'], desc: '你的射擊階段或肉搏階段，友軍克魯特／維斯皮德刺翼單位被選為攻擊時。目標：該單位。效果（v1.7 勘誤）：該單位的攻擊穿甲 +1、力量 +1。' },
+    { id: 'a_expert', det: 'aux_cadre', name: '異族專長（Alien Expertise）', cp: 1, phases: ['movement'], desc: '（v1.7 勘誤）你的移動階段，友軍克魯特／維斯皮德刺翼單位完成衝刺移動時。目標：該單位。效果：該次移動不會使其無法宣告衝鋒。' },
+    { id: 'a_unity', det: 'aux_cadre', name: '團結導引（Guided By Unity）', cp: 1, phases: ['shooting'], desc: '你的射擊階段，友軍鈦帝國單位（克魯特／維斯皮德刺翼除外）被選為射擊時。目標：該單位。效果：其遠程攻擊若目標位於友軍克魯特／維斯皮德刺翼單位 9" 內，獲【致命打擊】。' },
+    // ── 克魯特獵群（Wahapedia 11 版；待確認）──
+    { id: 'kh_join', det: 'kroot_hunt', name: '加入狩獵（Join the Hunt）', cp: 2, phases: ['command', 'movement', 'shooting', 'charge', 'fight'], desc: '任何階段。目標：剛被摧毀的 1 個克魯特步兵或克魯特獵犬單位（即使剛被摧毀也可使用）。效果：在戰略預備隊加入一個與該單位相同、處於起始兵力的新單位。限制：不能用來讓被摧毀的角色單位回到附屬單位；每場戰鬥限 1 次。（待確認）' },
+    { id: 'kh_trap', det: 'kroot_hunt', name: '精心佈下的陷阱（A Trap Well Laid）', cp: 1, phases: ['shooting', 'fight'], desc: '你的射擊階段或肉搏階段。目標：本階段尚未被選為射擊／肉搏的 1 個克魯特單位。效果：該單位結算攻擊後，選 1 個被其命中的敵單位；直到本階段結束，你的克魯特模型攻擊該敵單位時（攻擊單位處於戰震除外），穿甲改善 1。（待確認）' },
+    { id: 'kh_emp', det: 'kroot_hunt', name: 'EMP 手榴彈（EMP Grenades）', cp: 1, phases: ['shooting', 'fight'], desc: '對手射擊階段或肉搏階段，敵方載具單位剛被選為射擊／肉搏時。目標：該敵方載具 8" 內 1 個具【手榴彈】的克魯特單位。效果：直到本階段結束，該敵方載具武器的 WS 與 BS 惡化 1。（待確認）' },
+    { id: 'kh_feast', det: 'kroot_hunt', name: '恐怖盛宴（The Grisly Feast）', cp: 1, phases: ['fight'], desc: '肉搏階段。目標：本階段摧毀 1 個以上敵單位的克魯特單位。效果：對手下一個指揮階段，該單位 6" 內每個敵單位須進行戰震檢定（低於半數兵力者檢定 -1）；受影響的敵單位同階段不需再做其他戰震檢定。（待確認）' },
+    { id: 'kh_guerrilla', det: 'kroot_hunt', name: '游擊戰士（Guerrilla Warriors）', cp: 1, phases: ['movement'], desc: '你的移動階段，克魯特單位剛撤退後。目標：該單位。效果：直到回合結束，該單位可以射擊並宣告衝鋒。（待確認）' },
+    { id: 'kh_hidden', det: 'kroot_hunt', name: '隱匿獵手（Hidden Hunters）', cp: 1, phases: ['shooting'], desc: '對手射擊階段，敵單位剛選定目標後。目標：被選為目標的 1 個克魯特單位。效果：直到本階段結束，只有 18" 內的攻擊模型才能以遠程攻擊選擇該單位為目標。FAQ：若因此使敵方攻擊失去合法目標，附近的克魯特獸騎兵不能以「克魯特群伴」對該攻擊單位射擊。（待確認）' }
+  );
+  const _enhTargets1214 = enhTargets;
+  enhTargets = function (e, lo) { if (IS_TAU && ENH_SCOPE[e.id] === 'kroot') return []; return _enhTargets1214(e, lo); };
+}
+
 const PF_UPGRADES = [
   { n: '對立粒子發射器（15 分・單位升級）', d: '僅限隱形戰鬥服：該單位的偵測範圍減少 3"' },
   { n: '索敵系統（15 分・單位升級）', d: '僅限鬼魅／尋路者／隱形戰鬥服：射擊時選 24" 內 1 個敵方單位，射擊結束前其偵測範圍 +9"' }
@@ -2958,6 +2995,7 @@ const UNIT_CATALOG_STATIC = {
   "sub": "傳奇英雄・戰鬥服・T4／3+／5++・W6・必為戰帥",
   "hp": 6,
   "ab": [
+   "戰略指揮官（戰帥時，每戰鬥輪開始 +1CP・v1.7 軍隊規則）",
    "滲透",
    "獨行特工",
    "潛行",
@@ -3043,10 +3081,11 @@ const UNIT_CATALOG_STATIC = {
   "sub": "傳奇英雄・領袖（可帶領危機戰鬥服）・T5／2+／4++・W8・與以太互斥",
   "hp": 8,
   "ab": [
+   "戰略指揮官（戰帥時，每戰鬥輪開始 +1CP・v1.7 軍隊規則）",
    "深度打擊",
    "領袖",
    "短刃之道（帶領單位攻擊 9\" 內目標造傷 +1）",
-   "純潮的教誨（每戰鬥回合 1 次，對本單位施放計謀 CP -1）"
+   "戰術領袖（每戰鬥輪全軍 1 次：以核心計謀指定本單位時，該次 -1CP・v1.7 取代純潮的教誨）"
   ],
   "r": [
    [
@@ -3185,7 +3224,7 @@ const UNIT_CATALOG_STATIC = {
   "n": "以太",
   "en": "Ethereal",
   "cost": {
-   "first": 50
+   "first": 40
   },
   "t": "infantry",
   "mv": "6\"",
@@ -3213,7 +3252,7 @@ const UNIT_CATALOG_STATIC = {
   "n": "突擊小隊",
   "en": "Strike Team",
   "cost": {
-   "first": 70
+   "first": 65
   },
   "t": "infantry",
   "mv": "6\"",
@@ -3266,8 +3305,8 @@ const UNIT_CATALOG_STATIC = {
   "n": "風暴浪潮",
   "en": "Stormsurge",
   "cost": {
-   "first": 375,
-   "later": 400,
+   "first": 360,
+   "later": 385,
    "after": 1
   },
   "t": "vehicle",
@@ -4045,7 +4084,7 @@ let CAT_CFG = {
 };
 let UNIT_CATALOG = Object.assign({}, UNIT_CATALOG_STATIC, {
   ghostkeel: { n: '鬼魅戰鬥服', en: 'Ghostkeel Battlesuit', cost: { first: 150, later: 165, after: 2 }, t: 'vehicle', suit: true, mv: '10"', sub: '戰鬥服・滲透／獨行特工／潛行・T8／2+・W12・OC3', hp: 12, dmg: 4, dd: 'D3', cfg: 'ghostkeel', fly: true },
-  riptide: { n: '激流戰鬥服', en: 'Riptide Battlesuit', cost: { first: 190, later: 220, after: 2 }, t: 'vehicle', suit: true, mv: '10"', sub: '戰鬥服・T9／2+／4++・W14・OC4', hp: 14, dmg: 4, dd: 'D6', cfg: 'riptide', fly: true, wss: true },
+  riptide: { n: '激流戰鬥服', en: 'Riptide Battlesuit', cost: { first: 180, later: 210, after: 2 }, t: 'vehicle', suit: true, mv: '10"', sub: '戰鬥服・T9／2+／4++・W14・OC4', hp: 14, dmg: 4, dd: 'D6', cfg: 'riptide', fly: true, wss: true },
   vespid: { n: '胡蜂翼兵', en: 'Vespid Stingwings', cost: { first: 70 }, t: 'infantry', mv: '12"', sub: '步兵・飛行・T4／4+・W1・5 或 10 人', cnt: 5, cfg: 'vespid', fly: true }
 });
 if (UNIT_CATALOG.hazard) UNIT_CATALOG.hazard.wss = true;
@@ -4317,7 +4356,7 @@ const AB_GLOSS_V123 = {
     dg_virulent_aura: _UAB('毒疫光環（Virulent Aura）', '毒疫光環', '帶領單位時，該單位遠程攻擊可重擲造傷。', '來源：毒疫領主。', '搭配枯萎領主終結者的遠程火力。'),
     dg_blight_bombardment: _UAB('枯萎轟炸（Blight Bombardment）', '枯萎轟炸', '射擊階段開始時選 30" 內可見的 1 個敵單位；本階段友軍 DG 遠程攻擊它時命中擲 1 可重擲（【爆破】武器可重擲整個命中擲骰）。', '來源：毒疫領主。', '指定給瘟疫爆裂爬行者要打的目標。'),
     dg_vector_disease: _UAB('疾病載體（Vector of Disease）', '疾病載體', '帶領單位時，該單位模型的近戰武器獲【持續命中 1】與【長矛】。', '【長矛】：本回合有衝鋒時造傷 +1。來源：傳染領主。', '衝鋒回合輸出最高。'),
-    dg_unholy_resilience: _UAB('不潔韌性（Unholy Resilience）', '不潔韌性', '每輪第一次被摧毀時，於階段結束擲 D6，2+ 以剩 3 血放回戰場。', '盡量放回原位附近且不可在敵交戰範圍內；每個模型每場只能用一次。來源：傳染領主。', ''),
+    dg_unholy_resilience: _UAB('不潔韌性（Unholy Resilience）', '不潔韌性', '（v1.7 勘誤）每場戰鬥每單位 1 次：具此能力的友軍模型被摧毀時，於該階段結束擲 D6；2+ 將其以剩 3 血放回戰場。', '盡量放回被摧毀的位置附近，且不可處於交戰。舊版「每輪第一次」的寫法已取消。來源：傳染領主。', ''),
     dg_gift_poxes: _UAB('膿瘡之賜（Gift of Poxes）', '膿瘡之賜', '此模型的傳染範圍 +3"。', '來源：膿瘡領主。', '提早把敵人拉進受折磨範圍。'),
     dg_shroud_disease: _UAB('疾病帷幕（Shroud of Disease）', '疾病帷幕', '帶領單位時，除非攻擊模型在 18" 內，否則不能以遠程攻擊選該單位為目標。', '來源：膿瘡領主。', '推進中的步兵可躲開遠程火力。'),
     dg_gift_contagion: _UAB('傳染之禮（Gift of Contagion・靈能）', '傳染之禮', '帶領單位時，該單位攻擊受折磨的目標時獲【持續命中 1】。', '來源：惡毒瘟疫術士。', ''),
@@ -4327,7 +4366,7 @@ const AB_GLOSS_V123 = {
     dg_blinding_spray: _UAB('致盲噴霧（Blinding Spray）', '致盲噴霧', '肉搏階段可選你軍中 1 個具此技能的模型使用：其所屬單位獲【先攻】至階段結束。', '每個模型每場只能被選一次。來源：污穢枯萎者。', '被衝鋒時開，先砍再說。'),
     dg_putrefying_stink: _UAB('腐臭惡息（Putrefying Stink）', '腐臭惡息', '敵模型不能在此模型 9" 內開始或結束衝刺移動。', '來源：污穢枯萎者。', '限制敵方快速搶點。'),
     dg_dg_defenders: _UAB('死亡守衛守護者（Death Guard Defenders）', '死亡守衛守護者', '此模型在友軍 DG 步兵 3" 內時獲【孤狼】。', '來源：納垢惡魔親王。', ''),
-    dg_fevered_strategist: _UAB('狂熱戰略家（Fevered Strategist）', '狂熱戰略家', '每輪 1 次：12" 內的友軍 DG 單位成為計謀目標時，該次計謀 -1CP。', '每輪全軍只能有 1 個具此技能的模型使用。來源：納垢惡魔親王。', ''),
+    dg_fevered_strategist: _UAB('戰術領袖（Tactical Leader）', '戰術領袖', '（v1.7 勘誤，取代「狂熱戰略家」）每戰鬥輪全軍 1 次：你以核心計謀指定本單位為目標時，該次計謀 -1CP。', '只限核心計謀（不含分遣隊計謀），也不再影響 12" 內其他單位。來源：納垢惡魔親王。', ''),
     dg_miasma: _UAB('瘟疫瘴氣（Miasma of Pestilence・光環）', '瘟疫瘴氣', '友軍 DG 單位在此模型 6" 內時，被遠程攻擊時享有掩體。', '來源：納垢惡魔親王。', ''),
     dg_lord_dg: _UAB('死亡守衛之主（Lord of the Death Guard）', '死亡守衛之主', '每回合 1 次，可使用下列 1 項能力。', '・疾病影響：敵單位結束一般／衝刺／撤退移動於某友軍 DG 單位 8" 內時，若該 DG 單位在此模型 6" 內且未交戰，可一般移動至多 5"。<br>・死亡恩賜：肉搏階段，此模型 6" 內友軍 DG 單位成為攻擊目標時使用；至階段結束，該單位模型被近戰摧毀時若尚未戰鬥，擲 D6，2+ 可在攻擊方結束後先戰鬥再移除。<br>・激怒報復：對手射擊階段，此模型 6" 內友軍 DG 單位成為攻擊目標時使用；攻擊方結束後，該單位可如同在你的射擊階段射擊，BS 惡化 1，且只能打那個敵單位。<br>來源：莫塔里安。本工具未自動模擬這三項。', ''),
     dg_host_plagues: _UAB('瘟疫宿主（Host of Plagues）', '瘟疫宿主', '你的移動階段結束時，此模型 6" 內每個敵單位擲 D6（受折磨 +1），3+ 受 D3 致命傷。', '來源：莫塔里安。', ''),
@@ -4395,7 +4434,7 @@ const AB_GLOSS_V123 = {
 };
 // 技能名稱 → 詞條 key（名稱取「：」前、去掉括號）
 const AB_MAP_V123 = {
-  dg: { '毀滅者蜂巢': 'dg_destroyer_hive', '食者瘟疫': 'dg_eater_plague', '混沌領主': 'dg_chaos_lord', '乾化導管': 'dg_desiccation_conduit', '毒疫光環': 'dg_virulent_aura', '枯萎轟炸': 'dg_blight_bombardment', '疾病載體': 'dg_vector_disease', '不潔韌性': 'dg_unholy_resilience', '膿瘡之賜': 'dg_gift_poxes', '疾病帷幕': 'dg_shroud_disease', '傳染之禮': 'dg_gift_contagion', '瘟疫落塵': 'dg_pestilent_fallout', '污穢灌注': 'dg_foul_infusion', '新鮮疾病萃取': 'dg_fresh_disease', '致盲噴霧': 'dg_blinding_spray', '腐臭惡息': 'dg_putrefying_stink', '死亡守衛守護者': 'dg_dg_defenders', '狂熱戰略家': 'dg_fevered_strategist', '瘟疫瘴氣': 'dg_miasma', '死亡守衛之主': 'dg_lord_dg', '瘟疫宿主': 'dg_host_plagues', '納垢祝福灌注': 'dg_infused_blessings', '絕望聖像': 'dg_icon_despair', '行屍瘟疫詛咒': 'dg_walking_pox', '灼熱齊射': 'dg_blistering_fusillade', '沉默護衛': 'dg_silent_bodyguard', '死亡逼近': 'dg_death_approaches', '孢子震波': 'dg_spore_shock', '盤旋死亡': 'dg_hovering_death', '爆裂枯萎': 'dg_explosive_blight', '坦克獵手': 'dg_tank_hunters', '火力支援': 'dg_fire_support', '致命膿汁': 'dg_lethal_ichor', '作嘔活力': 'dg_sickening_vitality', '悲慘喪鐘': 'dg_tocsin', '蟹行步行者': 'dg_scuttling_walker', '污穢彈幕': 'dg_barrage_filth', '恐怖支配': 'dg_dread_dominion', '憎恨不息': 'dg_seething_hatred' },
+  dg: { '戰略指揮官': 'strategic_commander', '戰術領袖': 'dg_fevered_strategist', '毀滅者蜂巢': 'dg_destroyer_hive', '食者瘟疫': 'dg_eater_plague', '混沌領主': 'dg_chaos_lord', '乾化導管': 'dg_desiccation_conduit', '毒疫光環': 'dg_virulent_aura', '枯萎轟炸': 'dg_blight_bombardment', '疾病載體': 'dg_vector_disease', '不潔韌性': 'dg_unholy_resilience', '膿瘡之賜': 'dg_gift_poxes', '疾病帷幕': 'dg_shroud_disease', '傳染之禮': 'dg_gift_contagion', '瘟疫落塵': 'dg_pestilent_fallout', '污穢灌注': 'dg_foul_infusion', '新鮮疾病萃取': 'dg_fresh_disease', '致盲噴霧': 'dg_blinding_spray', '腐臭惡息': 'dg_putrefying_stink', '死亡守衛守護者': 'dg_dg_defenders', '狂熱戰略家': 'dg_fevered_strategist', '瘟疫瘴氣': 'dg_miasma', '死亡守衛之主': 'dg_lord_dg', '瘟疫宿主': 'dg_host_plagues', '納垢祝福灌注': 'dg_infused_blessings', '絕望聖像': 'dg_icon_despair', '行屍瘟疫詛咒': 'dg_walking_pox', '灼熱齊射': 'dg_blistering_fusillade', '沉默護衛': 'dg_silent_bodyguard', '死亡逼近': 'dg_death_approaches', '孢子震波': 'dg_spore_shock', '盤旋死亡': 'dg_hovering_death', '爆裂枯萎': 'dg_explosive_blight', '坦克獵手': 'dg_tank_hunters', '火力支援': 'dg_fire_support', '致命膿汁': 'dg_lethal_ichor', '作嘔活力': 'dg_sickening_vitality', '悲慘喪鐘': 'dg_tocsin', '蟹行步行者': 'dg_scuttling_walker', '污穢彈幕': 'dg_barrage_filth', '恐怖支配': 'dg_dread_dominion', '憎恨不息': 'dg_seething_hatred' },
   orks: { '老大': 'da_boss', '老大彈藥小鬼': 'ork_boss_ammo_runt', '強者為王': 'ork_might_is_right', '威嚇激勵': 'ork_intimidating_motivation', '碾壓衝力': 'ork_krushin_impetus', '大軍閥親衛': 'ork_grand_warlord_ladz', '馬卡里，舉旗！': 'ork_makari', '大 Waaagh! 先知': 'ork_prophet', '繼續獵！': 'ork_keep_huntin', '閃開！': 'ork_dodge_dis', '修好裝甲': 'ork_fix_armour', '更多火力': 'ork_more_dakka', '客製力場': 'ork_kff', 'Waaagh! 能量': 'ork_waaagh_energy', '粗糙手術': 'ork_crude_surgery', '抓住那紅色的': 'ork_red_bit', '客製火力': 'ork_kustom_dakka', '機械知識': 'ork_know_wotz', '彈藥小鬼': 'ork_ammo_runts', '肌肉浪潮': 'ork_tide_muscle', '忙著打架也照做': 'ork_never_too_busy', '群毆': 'ork_mobbed', '被踐踏者': 'ork_downtrodden', '小偷搜刮者': 'ork_thievin', '讓開！': 'ork_get_out_da_way', '雙持客製拳': 'ork_paired_krumpas', '傲慢無敵': 'ork_arrogant_invuln', '開打時間': 'ork_krumpin_time', '找到你了！': 'ork_found_em', '戰術知識': 'ork_taktikal', '無處可藏': 'ork_nowhere_hide', '炸彈鬆鼠': 'ork_bomb_squig', '這是我們的戰利品': 'ork_dats_our_loot', '火箭彈幕': 'ork_rokkit_barrage', '脈衝火箭': 'ork_pulsa_rokkit', '火箭衝鋒': 'ork_rokkit_charge', '野蠻衝擊': 'ork_brutal_impact', '無畏硬殼': 'ork_dread_ard', '移動堡壘': 'ork_mobile_fortress', '跳車出擊': 'ork_pilin_out', '瘋狂火砲': 'ork_madcap_artillery' },
   core: [['深度打擊', 'deep_strike'], ['致命毀滅', 'deadly_demise'], ['受損', 'damaged'], ['滲透', 'infiltrators'], ['忽略痛苦', 'fnp'], ['斥候', 'scouts'], ['潛行', 'stealth'], ['射擊甲板', 'firing_deck'], ['超重步行者', 'super_heavy_walker'], ['運輸', 'transport'], ['特保', 'invuln'], ['孤狼', 'lone_operative'], ['先攻', 'fights_first']]
 };
@@ -4443,7 +4482,7 @@ const TIPS_V124 = {
   "strat_gnawing_hunger": "指揮階段，行屍單位 M +1、近戰 A 與 S +1。評論認為「M +1」才是重點（毒瘴報喪者帶隊後 7\"），近戰數值只是附送；【致命打擊】加上骨顫熱病 -1 保護也能打得出奇多。",
   "strat_hidden_dead": "僅限未附屬角色、位於戰略預備隊的行屍，移動階段增援步驟時獲深度打擊；不能與「行屍之主」同用。用來把備用行屍丟到據點或行動位置。",
   "strat_shock_horror": "任何 DG 單位衝鋒結束後，交戰敵單位各做戰震檢定 -1。若再加上瘟疫戰士或死亡裹屍布的 -1 Ld 光環更可靠；用在能直接奪走對手 VP 或封住計謀的時機。",
-  "strat_shambling_wall": "被射擊時用，把攻擊改由 3\" 內可見的行屍承受。評論點名保護莫塔里安與褻瀆者；行屍必須對攻擊者可見（不是潛伏）。評論也指出 11 版「先擲保護再分配傷害」讓這招與計謀文字有爭議，使用前請與對手確認裁法。",
+  "strat_shambling_wall": "被射擊時用，把攻擊改由 3\" 內可見的行屍承受。評論點名保護莫塔里安與褻瀆者；行屍必須對攻擊者可見（不是潛伏）。v1.7 勘誤已改為「造傷擲骰後由對手逐一把造傷轉給行屍」，舊的裁法爭議不再適用；【毀滅性創傷】的致命傷不能被行屍吸收。",
   "det_engines": "1 DP。膨脹無人機、地獄獸、枯萎運輸者成為「傳染引擎」，遠程獲【突擊】。評論稱這是「極好」的分遣隊：強化你本來就會帶的載具，也是拿 Reconnaissance 傾向的來源之一。2026-08 更新後莫塔里安之錘不再與它互斥，可一起帶。",
   "enh_woe_reaper": "傳染引擎單位升級：戰鬥後 1 名模型回 D3 血。評論認為最適合肉厚的割草型膨脹無人機。",
   "enh_lancet": "地獄獸或枯萎運輸者升級，獲得【MOBILE】。評論認為這是讓地獄獸可玩的關鍵：能穿牆靠近，躲起來再出手。",
@@ -4558,7 +4597,7 @@ const TIPS_V124 = {
   "enh_kaptins_hat": "讓步兵大佬／大機械師能帶領閃亮佬，並可在部署後重新部署 3 個歐克步兵單位。評論看好超重裝甲大機械師（4+ 對遠程特保＋回血）、超重裝甲大佬（11 人單位吃滿衝擊傷害），以及讓閃亮佬變成野獸獵手的野獸老大。",
   "enh_supa_snazz": "閃亮佬單位升級：噴射槍獲【速射 1】。走這個分遣隊的閃亮佬幾乎都會拿，36\" 遠距擊殺模式尤其受益；沒有帶領袖「帽子」玩花招的單位都可以加。",
   "strat_drive_by": "搭載單位使用射擊甲板時，借出的武器全部命中 +1；閃亮佬或坦克殺手坐卡車是主力用法，偶爾也能給頭目。",
-  "strat_grab_it": "射擊後可一般移動 6\" 並結束在據點範圍內（本回合不能衝鋒）。只要有 1 名模型在範圍內即可，可把大部分模型躲到地形後、留 1 名犧牲者；也可純粹拿來脫離。",
+  "strat_grab_it": "射擊後可一般移動 6\" 並結束在據點範圍內（本回合不能衝鋒；v1.7 起也不能登上運輸載具）。只要有 1 名模型在範圍內即可，可把大部分模型躲到地形後、留 1 名犧牲者；也可純粹拿來脫離。",
   "strat_gun_crazy": "被敵人射擊命中後，坦克殺手或閃亮佬可立刻對該敵單位做一次一般射擊。只要 1CP，讓對手不敢慢慢磨閃亮佬，評論稱極強。",
   "det_big_hunt": "以野獸獵手為核心：攻擊怪獸／載具 AP +1（含射擊，別忘了獵手戰車與殺手戰車也是野獸獵手）。與 Green Tide、Blitz Brigade 搭配，後者的「準備好的打手」可讓戰車下車後衝鋒。",
   "enh_glory_hog": "野獸獵手撤退後仍可宣告衝鋒；適合放在隨時要脫離再進場的單位上。",
@@ -5106,6 +5145,63 @@ function wNote(ex) {
   return t.join('・');
 }
 
+// v12.14：① MFM v1.7 點數——舷砲／食人魚可選 1～3 名模型、戰略指揮官（核心角色）
+const MFM_V1214 = 'Munitorum Field Manual v1.7（2026-12-09，GW 官方規則站）';
+const SIZE_V1214 = {
+  // 官方 MFM v1.7：同一資料表第 1～2 隊價格（核心單位不可重複，第 3 隊起價格不會用到）
+  broadside: { label: '舷砲戰鬥服', hp: 8, pts: [75, 150, 255], later: [95, 170, 275], wg: 5, wgNote: '高產量飛彈莢艙 +5／名（以每名模型計，待確認）' },
+  piranha: { label: '食人魚戰機', hp: 7, pts: [65, 110, 165], later: [75, 120, 175] }
+};
+function v1214N(lo, k) { const n = Number(((lo || state.loadout)[k] || {}).size) || 1; return Math.max(1, Math.min(3, n)); }
+function v1214Pts(lo, k) {
+  const c = SIZE_V1214[k], n = v1214N(lo, k);
+  return c.pts[n - 1] + (k === 'broadside' && lo.broadside.mainWeapon === 'hymp' ? c.wg * n : 0);
+}
+function v1214Resize(u, k, n) {
+  if (n <= 1) return u;
+  const c = SIZE_V1214[k], m0 = u.models[0];
+  u.models = [m0, ...Array.from({ length: n - 1 }, (_, i) => ({ key: 'hp' + (i + 2), label: `${c.label} #${i + 2} 血量`, val: c.hp, max: c.hp, isHp: true }))];
+  m0.label = `${c.label} #1 血量${m0.max > c.hp ? '（含盾無）' : ''}`;
+  const alive = v => v.models.map((m, i) => i).filter(i => v.models[i].val > 0);
+  const per = f => v => alive(v).reduce((s, i) => s + f({ ...v, models: [v.models[i]] }), 0);
+  const unitOnce = f => v => f({ ...v, models: [{ val: alive(v).length ? 1 : 0 }] });
+  // 無人機（舷砲 bs_md）沿用整隊設定，不乘模型數（待確認）
+  [...u.ranged, ...u.melee].forEach(w => {
+    const wrap = w.id === 'bs_md' ? unitOnce : per;
+    if (typeof w.getQty === 'function') w.getQty = wrap(w.getQty);
+    if (typeof w.getAttacks === 'function') w.getAttacks = wrap(w.getAttacks);
+  });
+  (u.abilities || []).forEach(a => { if (typeof a.req === 'function') { const r = a.req; a.req = v => alive(v).some(i => r({ ...v, models: [v.models[i]] })); } });
+  u.sub = `${n} 名模型・` + u.sub;
+  return u;
+}
+const SC_LABEL_V1214 = '戰略指揮官（戰帥時，每戰鬥輪開始 +1CP）';
+if (IS_TAU) {
+  const _bcu = buildCoreUnits;
+  buildCoreUnits = function (lo) {
+    const units = _bcu(lo);
+    units.forEach(u => {
+      if (SIZE_V1214[u.id]) { u.pts = v1214Pts(lo, u.id); v1214Resize(u, u.id, v1214N(lo, u.id)); }
+      if (u.id === 'starscythe' && ['enforcer', 'coldstar', 'farsight'].includes(lo.starscythe.leader)) {
+        u.abilities = u.abilities || [];
+        if (!u.abilities.some(a => a.key === 'strategic_commander')) u.abilities.unshift({ key: 'strategic_commander', label: SC_LABEL_V1214, req: v => v.models[0].val > 0 });
+      }
+    });
+    return units;
+  };
+}
+// 戰帥是否具「戰略指揮官」（v1.7 軍隊規則）
+function v1214WarlordSC() {
+  try {
+    const wl = UNITS_DEF.find(u => u.id === state.loadout.warlord);
+    if (!wl || isDestroyed(wl)) return null;
+    if ((wl.abilities || []).some(a => a.key === 'strategic_commander')) return wl;
+    const c = wl.extraKey && UNIT_CATALOG[wl.extraKey];
+    if (c && (c.ab || []).some(t => String(t).startsWith('戰略指揮官'))) return wl;
+  } catch (e) {}
+  return null;
+}
+
 let state = loadState();
 
 function syncUnitsWithLoadout(resetModelsForUnitId) {
@@ -5541,7 +5637,7 @@ function renderBuilderModal() {
       </div>`;
   } else if (activeBuilderTab === 'broadside') {
     const subs = lo.broadside.subSystems;
-    html = `
+    html = `${v1214SizeHtml('broadside')}
       <div class="cfg-group">
         <div class="cfg-title"><span>🔫 舷砲主武器（二選一）</span></div>
         <div class="cfg-radio-grid">
@@ -5584,7 +5680,7 @@ function renderBuilderModal() {
       </div>`;
   } else if (activeBuilderTab === 'pathfinders') {
     const pf = lo.pathfinders;
-    html = `
+    html = `${v1214SizeHtml('pathfinders')}
       <div class="cfg-group">
         <div class="cfg-title"><span>🧑‍✈️ 領袖</span></div>
         <div class="ctrl-row" style="flex-wrap:wrap;">
@@ -5655,7 +5751,7 @@ function renderBuilderModal() {
     html = `
       <div class="cfg-group">
         <div class="cfg-title"><span>👥 小隊規模</span></div>
-        <div class="cfg-opt-stat">第 11 版隱形戰鬥服固定 5 人（1 名 Shas’vre＋4 名 Shas’ui）：1st～2nd 隊 100 分，第 3 隊起 110 分（MFM v1.4）。</div>
+        <div class="cfg-opt-stat">第 11 版隱形戰鬥服固定 5 人（1 名 Shas’vre＋4 名 Shas’ui）：1st～2nd 隊 100 分，第 3 隊起 110 分（MFM v1.7）。</div>
       </div>
       <div class="cfg-group">
         <div class="cfg-title"><span>🔫 融合槍數量（最多 2 把，替換連發砲）</span></div>
@@ -5691,7 +5787,7 @@ function renderBuilderModal() {
           </select>`).join('')}
       </div>`;
   } else if (activeBuilderTab === 'piranha') {
-    html = `
+    html = `${v1214SizeHtml('piranha')}
       <div class="cfg-group">
         <div class="cfg-title"><span>🔫 食人魚主武器（二選一）</span></div>
         <div class="cfg-radio-grid">
@@ -6531,7 +6627,7 @@ ${lo.starscythe.leader==='none'?'':`・${cmdLeaderName(lo)}${lo.warlord==='stars
   裝備：${[...cmdGearZh, ...(lo.starscythe.leader==='farsight'?[]:['戰鬥服鐵拳']), ...cmdDronesZh].join('、')}
 
 `}
-・雙槍${lo.warlord==='twin_lance'?'［戰帥］':''}（240 分）
+・雙槍${lo.warlord==='twin_lance'?'［戰帥］':''}（250 分）
   裝備：瑞蘭塔爾（融合消除者）、瑞洛凱（離子散射砲），各自標配碎片風暴系統、XV 脈衝手槍、MV15 槍械無人機
 
 ■ 戰線
@@ -6546,16 +6642,16 @@ ${lo.starscythe.leader==='none'?'':`・${cmdLeaderName(lo)}${lo.warlord==='stars
 
 ■ 其他單位
 
-・舷砲戰鬥服 ×1（75 分）
+・舷砲戰鬥服 ×${v1214N(lo,'broadside')}（${v1214Pts(lo,'broadside')} 分）
   裝備：${[bsMainZh, ...bsSubsZh, ...fmtDroneList(lo.broadside.drones,'zh'), '沉重軀體'].join('、')}
 
 ・危機${suitNameZh(lo)}戰鬥服 ×3（${suitBasePts(lo)} 分）
   裝備：${suitWeaponZh(lo) || suitModeZh}、戰鬥服鐵拳 ×3${lo.starscythe.suitGunDrones>0?`、槍械無人機 ×${lo.starscythe.suitGunDrones}`:''}${lo.starscythe.suitShieldDrones>0?`、盾牌無人機 ×${lo.starscythe.suitShieldDrones}`:''}（全隊總血量 ${12+lo.starscythe.suitShieldDrones} 血）
 
-・尋路者小隊 ×10（85 分）
+・尋路者小隊 ×10（${pfBasePts(lo)} 分）
   裝備：${[lo.pathfinders.railCount>0?`磁軌步槍 ×${lo.pathfinders.railCount}`:'', lo.pathfinders.ionCount>0?`離子步槍 ×${lo.pathfinders.ionCount}`:'', lo.pathfinders.grenadeLauncher?'半自動榴彈發射器 ×1（EMP／融合）':'', `脈衝卡賓槍 ×${pfCarbCnt}`, '脈衝手槍 ×10', pfSpecZh, ...fmtDroneList(lo.pathfinders.drones,'zh')].filter(Boolean).join('、')}
 
-・食人魚戰機 ×1（65 分）
+・食人魚戰機 ×${v1214N(lo,'piranha')}（${v1214Pts(lo,'piranha')} 分）
   裝備：${lo.piranha.mainWeapon==='fusion'?'食人魚融合槍':'食人魚連發砲'}、雙聯脈衝卡賓槍 ×2${lo.piranha.seekers>0?`、導引飛彈 ×${lo.piranha.seekers}`:''}、裝甲車體
 
 ・隱形戰鬥服 ×${stSize}（${stPts} 分）
@@ -6566,7 +6662,7 @@ ${lo.starscythe.leader==='none'?'':`・${cmdLeaderName(lo)}${lo.warlord==='stars
     const stPts = 100;
     return `+++++++++++++++++++++++++++++++++++++++++++++++
 + FACTION KEYWORD: Xenos - T'au Empire
-${upgLineEn()}+ DETACHMENT: ${({montka:"Mont'ka",retaliation:'Retaliation Cadre',kauyon:'Kauyon',experimental:'Experimental Prototype Cadre',pathfinder:'Advanced Acquisition Cadre'})[state.det] || "Mont'ka"}
+${upgLineEn()}+ DETACHMENT: ${({montka:"Mont'ka",retaliation:'Retaliation Cadre',kauyon:'Kauyon',experimental:'Experimental Prototype Cadre',pathfinder:'Advanced Acquisition Cadre',aux_cadre:'Auxiliary Cadre',kroot_hunt:'Kroot Hunting Pack'})[state.det] || "Mont'ka"}
 + TOTAL ARMY POINTS: ${totalPts}pts / ${sizeInfo().pts}pts
 + WARLORD: ${warlordEn}
 + ENHANCEMENTS: ${activeEnhEn.length ? activeEnhEn.join(', ') : 'None'}
@@ -6584,7 +6680,7 @@ ${cmdGearEn.join('\n')}
 ${cmdDronesEn.join('\n')}${lo.starscythe.cmdEnh!=='none'?`\n• Enhancement: ${cmdEnhObj.en}`:''}
 
 `}
-The Twin Lance (240 pts)
+The Twin Lance (250 pts)
 ${lo.warlord==='twin_lance'?'• Warlord\n':''}• 1x Ri'Lantar
     • 1x Fusion eliminator
     • 1x MV15 Gun Drone
@@ -6618,8 +6714,8 @@ ${lo.devilfish.seekers>0?`• ${lo.devilfish.seekers}x Seeker missile\n`:''}• 
 
 OTHER DATASHEETS
 
-Broadside Battlesuits (75 pts)
-• 1x Broadside Shas'vre
+Broadside Battlesuits (${v1214Pts(lo,'broadside')} pts)
+• ${v1214N(lo,'broadside')}x Broadside Shas'vre
     • 1x Crushing bulk
     • 1x ${bsMainEn}
 ${fmtDroneList(lo.broadside.drones,'en').map(x => `    • ${x}`).join('\n')}${bsSubsEn.length?'\n'+bsSubsEn.join('\n'):''}
@@ -6628,7 +6724,7 @@ Crisis ${suitNameEn(lo)} Battlesuits (${suitBasePts(lo)} pts)
 • 3x Crisis ${suitNameEn(lo)} Battlesuits (${suitWeaponEn(lo) || suitModeEn})
     • 3x Battlesuit fists${lo.starscythe.suitGunDrones>0?`\n    • ${lo.starscythe.suitGunDrones}x Gun Drone`:''}${lo.starscythe.suitShieldDrones>0?`\n    • ${lo.starscythe.suitShieldDrones}x Shield Drone`:''}
 
-Pathfinder Team (85 pts)
+Pathfinder Team (${pfBasePts(lo)} pts)
 • 1x Pathfinder Shas'ui
     • 1x Close combat weapon
     • 1x ${pfSpecEn}
@@ -6637,7 +6733,7 @@ ${fmtDroneList(lo.pathfinders.drones,'en').map(x => `    • ${x}`).join('\n')}
     • 1x Pulse pistol${lo.pathfinders.grenadeLauncher?'\n• 1x Pathfinder w/ Semi-automatic grenade launcher\n    • 1x Pulse carbine, 1x Pulse pistol, 1x Semi-automatic grenade launcher':''}
 • ${Math.max(0, pfCarbCnt - 1 - (lo.pathfinders.grenadeLauncher?1:0))}x Pathfinder (Pulse carbine, Pulse pistol)${lo.pathfinders.railCount>0?`\n• ${lo.pathfinders.railCount}x Pathfinder w/ Rail rifle`:''}${lo.pathfinders.ionCount>0?`\n• ${lo.pathfinders.ionCount}x Pathfinder w/ Ion rifle`:''}
 
-Piranha (65 pts)
+Piranhas (${v1214Pts(lo,'piranha')} pts, ${v1214N(lo,'piranha')} model${v1214N(lo,'piranha')>1?'s':''})
 • 1x Armoured hull
 • 1x ${lo.piranha.mainWeapon==='fusion'?'Piranha fusion blaster':'Piranha burst cannon'}
 ${lo.piranha.seekers>0?`• ${lo.piranha.seekers}x Seeker missile\n`:''}• 2x Twin pulse carbine
@@ -6896,7 +6992,7 @@ function renderMetaBody() {
   if (ids.length) h += grp('⚡ 一鍵套用範本', `<div style="display:flex;flex-wrap:wrap;gap:6px;">${ids.map(id => `<button class="btn-chip ochre" onclick="applyPresetRoster('${id}'); closeModal('meta-modal');">${esc(PRESETS[id].name)}</button>`).join('')}</div>`);
   if (M.caveats && M.caveats.length) h += `<div class="cfg-opt-stat" style="margin-top:8px;">⚠️ ${M.caveats.map(esc).join('・')}</div>`;
   if (M.sources && M.sources.length) h += `<div class="cfg-opt-stat" style="margin-top:6px;">資料來源：${M.sources.map(s => `${esc(s.name)}（${esc(s.asOf)}）`).join('、')}</div>`;
-  if (M.dataVersions) h += `<div class="cfg-opt-stat" style="margin-top:6px;">規則／點數版本：${esc(M.dataVersions.rules)}；${esc(M.dataVersions.points)}；${esc(M.dataVersions.balance)}</div>`;
+  if (M.dataVersions) h += `<div class="cfg-opt-stat" style="margin-top:6px;">規則／點數版本：${esc(M.dataVersions.rules)}；${esc(MFM_V1214)}；${esc(M.dataVersions.balance)}</div>`;
   el.innerHTML = h;
   const tag = document.getElementById('meta-updated'); if (tag) tag.textContent = `${M.period || ''}・更新 ${M.updatedAt || '—'}`;
   const days = M.updatedAt ? Math.floor((Date.now() - new Date(M.updatedAt + 'T00:00:00').getTime()) / 86400000) : null;
@@ -6932,7 +7028,7 @@ function extraBuilderHtml(id) {
   }
   h += `<div class="cfg-group"><div class="cfg-title"><span>🔫 目前武器（資料表）</span></div>${u.ranged.map(w => `<div class="cfg-opt-stat">・${esc(w.name)}：${w.range}・BS ${w.bs ? w.bs + '+' : '自動'}・S${w.s}・AP${w.ap}・D${w.d}${(w.kws || []).length ? '・' + (w.kws || []).map(k => (GLOSSARY[k] ? GLOSSARY[k].title.split('（')[0] : k)).join('／') : ''}</div>`).join('') || '<div class="cfg-opt-stat">無遠程武器</div>'}</div>`;
   if (!IS_TAU) h += `<div class="cfg-group"><div class="cfg-title"><span>⚔️ 目前近戰武器</span></div>${u.melee.map(w => `<div class="cfg-opt-stat">・${esc(w.name)}${w.getQty(u) > 1 ? ' ×' + w.getQty(u) : ''}：A${w.getAttacks(u)}・WS ${w.ws}+・S${w.s}・AP${w.ap}・D${w.d}${(w.kws || []).length ? '・' + w.kws.map(k => (GLOSSARY[k] ? GLOSSARY[k].title.split('（')[0] : k)).join('／') : ''}${w.extraNote ? '・' + w.extraNote : ''}</div>`).join('') || '<div class="cfg-opt-stat">無近戰武器</div>'}</div>`;
-  h += `<div class="cfg-opt-stat">數據：Wahapedia 11 版（${META_DATA.dataVersions ? META_DATA.dataVersions.points : ''}）。</div>`;
+  h += `<div class="cfg-opt-stat">數據：Wahapedia 11 版（${MFM_V1214}）。</div>`;
   return h;
 }
 
@@ -7239,7 +7335,7 @@ const STRAT_FX_V125 = {
   k_ambush: { sc: 'one', el: SFX_U.any, on: 'r', mods: { ap: 1 }, cond: (u, w, T, d) => d <= 9, ct: '目標需在 9" 內（目標條件選距離）', noR: [1, 2], lv: 'full' },
   k_coord: { sc: 'one', el: SFX_U.any, en: () => '須為剛被選為觀測單位的單位', on: 'r', mods: { hit: 1, notes: ['僅限攻擊受標記單位；有標記光束者另獲【無視掩體】'] }, lv: 'partial' },
   k_embark: SFX_D('登上運輸載具，工具不模擬。', 'unit'),
-  k_photon: SFX_D('敵方戰震檢定與衝鋒 -2，工具不模擬敵方。', 'enemy'),
+  k_photon: SFX_D('敵方戰震檢定與衝鋒 -1（v1.7），工具不模擬敵方。', 'enemy'),
   k_wall: SFX_D('移入戰略預備隊，工具不模擬。', 'unit'),
   // ── 鈦：先攻搶佔／實驗原型／報復 ──
   p_beacon: SFX_D('據點鞏固，工具不模擬據點。', 'unit'),
@@ -8240,7 +8336,7 @@ const BV128_TAU = {
     stormsurge: { M: '8"', T: 11, Sv: '2+', W: 20, Ld: '7+', OC: 6, inv: '4+' }
   },
   virt: {
-    t_fireblade: { name: '火刃首領', en: 'Cadre Fireblade', pts: '50', type: 'infantry', isChar: true, sub: '步兵・手榴彈',
+    t_fireblade: { name: '火刃首領', en: 'Cadre Fireblade', pts: '40', type: 'infantry', isChar: true, sub: '步兵・手榴彈',
       st: { M: '6"', T: 3, Sv: '4+', W: 3, Ld: '7+', OC: 1 },
       ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['火刃脈衝步槍', '30"', 1, 3, 5, 0, '2', ['rapid_fire']]],
       melee: [['近戰武器', 3, 4, 3, 0, '1']],
@@ -8656,6 +8752,83 @@ const BV128_TAU = {
   if (st) st.textContent += css;
   else { const s = document.createElement('style'); s.id = 'bv1211-style'; s.textContent = css; document.head.appendChild(s); }
   if (BV.mounted && BV.mode() === 'browse') BV.render();
+})();
+
+// ==========================================
+// v12.14：④ 官方核心規則原文（GW 官方中文規則站 v1.7，簡體以 OpenCC s2tw 轉繁體）＋新詞條；② 戰略指揮官／戰術領袖詞條
+// 只收錄本工具有用到的詞條所對應的章節；資料內嵌在 HTML，離線（SW 快取 index.html）也能看。
+// ==========================================
+const CORE_ZH_V1214 = {"s":{"24.18":{"t":"[無視掩體]","p":["當一次[無視掩體]攻擊對一個單位進行攻擊時，","・如果那個單位擁有隱匿，[無視掩體]無效。","・否則，那個單位無法獲得針對那次攻擊的掩體增益（13.08），包括給予模型或單位掩體增益的其他規則。"]},"24.33":{"t":"隱秘","p":["如果一個單位中的所有模型都擁有本技能，那麼每當那個單位受到一次遠程攻擊時，單位針對那次攻擊擁有掩體增益（13.08）。"]},"24.04":{"t":"[突擊]","p":["包含了一個或更多擁有[突擊]武器的模型的單位可以進行突擊射擊（10.05）。"]},"24.23":{"t":"[致命一擊]","p":["每次使用[致命一擊]武器進行攻擊時，如果攻擊造成暴擊命中，那麼您可以選擇讓那次攻擊自動致傷目標。\n\n設計師註解：選擇自動致傷目標意味著那次攻擊不需要對目標進行致傷擲骰。您可能會選擇不這麼做，因為自動致傷意味著攻擊無法造成暴擊致傷，因此不會觸發像[毀滅傷害]這樣的技能。"]},"24.36":{"t":"[連擊]","p":["這類技能總是會以[連擊 X]的形式進行表示。每次使用[連擊]武器進行的攻擊造成暴擊命中時，那次攻擊將造成 X 數量的額外命中。\n\n示例：一次使用[連擊 2]武器進行的攻擊造成了一次暴擊命中。因此那次攻擊將對目標造成總共三次命中（一次來自暴擊命中，另外兩次來自[連擊 2]技能）。"]},"24.30":{"t":"[速射]","p":["這技能總是會以[速射 X]的形式出現。每當您為一件[速射]武器收集攻擊骰時，在選擇目標步驟中，如果目標單位位於武器攻擊範圍的一半以內，那麼收集 X 數量的額外攻擊骰。\n\n示例：如果使用一件 A 屬性為 1 的[速射 1]武器對一個位於武器攻擊範圍一半以內的單位進行攻擊，那麼您將為那件武器收集額外一枚攻擊骰（總共收集兩枚）。"]},"24.38":{"t":"[雙聯]","p":["每次使用[雙聯]武器進行攻擊時，您可以重擲致傷擲骰。"]},"24.16":{"t":"[重型]","p":["在己方射擊階段中，每次使用[重型]武器進行攻擊時，如果攻擊單位滿足以下所有條件，那麼命中擲骰的結果增加 1 點：","・那個單位不處於交戰狀態。","・那個單位不是在本回合中被部署至戰場的。","・在本回合中，那個單位中沒有模型移動超過 3\"。"]},"24.19":{"t":"[曲射]","p":["包含了一個或更多擁有[曲射]武器的模型的單位可以進行曲射（10.07）。"]},"24.37":{"t":"[洪流]","p":["每次使用[洪流]武器進行攻擊時，攻擊自動命中目標。","■ 24.37.01","[洪流] 武器無法獲得[曲射]或[精準]。"]},"24.05":{"t":"[爆炸]","p":["每當您為一件[爆炸]武器收集攻擊骰時，在選擇目標步驟中，目標單位每存在五個模型（向下取整），便額外添加一枚攻擊骰。\n\n如果本技能以[爆炸 X]的形式表示，則每當您為這樣的武器收集攻擊骰時，在選擇目標步驟中，目標單位每存在五個模型（向下取整），就額外添加 X 數量的攻擊骰。\n\n示例：如果一件 A 屬性為 3 的[爆炸 2]武器對包含了 12 個模型的單位進行攻擊，那麼您將為那件武器收集額外四枚攻擊骰（總共七枚）。"]},"24.10":{"t":"[毀滅傷害]","p":["每次使用一件[毀滅傷害]武器進行攻擊時，如果攻擊造成了暴擊致傷，那麼那次攻擊流程結束，目標單位受到相當於那件武器 D 屬性數量的致命傷。這些傷害將在武器攻擊造成的普通傷害之後進行結算。\n\n[毀滅傷害]武器每一次通過暴擊致傷所造成的致命傷最多隻能對一個模型造成傷害；那一次攻擊造成的任何剩餘的致命傷將被捨棄。\n\n示例：一次使用[毀滅傷害]武器進行的攻擊造成了一次暴擊致傷，武器的 D 屬性為 3，因此對仲裁者小隊造成 3 處致命傷。前 2 處致命傷足夠將 1 個仲裁者模型摧毀，因此剩餘的一點致命傷被捨棄。"]},"24.25":{"t":"[熱熔]","p":["這個技能總是會以[熱熔 X]的形式出現。每當一個模型使用[熱熔]武器進行攻擊時，在選擇目標步驟中，如果目標單位位於這件武器攻擊範圍的一半以內，那麼直到攻擊單位的攻擊被結算完成前，那件武器的 D 屬性增加 X。\n\n示例：一個模型使用[熱熔 2]武器對一個位於武器攻擊範圍一半以內的單位進行攻擊，武器的 D 屬性為 D6。在結算這次攻擊時，那件武器的 D 屬性為 D6+2。"]},"24.26":{"t":"[單發]","p":["每一件擁有本技能的武器在戰鬥中只能被選擇進行攻擊一次。\n\n如果一個被摧毀的模型被返還至單位中，其擁有的所有在戰鬥中已經被選擇進行過攻擊的[單發]武器不能再次被選擇用於攻擊。如果一個全新的單位被添加至軍隊，那麼那個單位中所有的[單發]武器可以在戰鬥中被選擇進行攻擊一次。","■ 24.26.01 - 多個[單發]武器","如果一個模型裝備多件同樣的武器並且它們擁有 [單發] 技能(例如 2 個獵殲導彈)，那麼這個模型可以使用這些武器各進行一次射擊。"]},"24.27":{"t":"[手槍]","p":["[手槍]和[近距離]在所有規則中都被視為同一個規則。具體請參見[近距離]。\n\n設計師注：[手槍]是一個預先存在的技能，它將隨著這次《戰錘 40000》版本的發展被[近距離]技能替代。這兩個技能的功能相同，但是後者更適合用於對這種類型的武器進行統稱。"]},"24.15":{"t":"[危險]","p":["每當一個單位被選擇進行射擊或者被選擇進行近戰時，在這個單位結算完所有的攻擊後，您在選擇武器步驟中每選擇了一件[危險]武器，就進行一次危險擲骰（06.03）。"]},"24.11":{"t":"[額外攻擊]","p":["每當一個單位進行近戰時，如果那個單位中包含了一個或多個擁有[額外攻擊]武器的模型，那麼除了任何其他武器以外，這些模型可以使用這類武器進行攻擊。在選擇武器步驟中（04.04），您必須為這些模型選擇：","・模型裝備的所有[額外攻擊]武器。","・如果可能，那個模型裝備的一件其他近戰武器。","■ 24.11.01 - 僅限[額外攻擊]武器","如果一個單位擁有[額外攻擊]武器，則它在用[額外攻擊]武器進行攻擊時，無需選擇沒有[額外攻擊]技能的武器。"]},"24.08":{"t":"致命破滅","p":["這類技能總是以致命破滅 X的形式出現。每當擁有這類技能的一個模型被摧毀時，在搭乘在其中的其他單位（若有）進行了緊急脫離移動後，擲一枚 D6。若結果為 6，那麼那個模型將造成致命破滅；每個位於那個模型 6\" 內的單位將受到相當於 X 數量的致命傷（如果這是一個隨機數值，那麼為每一個位於其 6\" 內的單位分別進行擲骰）。"]},"24.09":{"t":"深入打擊","p":["每當一個單位進行入場移動時（20.04），如果單位中的每個模型都擁有這個技能，那麼這個單位可以被部署在戰場上位於敵方單位水平 8\" 外的任意位置，這也包括對手的部署區內。"]},"21.03":{"t":"飛行模型","p":["擁有飛行關鍵字的模型，以及這些模型所屬的單位能夠飛行。一些規則還會將這類模型/單位稱作為飛行模型/飛行單位。\n\n每當一個飛行單位被選擇進行一次常規、突進、後撤或者衝鋒移動時，在移動那個單位中的任何模型前，活躍玩家可以宣佈這個單位將飛向空中。若這麼做，那麼在結算那次移動時：","・移動的最大距離減少 2\"。","・每當一個飛行模型移動時：","・在判斷模型移動經過的距離時無視所有垂直移動的距離。","・模型可以移動穿過任何類型的模型（包括敵方模型和兇獸/載具模型)。","・模型可以水平和垂直移動穿過所有種類的地形模型。","飛向空中","• 這個激流戰鬥服能夠 飛行。這個單位進行一次突進移動，最大距離為 16\"。\n• 在移動單位前，活躍玩家宣佈它將飛向空中。這次移動的最大距離被降低至 14\"，但在移動期間，激流戰鬥服能夠移動穿過所有敵方單位（包括 載具）和所有地形模型，忽略在地形模型上進行垂直向上和向下移動的所有距離。"]},"24.31":{"t":"斥候","p":["本技能總是會以斥候 X\" 的形式出現。在結算戰前技能步驟中，如果單位中的每一個模型都擁有本技能，那麼您可以選擇以下一個效果：","・如果單位位於戰略預備隊中，那麼您可以將其部署在戰場上完全位於己方部署區內的任意位置。","・如果單位完全位於己方部署區內，那麼可以進行一次斥候移動（24.32）。","・如果那個單位搭乘在一個完全位於己方部署區內的專用運輸工具中，並且搭乘在那個專用運輸工具中的所有單位都擁有斥候技能，那麼那個專用運輸工具可以進行一次斥候移動。"]},"24.32":{"t":"斥候移動","p":["最大距離：斥候 X\"中的X\"。","滿足條件：當前是結算戰前技能步驟，並且單位完全位於己方部署區內。","效果：單位根據移動規則（03）的描述進行移動。","移動後:單位必須位於所有敵方單位的水平 8\" 外。"]},"24.20":{"t":"滲透者","p":["在部署階段中，如果單位中的每個模型都擁有這個技能，那麼這個單位可以被部署在戰場上位於對手部署區和所有敵方單位水平 8\" 外的任意位置。"]},"08.03":{"t":"戰鬥震懾步驟","p":["活躍玩家必須為自己軍隊中每一個滿足以下一個或多個條件的單位進行一次戰鬥震懾擲骰（01.07）：","・那個單位目前處於戰鬥震懾狀態。","・那個單位處於或者低於半數兵力。","如果一個單位在本階段開始時處於戰鬥震懾狀態，並且在本階段中進行的戰鬥震懾擲骰成功，那麼它將不再處於戰鬥震懾狀態。","戰鬥震懾示例","■ 08.03.01 - 多次戰鬥震懾擲骰","在戰鬥震懾步驟（08.03）中，除非有其他明確規定，每個單位僅能進行不超過一次戰鬥震懾擲骰。如果一個單位因為任何理由，必須在該步驟中，且在“戰鬥震懾狀態”或“處於或低於半數兵力”的規則生效前，進行戰鬥震懾擲骰，則那個單位不需要再由於處於戰鬥震懾狀態，或由於處於或低於半數兵力，另外單獨進行戰鬥震懾擲骰。","該單位的起始兵力為 3，因此不處於或低於半數兵力，不過該單位正處於戰鬥震懾狀態，因此必須為其進行一次戰鬥震懾擲骰。如果擲骰成功，那麼該單位不再處於戰鬥震懾狀態。","該單位的起始兵力為 10。該單位目前剩餘五個模型，因此處於半數兵力並且必須進行一次戰鬥震懾擲骰。","該單位的起始兵力為 5。該單位目前剩餘兩個模型，因此低於半數兵力並且必須進行一次戰鬥震懾擲骰。","該 載具 的起始兵力為 1並且 W 屬性為 11。該載具剩餘 3 點耐傷，因此低於半數兵力，所以必須進行一次戰鬥震懾擲骰。"]},"24.39":{"t":"受損","p":["這類技能總是會以[受損 X]的形式進行表示。在一個模型剩餘的耐傷數量小於等於 X 的數值時，那個模型受損：","・在一個模型受損時，那個模型進行的攻擊擲骰結果 -1。"]},"24.12":{"t":"不覺疼痛","p":["這類技能總是會以不覺疼痛 X+的形式出現。每當一個擁有本技能的模型失去一點耐傷時，擲一枚 D6：若結果為 X+ ，那麼就不會失去那點耐傷。"]},"24.03":{"t":"[針對]","p":["這類技能總是會以[針對“X” Y+]的形式出現。每次使用[針對]武器進行攻擊時，如果目標擁有“X”處的關鍵字，那麼未修正結果為 Y+ 的致傷擲骰將造成暴擊致傷。示例：一次對載具單位進行的攻擊使用了[針對載具 4+]武器，未修正結果為 4+ 的致傷擲骰會造成一次暴擊致傷。在使用[針對靈能者 2+]武器對靈能者單位進行攻擊時，未修正結果為 2+ 的致傷擲骰會造成暴擊致傷。"]},"24.06":{"t":"[劈砍]","p":["這類技能總是會以[劈砍 X]的形式出現。每當您為一件[劈砍]武器收集攻擊骰時，如果您為那件武器的所有攻擊都只選擇了一個目標，那麼在選擇目標步驟中，目標單位每存在五個模型（向下取整），就添加 X 數量的額外攻擊骰。\n\n示例：如果一件 A 屬性為 3 的[劈砍 1]武器對包含了 16 個模型的單位進行攻擊，那麼您將為那件武器收集額外三枚攻擊骰（總共六枚）。"]},"24.07":{"t":"[近距離]","p":["包含了一個或更多擁有[近距離]武器的模型的單位可以進行近距離射擊（10.06）。在使用其他射擊類型時，您只能為單位中的每個模型（兇獸/載具模型除外）選擇以下一種選項來進行攻擊：","・模型擁有的一件或多件[近距離]武器。","・模型擁有的一件或多件其他類型的遠程武器。"]},"24.29":{"t":"[靈能]","p":["每次使用[靈能]武器進行攻擊時，您可以忽略任意或所有對那次攻擊的 BS 或 WS 屬性的修正，以及任意或所有對命中擲骰的修正。使用[靈能]武器進行的攻擊被稱為靈能攻擊（這對觸發一些規則十分重要）。"]},"24.21":{"t":"[騎槍]","p":["每次使用[騎槍]武器進行攻擊時，如果攻擊模型所在單位在本回合中進行了一次衝鋒移動，那麼致傷擲骰的結果增加 1 點。"]},"24.28":{"t":"[精準]","p":["在結算使用[精準]武器進行的攻擊時，在分配順序步驟開始時（05.03），如果目標單位中包含一個或多個對攻擊模型可見的角色模型，那麼活躍玩家可以選擇一個包含了這些可見角色模型的分配群組。若這麼做，那麼直到攻擊被結算完成前，或者直到那個群組中的角色被摧毀前（以先滿足的條件為準），那個角色群組是當前的分配群組。","■ 24.28.01 - 精準與毀滅傷害","由具備 [毀滅傷害]技能的[精準]攻擊造成的 致命傷，必須首先分配給那些[精準]攻擊選擇的 角色分組（如果該分組還沒有被摧毀的話）。"]},"24.14":{"t":"火力平臺","p":["這類技能總是會以火力平臺 X的形式出現。在己方射擊階段中，每當擁有本技能的運輸工具被選擇進行射擊時，如果有一個或更多單位搭乘在其中，那麼結算以下流程：\n\n1. 選擇最多 X 個搭乘在這個運輸工具中的模型(在本階段中已經被選擇進行射擊的單位中的模型除外）。\n\n2. 為每一個被選擇的模型選擇一件遠程武器（[單發]武器除外）。\n\n3. 直到這個運輸工具結算完所有的攻擊之前，除了自身擁有的武器外，它還擁有所有被選擇的遠程武器。\n\n4. 直到回合結束前，搭乘在這個運輸工具中的單位不能進行射擊。"]},"24.35":{"t":"超重型機甲","p":["每當擁有該技能的單位進行一次常規移動，突進移動或後撤移動時：\n\n▪ 那個單位中的模型可以移動穿過敵方模型（包括兇獸/載具模型，但巨型模型除外）並且可以水平穿過等於或低於 4“ 的地形模型部分。\n▪ 在該單位進行移動前，您可以選擇在該次移動結束前，那個單位中的所有模型擁有機動關鍵字。如果您這樣做，當那次移動結束時，擲一枚 D6；如果擲骰結果為 1，那個單位受到 D3 點致命傷。"]},"24.24":{"t":"獨行特工","p":["除非擁有本技能的單位是聯合單位的一部分，否則這個單位對敵方模型不可見，除非敵方模型位於本單位的 12\" 內。此外，擁有本技能的單位不能被選擇成為[曲射]武器的目標，除非攻擊模型位於這個單位的 12\" 內。\n\n如果本技能以獨行特工 X\" 的形式出現，那麼除非這個單位是聯合單位的一部分，否則這個單位對敵方模型不可見，除非敵方模型位於那個單位的 X\" 內，此外，擁有本技能的單位不能被選擇成為 [曲射] 武器的目標，除非攻擊模型位於這個單位的 X\" 內。","■ 24.24.01 - 聯合單位和獨行特工","如果一個 聯合單位中的所有模型都擁有獨行特工技能，那麼這個單位將獲得獨行特工技能的效果。\n\n如果一個單位擁有獨行特工技能的效果，但是那個單位中模型的獨行特工技能擁有不同的數值距離，那麼那個單位在戰場上的模型中，最高的數值將適用至整個單位。\n\n如果一個低於起始兵力的聯合單位，只含有有用獨行特工技能的模型，則獨行特工技能再次開始生效。\n\n示例：一個擁有獨行特工技能的 角色與一個擁有獨行特工 15\" 技能的護衛單位組成聯合單位。獨行特工 15\" 技能的效果將適用於整個單位。\n示例：一個擁有獨行特工技能的 角色與一個沒有獨行特工 技能的護衛單位組成聯合單位。當所有的護衛模型被摧毀，只留下角色時，該角色的獨行特工 技能再次生效。"]},"24.13":{"t":"先攻","p":["當一個單位中的所有模型都擁有本技能時，那個單位屬於先攻單位。\n\n參見近戰階段中的結算先攻步驟（12.04）。"]},"24.22":{"t":"領袖","p":["在戰鬥開始前的召集軍隊步驟中，己方軍隊中每存在一個領袖和輔助單位，您便可以選擇那個單位可以領導的一個己方護衛單位。那個單位將在戰鬥中領導被選擇的護衛單位並與其組成一個聯合單位。\n\n除非有其他明確規定，每個護衛單位只能與一個領袖單位和一個輔助單位組成聯合單位。\n\n參見聯合單位（19）"]},"24.34":{"t":"輔助","p":["在戰鬥開始前的召集軍隊步驟中，己方軍隊中每存在一個領袖和輔助單位，您便可以選擇那個單位可以領導的一個己方護衛單位。那個單位將在戰鬥中領導被選擇的護衛單位並與其組成一個聯合單位。\n\n除非有其他明確規定，每個護衛單位只能與一個領袖單位和一個輔助單位組成聯合單位。\n\n參見聯合單位（19）。"]},"18":{"t":"運輸工具","p":["■ 運輸工具","運輸工具模型可以搭載士兵穿梭戰場。本章節將解釋如何在戰鬥中使用這類載具，以及如何讓單位搭乘和脫離運輸工具。","■ 18.01 - 搭載容量","運輸工具模型的資料表上會列有搭載容量。這個部分將決定可以搭乘運輸工具的己方模型種類和最大數量。只要搭載容量足夠，同一個運輸工具模型可以同時搭載多個單位。\n\n在戰鬥開始前，在宣佈戰鬥編隊步驟中，你的單位可以搭乘在任何擁有足夠搭載容量運輸整個單位的己方運輸工具模型當中。\n\n每一個專用運輸工具模型都必須有一個己方單位搭乘其中。在這個步驟結束時，每個沒有單位搭乘的己方專用運輸工具模型都被摧毀，但不會觸發任何當模型被摧毀時觸發的規則。","■ 18.02 - 搭乘","在第一戰鬥輪次開始後，己方單位可以在進行了一次常規、突進或後撤移動後搭乘一個己方運輸工具模型，但必須滿足以下所有條件：","・單位中的每個模型都位於那個運輸工具的 3\" 內。","・那個單位不是在本回合中被部署至戰場的。","・那個單位可以搭乘在那個運輸工具中，具體請參見那個運輸工具模型的資料表。","・那個運輸工具剩餘足夠的搭載容量來搭載單位中的每一個模型。","在一個單位進行搭乘時，活躍玩家將把那個單位移出戰場並放在一邊——這個單位搭乘在了那個運輸工具中並且不再位於戰場。","■ 18.02.01 - 能夠搭乘","一個單位在滿足所有搭乘（18.02）條件的情況下可以進行搭乘。請注意，其中一項或更多條件可能會被其他規則所修正，在這樣的情況下，單位必須同時滿足經過修正的條件以及所有未被修正的條件，才能進行搭乘。","■ 常見問題解答","一個單位通常不能在進行過部署的回合進行搭乘（例如：因為那個單位在該回合早些時候從運輸工具中脫離）。計謀/技能能否繞過該限制？可以，但是計謀/技能中必須有明確說明（例如：毒液飛艇的空中飛入技能）。否則，不行。","在一個單位搭乘運輸工具後，它的技能後是否依舊生效？是的，但是技能本身會存在限制。搭乘在運輸工具中的單位不位於戰場（01.02.04），因此任何需要可見或者測量距離的技能都將失效。\n\n示例：一個由阿茲瑞爾領導的仲裁者小隊單位搭乘在一個運輸工具中，那個運輸工具隨後使用火力平臺技能進行射擊。 儘管阿茲瑞爾的至高大導師技能在理論上依舊生效，但這個技能不會產生任何效果，因為它沒有辦法滿足技能的條件（這個技能只會影響阿茲瑞爾所屬單位中的模型所裝備的武器，但在火力平臺技能中，運輸工具模型被視為裝備有這些武器）。","如果一個規則表示一個單位可以在進行脫離的回合中搭乘一個運輸工具，那麼這是否會忽略核心規則中關於那個單位無法在被部署到戰場的回合進行搭乘的限制？是的。","■ 18.03 - 脫離","在活躍玩家的移動階段中，每一個搭乘在運輸工具模型中的己方單位可以通過進行一次脫離移動來進行脫離（18.04）。\n如果一個運輸工具模型被摧毀，那麼在將其移出戰場前，活躍玩家必須為每一個搭乘在其中的單位進行一次緊急脫離移動（18.05）。","■ 常見問題解答","如果我的單位搭乘在運輸工具中，並且進行了任何會導致它從那個運輸工具中脫離的移動（例如，脫離移動、緊急脫離移動、戰鬥脫離移動等），那麼這個單位是否在那個回合中進行了脫離？是的。","■ 18.04 - 脫離移動","部署距離:- 迅速/戰術脫離：3\"\n- 戰鬥脫離：6\"","滿足條件：您的單位需要滿足以下所有條件：搭乘在一個位於戰場上的運輸工具模型中。不是在本階段中才搭乘那個運輸工具。那個運輸工具沒有在本階段中進行一次突進或者後撤移動。","效果：您的單位將根據部署規則的描述進行部署（03.02）。","移動前:選擇一個脫離模式：迅速脫離：如果那個運輸工具在階段中進行了一次常規或者入場移動，那麼您必須選擇本模式。戰術脫離：若是其他情況，如果那個運輸工具在本階段中保持靜止或者還沒有被選擇進行移動，並且如果您可以按照下方描述部署單位，那麼您必須選擇本模式。戰鬥脫離：若是其他情況，您必須選擇本模式。為單位中的每一個模型進行一次危險擲骰。","移動期間:將單位中的每一個模型部署在完全位於那個運輸工具的部署距離內的位置。迅速脫離：如果那個運輸工具在本回合中進行了一次入場移動，那麼每一個模型在結算那次移動時必須遵循那個運輸工具所遵循的相同規則。戰鬥脫離：每一個模型都可以被部署在與那個運輸工具處於交戰狀態的一個或多個敵方單位的交戰範圍內。","移動後:迅速脫離：直到回合結束前，您的單位不能宣佈衝鋒。戰術脫離：選擇那個己方單位來進行一次常規或突進移動。戰鬥脫離：那個己方單位處於戰鬥震懾狀態，並且直到回合結束前，那個單位不能宣佈衝鋒。","■ 18.04.01 - 迅速撤離與限制","在一個單位搭乘的運輸工具進行了一次入場移動後，並且這個單位使用迅速脫離模式進行脫離時，那個模型必須遵循那個運輸工具需要滿足的規則和限制。例如，如果那個 運輸工具必須被部署在所有敵方單位的 8\" 外以及對手的部署區外，那麼這些脫離的單位也必須遵循這些限制。","■ 常見問題解答","問：一個在回合中使用了迅速脫離模式的單位是否可以被選擇成為英勇介入計謀的目標？答：不能。","■ 18.05 - 緊急脫離移動","最大距離：部署距離：6\"","滿足條件：您的單位搭乘在一個剛被摧毀的運輸工具模型中。","效果：您的單位將根據部署規則（03.02）的描述進行部署。","移動前:為單位中的每一個模型進行一次危險擲骰（06.03）。","移動期間:部署您的單位中的每個模型：完全位於那個運輸工具的部署距離內，並且儘可能位於那個運輸工具3” 內。或：如果以上條件無法在滿足不處於交戰狀態的情況下滿足，將那個模型部署在完全位於那個運輸工具的部署距離內，儘可能位於那個運輸工具3“ 內，並且處於交戰狀態。每個無法按照以上方式部署的模型將被摧毀。","移動後:那個己方單位處於戰鬥震懾狀態，並且直到回合結束前，那個單位不能宣佈衝鋒。","■ 勘誤","18.05 - 改為緊急脫離移動移動期間：如下所述部署己方單位中的所有模型：","・完全位於那個運輸工具的部署範圍內，並且儘可能靠近那個運輸工具。","・或：如果無法在不處於交戰狀態的條件下如上述般部署，將那個模型部署在完全位於那個運輸工具的部署範圍內，並且儘可能靠近那個運輸工具，處於交戰狀態。","仍然無法被部署的模型被摧毀。","18.05 緊急脫離移動移動，移動期間部分更新改為：\n移動期間：部署您的單位中的每個模型：","・完全位於那個運輸工具的部署距離內，並且儘可能位於那個運輸工具 3” 內。","・或：如果以上條件無法在滿足不處於交戰狀態的情況下滿足，將那個模型部署在完全位於那個 運輸工具的部署距離內，儘可能位於那個運輸工具 3“ 內，並且處於交戰狀態。","每個無法按照以上方式部署的模型將被摧毀。","■ 18.07 - 強襲脫離移動","部署距離:3\"","滿足條件：根據允許這個移動類型的規則描述，如果您的單位滿足以下所有條件：搭乘在一個位於戰場上的運輸工具模型中。不是在本階段中才搭乘那個運輸工具的。那個運輸工具沒有在本階段中進行過一次突進/後撤移動。","效果：您的單位將根據部署規則的描述進行部署（核心規則，03.02）。","移動期間:將單位中的每一個模型部署在完全位於那個運輸工具的部署距離內的位置。","■ 18.07 - 突擊脫離移動","部署距離:3\"","滿足條件：根據允許這個移動類型的規則描述，如果您的單位滿足以下所有條件：搭乘在一個位於戰場上的運輸工具模型中。不是在本階段中才搭乘那個運輸工具的。","效果：您的單位將根據部署規則的描述進行部署（核心規則，03.02）。","移動期間:將單位中的每一個模型部署在完全位於那個運輸工具的部署距離內的位置。","移動後:直到回合結束前，您的單位不能宣佈衝鋒。"]},"05.03":{"t":"豁免擲骰","p":["對立玩家將結算以下流程：\n\n1. 建立群組：將目標單位中的所有模型分為以下群組，按需進行對應次數的分類：","・為每一個角色模型單獨分組。","・為所有擁有相同 W、Sv 和 InSv 屬性的其他模型進行分組。","2. 分配順序：宣佈對這些群組的攻擊分配順序，適用以下所有規則：","・如果一個非角色群組中包含了一個失去了一點或更多耐傷的模型，那麼那個群組將位於分配順序的最上方。","・在分配順序中，沒有任何角色群組能夠優先於非角色群組。","・包含了一個失去了一點或更多耐傷的模型的角色群組在分配順序中必須優先於沒有包含失去耐傷的模型的角色群組。","3.進行豁免擲骰：對立玩家將為每一次對目標造成致傷的攻擊進行一次豁免擲骰，擲一枚 D6。","■ 05.03.01 - 豁免擲骰","“豁免判定”與豁免擲骰含義相同。","■ 05.03.02 - 命中和致傷擲骰中被修正的攻擊","有些攻擊可能因為 命中/致傷擲骰的結果被修正。當這樣的情況發生時，根據修正後的相同攻擊資料，將這些攻擊分為若干攻擊池。活躍玩家可以決定哪個攻擊池先結算步驟 5.3 和步驟 5.4 。在一個攻擊池完成上述步驟後，活躍玩家可以決定再結算哪一個攻擊池並重複，直到所有新的攻擊池結算完成。"]},"13.09":{"t":"隱藏","p":["如果一個模型滿足以下所有條件，那麼這個模型被隱藏：","・那個模型擁有步兵/野獸/集群關鍵字，並且位於一個包含了一個或更多輕型/密集地形模型的地形區域內。","・那個模型所屬的單位沒有在當前回合和上一個回合中進行過遠程攻擊。","當一個模型被隱藏時，它只有在位於敵方模型的偵測範圍內時才對其可見。除非有其他明確規定，一個模型的偵測範圍是 15\"。","■ 13.09.01 - 隱藏與第一回合","在第一個回合中，需要在上一回合中沒有發生指定情況才生效的規則被算作滿足條件。在判斷隱藏規則時，這意味在第一回合中，單位沒有在上一個回合中進行過遠程攻擊。"]},"14":{"t":"目標","p":["■ 目標","目標代表了雙方嘗試爭奪的關鍵位置，許多任務都要求您的部隊通過控制這些目標來獲得勝利。本章節將解釋如何使用模型來控制目標。","■ 常見問題解答","如果一個規則提及“目標標識”，這是否指的是“目標”？是的（核心規則中的規則除外）。”","■ 14.01 - 地形目標","如果一個任務使用目標，那麼它將描述它們在戰場上的位置。通常情況下，您的任務會擁有一個部署地圖，地圖上會標記應該擺放目標的位置點。每個位置點都應該與一個地形區域的位置相同（13.01）；那個地形區域就是目標，並且被稱為地形目標。\n\n在測量物體與目標之間的距離時，使用最近的一點進行測量。","■ 14.01.01 - 不位於地形區域的目標","如果一個目標的位置點不位於一個地形區域所在的位置，那麼您必須使用一個直徑 40mm 的扁平圓形標識來定義這個目標的位置，這個標識的中心應該與那一點重合——這個標識被稱為目標標識。模型可以移動穿過目標標識，並且可以在一個目標標識的上方結束移動。\n\n在一個模型位於目標標識的水平 3\"，垂直 5\" 內時，那個模型位於這個目標標識的範圍內。在測量物體與目標標識之間的距離時，使用最近的部分進行測量。","■ 常見問題解答","位於地形區域邊界內，但不位於地形區域底層的模型（例如：外殼載具的懸空部分，或位於地形區域中地形模型上的模型）是否位於地形區域內？是的。","■ 14.02 - 控制等級","在戰鬥開始時，戰場上沒有任何目標受任意一方玩家的控制。要想控制一個目標，玩家需要將一個或更多 OC 屬性大於等於 1 的模型移動至目標的範圍內。如果一個模型位於地形區域內，那麼那個模型便位於對應地形目標的範圍內。\n\n在每個階段和回合結束時，玩家將判斷對一個目標的控制等級，將位於那個目標範圍內的所有己方模型的 OC 屬性相加。","・對那個目標擁有最高控制等級的玩家將控制那個目標。如果雙方玩家對那個目標的控制等級持平，那麼除非那個目標被佔領（14.03)，否則不會被任何一方控制。","當玩家軍隊中的單位位於一個已被己方控制的目標的範圍內時，如果這些單位中分別存在一個或多個 OC 屬性大於等於 1 的模型，那麼這些單位被稱為正在控制那個目標。","■ 14.02.01 - 在階段結束時控制目標","在每個階段和回合結束時，玩家做的第一件事（在任何其他“在階段結束時/回合結束時”規則或技能結算之前）是確定哪個目標由哪個玩家控制。","■ 常見問題解答","一個單位是否可以在同一時間控制多個目標？可以。","位於地形目標範圍內是否同等於位於目標標記範圍內?是的。","在判斷對一個目標的控制時，同一個模型的OC是否可以影響多個範圍內存在那個模型的目標？可以。","■ 14.03 - 佔領目標","一些規則會允許目標被一名玩家的軍隊佔領。在一個目標被一名玩家的軍隊佔領時，那個目標將保持被玩家控制的狀態（就算其範圍內不再存在任何單位），這個效果持續直到在一個階段結束時，這名玩家的對手針對那個目標擁有的控制等級大於該玩家。","控制一個地形目標","這個載具 A的 OC 屬性為 3，並且位於這個地形區域內。\n\n這個載具 B的 OC 屬性為 2，並且完全位於這個地形區域內。\n\n這個單位 C中每個模型的 OC 屬性為 1。其中有六個模型位於這個地形區域內。\n\n這個單位 D目前處於戰鬥震懾狀態，因此單位中所有模型的 OC 屬性為“-”。\n\n雙方玩家將所有位於這個地形區域內的己方模型的 OC 屬性相加。藍色玩家的控制等級為 5，紅色玩家的控制等級為 6。因此紅色玩家控制這個目標。","■ 常見問題解答","如果一個單位在己方移動階段結束時控制了一個目標，並且那個單位擁有佔領控制目標的技能，那麼是否可以佔領那個目標？可以"]},"14.03":{"t":"佔領目標","p":["一些規則會允許目標被一名玩家的軍隊佔領。在一個目標被一名玩家的軍隊佔領時，那個目標將保持被玩家控制的狀態（就算其範圍內不再存在任何單位），這個效果持續直到在一個階段結束時，這名玩家的對手針對那個目標擁有的控制等級大於該玩家。","控制一個地形目標","這個載具 A的 OC 屬性為 3，並且位於這個地形區域內。\n\n這個載具 B的 OC 屬性為 2，並且完全位於這個地形區域內。\n\n這個單位 C中每個模型的 OC 屬性為 1。其中有六個模型位於這個地形區域內。\n\n這個單位 D目前處於戰鬥震懾狀態，因此單位中所有模型的 OC 屬性為“-”。\n\n雙方玩家將所有位於這個地形區域內的己方模型的 OC 屬性相加。藍色玩家的控制等級為 5，紅色玩家的控制等級為 6。因此紅色玩家控制這個目標。"]},"10.02":{"t":"射擊步驟","p":["活躍玩家按照下方流程選擇可以射擊的單位並逐個進行射擊，直到這些單位都被選擇進行過射擊並且攻擊結算完成為止。\n\n如果一個單位位於戰場並且在本階段中還沒有被選擇進行射擊，那麼這個單位可以進行射擊。\n\n選擇單位：選擇一個可以進行射擊的己方單位；那個單位被選擇進行射擊。\n\n2. 選擇射擊類型：為那個單位選擇一個滿足條件的射擊類型並進行結算。這個選項可以是下方的一種，也可以是在別處列有的類型：\n▫ 常規射擊 (10.04)\n▫ 突擊射擊 (10.05)\n▫ 近距離射擊 (10.06)\n▫ 曲射 (10.07)"]},"16":{"t":"行動","p":["■ 行動","行動代表了您的部隊必須在戰鬥時執行的重要任務，例如搜索遺失的遠古科技或者完成褻瀆的儀式。","■ 16.01 - 執行行動","一些規則會允許單位執行行動。每一個行動都會列有：\n\n■ 開始：行動開始的時機。\n■ 單位：可以執行這個行動的己方單位。\n■ 使用限制: 己方單位可以開始這個行動的次數。\n■ 完成: 行動完成的時機。\n■ 效果：完成後的效果。\n■ 任何額外的限制。\n\n\n\n開始一次行動\n\n一個單位可以開始一次行動 ，除非這個單位滿足以下一個或多個條件：\n\n■ 單位不位於戰場。\n■ 單位是一個飛行器/防禦工事單位。\n■ 單位處於戰鬥震懾狀態。\n■ 單位的 OC 屬性為 0 或“-”。\n■ 單位處於交戰狀態（巨型單位除外）。\n■ 單位在當前回合中進行過一次突進或者後撤移動。\n■ 單位在當前回合中開始了另一個行動。\n\n如果一個單位開始執行一次行動，那麼直到回合結束前：\n\n■ 那個單位不能進行射擊（巨型單位除外）。\n■ 那個單位不能宣佈衝鋒。\n\n\n\n\n\n完成一次行動\n\n\n\n\n\n如果一個正在執行行動的單位進行了一次移動（跟進和重整移動除外）或者離開戰場，那麼那個單位不能完成那次行動。若是其他情況，那麼在一個行動被完成後，其“效果”部分會被觸發。","■ 常見問題解答","如果一個單位在開始一次行動後進入戰鬥震懾狀態，那個單位是否會停止執行那個行動？是的。","如果一個單位擁有允許它在戰鬥震懾狀態的情況下開始一次行動的規則，那麼如果這個單位在開始一次行動後進入戰鬥震懾狀態，那麼是否會繼續執行那次 行動？是的。"]},"08":{"t":"指揮階段","p":["■ 指揮階段","在指揮階段中，雙方玩家獲得核心 CP，隨後您將確認部隊的備戰程度並使用任何您擁有的戰略規模技能。\n\n指揮階段將按照以下步驟進行結算：\n\n1. 指揮階段開始\n2. 獲得核心 CP\n3. 戰鬥震懾\n4. 指揮技能\n5. 指揮階段結束","■ 08.01 - 指揮階段開始","在指揮階段開始時觸發的規則會在此時進行結算。","■ 08.02 - 獲得核心 CP","雙方玩家各獲得 1 點指揮點數（CP）。","■ 08.02.01 - 指揮點數","指揮點數是被用於計謀（15）的重要消耗資源。獲得核心 CP 步驟確保了雙方玩家在每回合中都能獲得 1 點 CP。雖然此處的點數被稱為“核心 CP”，但它們的功能與其他類型的指揮點數相同。有時，其他規則在提及這些指揮點數時會使用“核心 CP”這一詞。","■ 08.03 - 戰鬥震懾步驟","活躍玩家必須為自己軍隊中每一個滿足以下一個或多個條件的單位進行一次戰鬥震懾擲骰（01.07）：","・那個單位目前處於戰鬥震懾狀態。","・那個單位處於或者低於半數兵力。","如果一個單位在本階段開始時處於戰鬥震懾狀態，並且在本階段中進行的戰鬥震懾擲骰成功，那麼它將不再處於戰鬥震懾狀態。","戰鬥震懾示例","■ 08.03.01 - 多次戰鬥震懾擲骰","在戰鬥震懾步驟（08.03）中，除非有其他明確規定，每個單位僅能進行不超過一次戰鬥震懾擲骰。如果一個單位因為任何理由，必須在該步驟中，且在“戰鬥震懾狀態”或“處於或低於半數兵力”的規則生效前，進行戰鬥震懾擲骰，則那個單位不需要再由於處於戰鬥震懾狀態，或由於處於或低於半數兵力，另外單獨進行戰鬥震懾擲骰。","該單位的起始兵力為 3，因此不處於或低於半數兵力，不過該單位正處於戰鬥震懾狀態，因此必須為其進行一次戰鬥震懾擲骰。如果擲骰成功，那麼該單位不再處於戰鬥震懾狀態。","該單位的起始兵力為 10。該單位目前剩餘五個模型，因此處於半數兵力並且必須進行一次戰鬥震懾擲骰。","該單位的起始兵力為 5。該單位目前剩餘兩個模型，因此低於半數兵力並且必須進行一次戰鬥震懾擲骰。","該 載具 的起始兵力為 1並且 W 屬性為 11。該載具剩餘 3 點耐傷，因此低於半數兵力，所以必須進行一次戰鬥震懾擲骰。","■ 08.04 - 指揮技能","在指揮階段中觸發的規則（在本階段開始或結束時、在獲得核心 CP 時、以及被戰鬥震懾擲骰觸發的規則除外）將在此時進行結算。","■ 08.05 - 指揮階段結束","在指揮階段結束時觸發的規則會在這個步驟中進行結算，具體順序如下：\n\n1. 首先結算除了任務規則以外的，在此時觸發的規則。\n\n2. 隨後，雙方玩家將查看自己的任務；如果一名或雙方玩家都達成了觸發任務規則的任何條件，那麼結算這些規則。"]},"09":{"t":"移動階段","p":["■ 移動階段","在移動階段中，您將移動每個單位穿越戰場。增援部隊也將在本階段中到達戰場。\n\n移動階段將按照以下步驟進行結算：\n\n1. 移動階段開始\n2. 移動單位\n3. 移動階段結束","■ 09.01 - 移動階段開始","在移動階段開始時觸發的規則會在此時進行結算。","■ 09.02 - 移動單位步驟","活躍玩家將按照以下順序逐個移動自己的單位，直到所有單位都被選擇進行移動，並且這些移動結束為止。\n\n1. 選擇單位：選擇一個在本階段中還沒有被選擇進行移動的己方單位。您可以選擇一個位於戰場上的單位，也可以選擇位於戰略預備隊或搭乘在運輸工具中的單位。那個單位被選擇進行移動。\n\n2. 選擇移動類型：為那個單位選擇一個滿足條件的移動類型並進行結算。這個選項可以是下方的一種，也可以是在別處列有的類型：\n▫ 保持靜止 (09.04)\n▫ 常規移動 (09.05)\n▫ 突進移動 (09.06)\n▫ 後撤移動 (09.07)\n▫ 脫離移動 (18.04)\n▫ 入場移動 (20.04)","■ 09.02.01 - 選擇單位進行移動","在移動單位步驟結束時，活躍玩家必須選擇自己的所有單位進行了移動，包括戰略預備隊中的單位。這意味著在階段結束前，每一個己方軍隊中的單位都應該被選擇進行了移動，即使只是選擇保持靜止 (09.04)。任何活躍玩家在該步驟中沒有為其選擇移動類型的單位，都將 保持靜止。","■ 09.02.02 - 選擇模式","一些規則會要求您選擇一個模式，例如後撤移動（09.07）。模式是相互排斥的，您必須按照順序查看每一個選項。在進行一次移動時，如果您的單位沒有滿足任何模式的條件，那麼單位無法進行那次移動。 \n\n一些模式在滿足條件時是必選項（例如重整移動，12.08），在後撤移動中，有序撤離不是必選項，因此您可以選擇狼狽逃亡模式。\n\n許多移動類型會描述您在移動期間或移動結束時必須滿足的條件。如果這些條件擁有一個模式名稱的標籤，那麼它只有在您選擇了對應的模式時才會生效；不存在模式名標籤的限制條件總是生效。","■ 09.02.03 - Reinforcements Step","規則描述中發生在增援步驟的規則，實際會發生在移動單位步驟中。","■ 09.03 - 移動階段結束","在移動階段結束時觸發的規則會在此時進行結算。","■ 09.04 - 保持靜止","最大距離：-'","滿足條件：任何單位。","效果：單位中沒有任何模型被移動（不能進行直線移動或旋轉）。那個單位將保持靜止並且不會觸發任何在一個單位開始或結束一次移動時會觸發的規則。","■ 09.05 - 常規移動","最大距離：單位的M屬性。","滿足條件：單位位於戰場並且不處於交戰狀態。","效果：單位根據移動規則（03）的描述進行移動。","移動後:單位必須不處於交戰狀態。","■ 09.05.01 - 在一個階段中進行超過一次常規移動","在一個階段中，一個單位不能進行超過一次常規移動。","■ 常見問題解答","當進行一次常規移動時，模型能移動的最大英寸數可以大於那個模型的 M 屬性嗎？不可以。","■ 09.06 - 突進移動","最大距離：突進擲骰結果 + 單位的M屬性。","滿足條件：您的單位位於戰場並且不處於交戰狀態。","效果：單位根據移動規則（03）的描述進行移動。","移動前:進行一次突進擲骰，擲一枚 D6。","移動後:單位必須不處於交戰狀態。直到回合結束前，除非有其他明確規定，那個單位不能宣佈衝鋒或者開始一次行動。","■ 09.07 - 後撤移動","最大距離：單位的M屬性。","滿足條件：單位處於交戰狀態。","效果：單位根據移動規則（03）的描述進行移動。","移動前:選擇後撤模式：有序撤離：如果單位不處於戰鬥震懾狀態，您可以選擇本模式。狼狽逃亡：若是其他情況，您必須選擇本模式。為那個單位中每個模型進行一次危險測試（06.03)。","移動期間:狼狽逃亡：單位中每個模型可以移動穿過敵方模型。","移動後:單位必須不處於交戰狀態。直到回合結束前，除非有其他明確規定，那個單位不能進行射擊、宣佈衝鋒或者開始一次行動。狼狽逃亡：如果那個單位不處於戰鬥震懾狀態，\n您必須為其進行一次戰鬥震懾擲骰（01.07）。","■ 09.07.01 - 狼狽逃亡測試","某些規則可能會提及“狼狽逃亡測試”這一術語。在所有情況下，這一術語所指的都是在後撤移動的狼狽逃亡模式下進行的危險擲骰。能使一個單位的狼狽逃亡測試結果減小的技能，可使這些危險擲骰的結果減小。\n\n示例: 一個處於戰鬥震懾狀態的單位進行後撤移動遠離一個擁有“懦夫剋星”技能的放血者單位。由於“懦夫剋星”技能的影響，因為進行後撤移動的單位處於戰鬥震懾狀態，他們在狼狽逃亡時所進行的危險擲骰的結果將減少 1 點。","■ 09.07.01 - 狼狽逃亡","如果一個計謀或技能使一個單位必須進行一次狼狽逃亡測試，那個單位：\n- 那個單位中的每一個模型都必須進行一次危險擲骰。\n- 必須進行一次戰鬥震懾擲骰。"]},"10":{"t":"射擊階段","p":["■ 射擊階段","在射擊階段中，您的單位將使用遠程武器並對選擇的目標進行射擊。\n\n射擊階段將按照以下步驟進行結算：\n\n1. 射擊階段開始\n2. 進行射擊。\n3. 射擊階段結束","■ 10.01 - 射擊階段開始","在射擊階段開始時觸發的規則會在此時進行結算。","■ 10.02 - 射擊步驟","活躍玩家按照下方流程選擇可以射擊的單位並逐個進行射擊，直到這些單位都被選擇進行過射擊並且攻擊結算完成為止。\n\n如果一個單位位於戰場並且在本階段中還沒有被選擇進行射擊，那麼這個單位可以進行射擊。\n\n選擇單位：選擇一個可以進行射擊的己方單位；那個單位被選擇進行射擊。\n\n2. 選擇射擊類型：為那個單位選擇一個滿足條件的射擊類型並進行結算。這個選項可以是下方的一種，也可以是在別處列有的類型：\n▫ 常規射擊 (10.04)\n▫ 突擊射擊 (10.05)\n▫ 近距離射擊 (10.06)\n▫ 曲射 (10.07)","■ 常見問題解答","如果一個單位沒有裝備近戰或遠程武器，我是否依舊可以選擇它來進行近戰或者射擊？可以，這樣的單位在這麼做時不會進行任何攻擊，隨後它所進行的近戰類型或射擊類型完成結算。","■ 10.03 - 射擊階段結束","在射擊階段結束時觸發的規則會在此時進行結算。","■ 10.04 - 常規射擊","滿足條件：您的單位不處於交戰狀態並且沒有在本回合中進行過一次突進移動。","效果：目標單位按照進行攻擊規則（04）的描述進行射擊。","射擊後:直到階段結束前，目標單位不能開始一次行動。","■ 10.05 - 突擊射擊","滿足條件：單位必須滿足下方所有條件：不處於交戰狀態並且在本回合中進行過一次突進移動。單位擁有一個或更多[突擊]武器。","效果：目標單位按照進行攻擊規則（04）的描述進行射擊。","在進行射擊時:您只能選擇[突擊]武器來進行攻擊。","射擊後:直到階段結束前，目標單位不能開始一次行動。","■ 10.06 - 近距離射擊","滿足條件：您的單位需要滿足以下所有條件：單位處於交戰狀態並且沒有在本回合中進行過突進移動。單位擁有一個或更多[近距離]武器或者是一個兇獸/載具單位。","效果：目標單位按照進行攻擊規則（04）的描述進行射擊。","在進行射擊時:單位中的模型可以將與其處於交戰狀態的敵方單位作為目標。兇獸/載具模型：每當單位中的一個兇獸/載具模型進行攻擊時：除非那次攻擊使用[近距離]武器進行，並且目標是一個與其所屬單位處於交戰狀態的敵方單位，否則那次命中擲骰的結果減少 1 點。如果那次攻擊使用[爆炸]武器進行，那麼它不能將與其所屬單位處於交戰狀態的敵方單位作為目標。非兇獸/非載具模型：您只能選擇使用[近距離]武器進行攻擊，並且您只能將與其所屬單位處於交戰狀態的敵方單位選擇成為目標。","射擊後:直到階段結束前，目標單位不能開始一次行動。","■ 10.07 - 曲射","滿足條件：您的單位需要滿足以下所有條件：單位不處於交戰狀態並且沒有在本回合中進行過突進移動。擁有一件或多件[曲射]武器。","效果：目標單位按照進行攻擊規則（04）的描述進行射擊。","在進行射擊時:單位中的[曲射]武器可以將對攻擊模型不可見的單位作為目標。每當一個[曲射]武器進行攻擊時：目標針對那次攻擊擁有掩體增益（13.08）。您不能重擲命中擲骰。未修正結果為 1-5 的命中擲骰算作失敗。如果單位在回合中保持靜止，並且目標對一個或多個己方單位可見，那麼在這個情況下，未修正結果為 1-3 的命中擲骰算作失敗。","射擊後:直到階段結束前，目標單位不能開始一次行動。"]},"11":{"t":"衝鋒階段","p":["■ 衝鋒階段","在衝鋒階段中，您將能夠使用單位進行衝鋒移動。這個流程代表了您的軍隊為了展開血腥的肉搏格鬥而向敵人逼近。\n\n衝鋒階段將按照以下步驟進行結算：\n\n1. 衝鋒階段開始\n2. 衝鋒\n3. 衝鋒階段結束","■ 11.01 - 衝鋒階段開始","在衝鋒階段開始時觸發的規則會在此時進行結算。","■ 11.02 - 衝鋒步驟","活躍玩家將按照以下流程依次為可用單位結算衝鋒，直到所有被選擇進行衝鋒的單位都宣佈衝鋒並且這些衝鋒都被結算完成為止。\n\n1. 宣佈衝鋒：選擇一個在階段中還沒有宣佈衝鋒，並且可以宣佈衝鋒的己方單位（見下文）。那個單位宣佈一次衝鋒。\n\n如果一個單位位於戰場，那麼除非有其他明確規定，那個單位可以宣佈衝鋒。以下規則將阻止一個單位可以宣佈衝鋒：","・單位不位於一個或多個敵方單位的 12\" 內。","・單位處於交戰狀態。","・單位在當前回合中進行過一次突進或者後撤移動。","2. 進行衝鋒擲骰：進行一次衝鋒擲骰，擲 2D6：這個擲骰結果是衝鋒移動的最大距離。\n\n3. 嘗試衝鋒：如果單位能夠進行一次衝鋒移動，並且您依舊想要進行衝鋒，那麼使用那個單位進行一次衝鋒移動（11.04）。若是其他情況，那麼您的單位不進行衝鋒移動。無論是哪種情況，這次衝鋒被結算完成。","進行衝鋒移動","■ 11.02.01 - 衝鋒失敗","請注意，如果對衝鋒擲骰的結果沒有修正，結果為 2 的擲骰（也就是雙 1）是無法讓單位完成衝鋒移動的，因為一個單位不能在位於交戰範圍（2\"）內時嘗試衝鋒。因此，這樣的擲骰結果會導致衝鋒失敗，並且單位不能移動。","藍色的單位（A）宣佈一次衝鋒並且衝鋒擲骰結果為 7，因此衝鋒移動的最大距離為 7\"。單位B位於這個距離內，因此可以被選擇成為一個衝鋒目標，但是在移動繞過阻擋的地形模型之後，藍色單位無法在與這個單位處於交戰狀態的情況下結束衝鋒移動。\n\n單位 C 位於衝鋒單位的 7\" 外，因此不能被選擇成為衝鋒目標，就算衝鋒單位可以在結束衝鋒移動時位於其 2\" 內。\n\n單位 D和E都位於 7\" 內，因此可以被選擇成為衝鋒目標。衝鋒單位可以在與所有衝鋒目標都處於交戰狀態的情況下結束衝鋒移動，因此可以進行移動。","■ 常見問題解答","在一個規則要求我在衝鋒階段外執行一次衝鋒時，是否要結算衝鋒步驟中的步驟 2 和 3？是的。","■ 11.03 - 衝鋒階段結束","在衝鋒階段結束時觸發的規則會在此時進行結算。","■ 11.04 - 衝鋒移動","最大距離：衝鋒擲骰","滿足條件：單位在本階段中宣佈衝鋒。","效果：單位根據移動規則（03）的描述進行移動。","移動前:選擇位於那個單位的 12\" 以及最大距離內的一個或多個敵方單位；直到本次移動結束前，被選擇的敵方單位是衝鋒目標。","移動期間:單位中每個模型在結束移動時所在的位置必須比原先更接近一個或多個衝鋒目標。如果有模型能夠在一個或多個衝鋒目標的 1\" 內結束移動，那麼每一個滿足這個條件的模型都必須這麼做。如果有模型能夠在與一個或多個衝鋒目標處於交戰狀態的情況下結束移動，那麼每一個滿足這個條件的模型都必須這麼做。","移動後:那個己方單位必須與所有的衝鋒目標都處於交戰狀態。那個己方單位不能與非衝鋒目標的敵方單位處於交戰狀態。直到回合結束前，那個己方單位中每個模型都擁有先攻技能（24.13)。"]},"12":{"t":"近戰階段","p":["■ 近戰階段","在近戰階段中，雙方玩家都有機會進行近戰。首先，單位將通過跟進來讓儘可能多的模型進入交戰狀態，隨後所有參戰者都將進行近戰攻擊，最後進行重整。\n\n近戰階段將按照以下步驟進行結算：\n\n1. 近戰階段開始\n2. 跟進\n3. 近戰\n4. 重整\n5. 近戰階段結束","■ 12.01 - 近戰階段開始","在近戰階段開始時觸發的規則會在此時進行結算。","近戰階段開始","由於圖中的兩個紅色單位在本回合中都進行了衝鋒移動，它們在本階段中都屬於先攻單位，並且都能夠進行跟進移動，就算 兇獸單位在衝鋒階段中通過“粉碎衝擊”計謀（15.06）摧毀了它的衝鋒目標，導致其不處於交戰狀態，它依舊可以進行這麼做。","■ 12.02 - 跟進步驟","雙方玩家將選擇任何可用模型進行跟進移動（12.03）。這個移動的“滿足條件”部分將解釋哪些單位可以進行這個類型的移動。進行當前回合的玩家先結算所有自己的移動，隨後再輪到其對手。在這個階段中，每個單位不能進行超過一次的跟進移動。","跟進移動","1. 紅色玩家先進行跟進移動。每個模型移動最多 3\"。\n2. 藍色玩家在之後進行跟進移動，但是由於模型與敵方模型底座觸碰，這個模型不能被移動。","■ 12.03 - 跟進移動","最大距離：3\"","滿足條件：當前是近戰階段，並且己方單位滿足以下一個或多個條件：單位處於交戰狀態。單位在本回合中進行了一次衝鋒移動。單位在本階段中被選擇進行一次猛攻近戰（12.06)。","效果：單位根據移動規則（03）的描述進行移動。","移動前:選擇跟進目標：如果單位處於交戰狀態，選擇每一個與其處於交戰狀態的敵方單位。若是其他情況，選擇一個或多個位於單位 5\" 內的敵方單位。","移動期間:與一個或多個敵方模型底座觸碰的模型不能被移動。每個模型在結束移動時必須比原先要更接近最近的跟進目標，並且如果可能，與其處於交戰狀態。","移動後:單位必須處於交戰狀態。每個在開始移動時與一個敵方單位處於交戰狀態的模型必須保持與那個敵方單位處於交戰狀態。","■ 常見問題解答","如果一個規則允許己方單位在近戰階段中進行額外距離的跟進或重整移動，那麼這些規則在什麼時候進行使用？跟進移動在近戰階段的跟進步驟（12.02）中進行，重整移動在近戰階段的重整步驟中（12.07）進行。","如果一個規則允許我的單位在跟進/重整移動中移動更遠距離，那這條規則是否也意味著那次移動中敵方單位能夠成為有效目標的範圍也增加了？不會。","如果一個規則表示我的單位在進行跟進移動或重整移動時可以移動最多 6\"，這是否也意味著這些移動的最大距離被改為 6\"？是的。","■ 12.04 - 近戰步驟","一個可以進行近戰的單位指的是在當前階段中還沒有被選擇進行近戰並且滿足以下一個或多個條件的單位：","・單位處於交戰狀態，或者在這個步驟開始時處於交戰狀態。","・單位在本回合中進行了一次衝鋒移動。","玩家將按照以下流程為每一個可用單位結算近戰，直到所有可用單位都被選擇進行近戰並且這些攻擊都被結算完成為止：\n\n1. 結算先攻：從進行當前回合的玩家開始，雙方玩家輪流選擇一個可以進行近戰的己方先攻單位；那個單位被選擇進行近戰（見下方）。如果無法做到：","・如果不存在可以進行近戰的先攻單位，那麼前往結算剩餘近戰步驟來選擇下一個單位。","・若是其他情況，另一名玩家將選擇下一個自己的單位。","2. 結算剩餘近戰：從先來到本流程步驟的玩家開始，雙方玩家輪流選擇一個可以進行近戰的己方單位；那個單位被選擇進行近戰。如果無法做到：","・如果沒有剩餘任何可以進行近戰的單位，那麼近戰步驟結束。","・若是其他情況，另一名玩家將選擇下一個自己的單位。","在完成一次結算剩餘近戰步驟中的近戰後，如果有一個或多個先攻模型變成可以進行近戰，那麼返回至結算先攻步驟。\n\n\n在單位被選擇進行近戰時\n\n每當一個單位被選擇進行近戰，為那個單位選擇一個其可以進行的近戰類型，隨後進行結算。這個選項可以是下方的一種，也可以是在別處列有的類型：","常規近戰","■ 12.04.01 - 可以進行近戰但無法近戰","在近戰階段中，在流程輪到一名玩家選擇單位進行近戰時，如果那個玩家的所有可以進行近戰 的單位都位於敵方單位的 5\" 外，那麼那名玩家可以選擇跳過並讓流程回到讓對手選擇單位進行近戰。如果雙方玩家連續進行跳過，或者在一名玩家跳過後，對手沒有剩餘任何可以進行近戰的單位，那麼近戰流程結束。\n\n設計師注：有時，一個單位的目標可能會在進行近戰之前就被全部摧毀 ，並且那個單位的周邊沒有能夠通過跟進移動來進入交戰狀態的其他目標。在這種情況下，一名玩家可以選擇跳過並等待，看看在階段中是否會有其他敵方單位因為一次跟進移動而變得靠近，讓那個單位有機會發起進攻。","玩家將輪流選擇單位進行近戰。先攻單位 (A 和B) 必須在其他可用單位之前被選擇進行近戰。\n\n1. 紅色玩家選擇讓 兇獸進行近戰。這個單位進行一次常規近戰，摧毀面前的 運輸工具。\n\n2. 搭乘單位進行一次緊急脫離移動。在那之後，這個單位不處於交戰狀態。","猛攻近戰","3. 藍色玩家沒有先攻單位，因此紅色玩家選擇另一個先攻單位。這個單位不處於交戰狀態，但是在近戰步驟開始時與 運輸工具處於交戰狀態，因此可以進行一次猛攻近戰。這個單位先進行一次跟進移動，與脫離的單位處於交戰狀態，隨後進行近戰，摧毀兩個敵方模型。\n\n4. 藍色玩家進行近戰，但是沒有造成傷害。","■ 常見問題解答","如果一個單位沒有裝備近戰或遠程武器，我是否依舊可以選擇它來進行近戰或者射擊？可以，這樣的單位在這麼做時不會進行任何攻擊，隨後它所進行的近戰類型或射擊類型完成結算。","■ 12.05 - 常規近戰","滿足條件：單位處於交戰狀態。","效果：單位按照進行攻擊規則（04）的描述進行近戰。","■ 12.06 - 猛攻近戰","滿足條件：您的單位不處於交戰狀態，或者在近戰步驟開始時不處於交戰狀態，但是在近戰階段期間處於交戰狀態。","效果：單位可以進行一次額外的跟進移動，隨後按照進行攻擊規則（04）的描述進行近戰。","■ 12.07 - 重整步驟","雙方玩家將選擇任何可用模型進行重整移動（12.08）。這個移動的“滿足條件”部分將解釋哪些單位可以進行這個類型的移動。進行當前回合的玩家先結算所有自己的移動，隨後再輪到其對手。在這個階段中，每個單位不能進行超過一次的重整移動。","戰鬥重整","紅色玩家先進行重整移動。所有處於交戰狀態的單位和所有在階段中可以進行近戰的單位都能夠進行一次重整移動。\n\n每個模型移動最多 3\"。與敵方模型底座觸碰的模型不能被移動。","目標重整","兇獸單位的 3\" 內不存在敵方單位，但是有一個目標（C）位於其 3\" 內，因此它將移動進入那個目標的範圍內。","■ 12.08 - 重整移動","最大距離：3\"","滿足條件：當前是近戰階段，並且單位曾在本階段中可以進行近戰。","效果：單位根據移動規則（03）的描述進行移動。","移動前:選擇一個重整模式：戰鬥重整：如果單位處於交戰狀態，您必須選擇本模式並且選擇每一個與那個單位處於交戰狀態的敵方單位。進攻重整：若是其他情況，如果單位位於一個或多個敵方單位的 3\" 內，那麼您必須選擇本模式並選擇一個或多個上述的敵方單位。目標重整：若是其他情況，如果單位位於一個或多個目標的 3\" 內，那麼您必須選擇本模式並選擇上述的一個目標。","移動期間:戰鬥重整：與一個或多個敵方模型底座觸碰的模型不能被移動。每個被移動的模型在結束移動時必須比原先要更接近最近的被選擇敵方單位，並且如果可能，需要處於交戰狀態。進攻重整：每個被移動的模型在結束移動時必須比原先要更接近最近的被選擇敵方單位，並且如果可能，需要處於交戰狀態。目標重整：如果可能，每個被移動的模型在結束移動時必須位於被選擇目標的範圍內，若不可能，則儘可能靠近那個目標。","移動後:戰鬥重整：每個在開始移動時與一個敵方單位處於交戰狀態的模型必須保持與那個敵方單位處於交戰狀態。進攻重整：單位必須與所有被選擇的敵方單位處於交戰狀態。如果一個或者多個與那個單位處於交戰狀態的敵方單位在本階段中還沒有被選擇進行近戰，那麼您的對手必須逐個選擇這些單位；在這些單位被選擇時，它們可以進行近戰並且被選擇進行近戰（12.04)。目標重整：該己方單位必須不處於交戰狀態，並且必須位於被選擇的目標的範圍內。","■ 勘誤","12.08 - 重整移動，移動後部分，戰鬥重整改為：\n每個在開始這類移動時與一個敵方單位處於交戰狀態的模型必須保持與那個敵方單位處於交戰狀態。如果有一個或多個與您的單位處於交戰狀態的敵方單位還沒有在本階段中被選擇進行近戰，那麼您的對手必須逐個選擇這些單位；在這樣的單位被選擇時，它將可以進行近戰並且被選擇進行近戰","■ 常見問題解答","如果一個規則允許己方單位在近戰階段中進行額外距離的跟進或重整移動，那麼這些規則在什麼時候進行使用？跟進移動在近戰階段的跟進步驟（12.02）中進行，重整移動在近戰階段的重整步驟中（12.07）進行。","如果一個規則允許我的單位在跟進/重整移動中移動更遠距離，那這條規則是否也意味著那次移動中敵方單位能夠成為有效目標的範圍也增加了？不會。","如果一個規則表示我的單位在進行跟進移動或重整移動時可以移動最多 6\"，這是否也意味著這些移動的最大距離被改為 6\"？是的。","■ 12.09 - 近戰階段結束","在近戰階段結束時觸發的規則會在此時進行結算。"]},"03.04":{"t":"交戰狀態","p":["一個模型的交戰範圍指的是其水平 2\"，垂直 5\" 的戰場空間。","・在一個己方模型位於一個或多個敵方模型的交戰範圍內時，這些模型（以及它們所屬的單位）相互之間處於交戰狀態。","・如果一個單位中沒有模型處於交戰狀態，那個單位不處於交戰狀態。","■ 03.04.01 - 什麼是交戰狀態？","在敵對的模型位於彼此的交戰範圍內時，它們能夠展開殘酷的近戰格鬥，因此，玩家應該確保自己的模型遠離敵人，除非想要讓模型發起近戰攻擊。","連續性","該單位中的每一個模型都位於至少另一個所屬單位中模型的 2\" 內，並且單位中每一個模型都位於其他模型的 9\" 內。這個單位擁有連續性。","交戰狀態","圖中的兩個敵對單位中有至少一個模型位於另一方的 2\" 內，因此它們處於交戰狀態。"]},"09.06":{"t":"突進移動","p":["最大距離：突進擲骰結果 + 單位的M屬性。","滿足條件：您的單位位於戰場並且不處於交戰狀態。","效果：單位根據移動規則（03）的描述進行移動。","移動前:進行一次突進擲骰，擲一枚 D6。","移動後:單位必須不處於交戰狀態。直到回合結束前，除非有其他明確規定，那個單位不能宣佈衝鋒或者開始一次行動。"]},"20":{"t":"戰略預備隊","p":["■ 戰略預備隊","戰略預備隊是在不同時間段到達戰場的單位，這可能是因為它們在部署期間被保留，或者因為它們擁有轉移自身位置的特殊技能。","■ 常見問題解答","如果一個技能讓我將我的單位放入戰略預備隊並且要求我必須在該階段/下一個移動階段進行一次入場移動，那個單位可以在我的第一個回合進行入場移動嗎？可以。","■ 20.01 - 將單位放入戰略預備隊","在戰鬥開始前的宣佈戰鬥編隊步驟中，您可以選擇一個或多個己方單位（防禦工事除外）並將其放入戰略預備隊中。在部署期間不要將這些單位部署到戰場上，將它們放在一邊；這些單位是戰略預備隊單位，並且會在之後到達戰場。\n\n除非有其他明確規定，所有己方戰略預備隊單位的點數值總和（包括搭乘在被放入戰略預備隊的運輸工具中的單位）不能超過當前戰鬥規模點數限制的 50%。","■ 20.01.01 - 預備隊","“預備隊”與戰略預備隊含義相同。","■ 20.01.02 - 戰鬥結束時位於戰略預備隊中","在最後一個回合結束時，位於戰略預備隊中的單位被摧毀，但他們不會觸發任何當模型被摧毀時觸發的規則。","■ 常見問題解答","我的戰略預備隊中的單位總分數限制是否只持續至第一個戰鬥輪次開始?是。","如果我在戰鬥中將單位放入戰略預備隊，可否會超過將單位放入戰略預備隊（20.01）中提到 50% 分數上限?可以。該上限僅適用於戰鬥開始前的宣佈戰鬥陣型步驟。","■ 20.02 - 被轉移單位","一些規則會允許單位在戰鬥期間被移出戰場並放入戰略預備隊中。使用這些規則的單位被稱作為被轉移單位。除了其他對這類單位生效的規則以外（例如它們能夠或者不能到達戰場的位置)，以下所有規則都對這些單位生效：","・如果在移動階段中使用這樣的規則，那麼它們可以適用於在階段中已經進行過移動的單位。","・如果一個被轉移單位在進行了一次突進、後撤或者脫離移動的同一個回合中被部署，那麼那個單位依舊算作在回合中進行了突進、後撤或者脫離移動。","・在被移出戰場時，任何對那個單位生效一定時間段的規則或者在特定條件下對那個單位生效的規則將保持對那個單位生效，直到那個時間段結束或者單位不再滿足條件為止。","示例：一個位於光環技能範圍內的單位被移出戰場，如果那個單位在進行一次入場移動後不再位於那個光環技能的範圍內，那麼它便不會受到那個技能效果的影響。如果一個單位在被移出戰場時處於戰鬥震懾狀態，那麼它在同一回合中進行入場移動後會依舊處於戰鬥震懾狀態。","■ 20.03 - 從戰略預備隊到達戰場","每一個戰略預備隊單位必須進行一次入場移動來到達戰場（20.04）。除非有其他明確規定，這些單位只能在第二戰鬥輪次及之後這麼做。\n\n在第三戰鬥輪次結束時，除非有其他明確規定，所有沒有進行過一次或更多入場移動的戰略預備隊單位都將被摧毀，除非：","・單位搭乘了在戰鬥中進行了一次入場移動的運輸工具。","・單位是被轉移單位（20.02)。","■ 20.03.01 - 作為增援部署","如果一條規則中提到作為增援部隊被部署在戰場上的單位，它所指的是進行入場移動的單位。","■ 常見問題解答","如果一個技能描述中說明當我的單位從戰略預備隊中抵達時，將當前戰鬥輪次數視為比實際高一，我能否使用那個技能在我的第一個回合中進行入場移動？可以。","■ 20.04 - 入場移動","部署距離:6\"","滿足條件：單位位於戰略預備隊中（搭乘在位於戰略預備隊的運輸工具中的單位除外）。","效果：您的單位將根據部署規則的描述進行部署（03.02）。","移動期間:移動期間：將單位部署在完全位於一個或更多戰場邊緣的部署距離內，所有敵方單位水平 8\" 外的位置。在第三戰鬥輪次前：在這麼做時，沒有模型可以被部署在對手的部署區內。","移動後:除非有其他明確規定，直到下一個衝鋒階段開始前，單位不能進行任何其他類型的移動。"]},"06.02":{"t":"致命傷","p":["一些攻擊或規則會對單位造成致命傷。每當一個單位受到一處或更多致命傷時，其控制玩家必須為每一處致命傷結算以下流程，直到所有致命傷都被分配完畢，或者單位被摧毀為止：\n\n1. 選擇模型：按照下方第一個滿足的要求選擇單位中的一個模型：","・如果那個單位中一個非角色模型失去了至少一點或更多耐傷，那麼您必須選擇那個模型。","・若是其他情況，如果那個單位中包含一個或更多非角色模型，那麼您必須選擇其中一個模型。","・若是其他情況，如果那個單位中的一個或更多角色模型失去了一點或更多耐傷，那麼您必須選擇其中一個模型。","・若是其他情況，那麼您必須選擇那個單位中的一個角色模型。","2. 結算傷害：被選擇的模型失去 1 點耐傷。如果這麼做將導致模型的耐傷變為 0，那麼那個模型被摧毀。\n\n致命傷與普通傷害\n\n在結算攻擊骰時，如果攻擊同時造成了致命傷以及普通傷害，那麼先結算所有普通傷害，隨後再結算所有致命傷。","■ 06.02.01 - 普通傷害","普通傷害是由模型武器的 D 屬性造成的傷害，而不是通過其他手段造成的傷害，例如致命傷。致命傷是在一次攻擊造成的普通傷害以外造成的額外傷害，並且屬於同一次攻擊造成的傷害。"]},"13.08":{"t":"掩體增益","p":["每當一個單位被選擇成為遠程攻擊的目標時，如果那個單位中的所有模型都滿足以下一個或更多條件，那麼那個單位針對那次攻擊擁有掩體增益：","・那個模型擁有步兵/野獸/集群關鍵字，並且位於一個地形區域內。","・那個模型由於一個或多個阻擋的地形模型並且/或者因為一個或更多阻擋的遮擋地形區域而導致對攻擊模型不完全可見（13.10）。","每當一個擁有掩體增益的單位被選擇成為遠程攻擊的目標時，那次攻擊的 BS 屬性劣化 1 點。","掩體增益","在單位 E 進行遠程攻擊時：\n• 單位 A 對單位 E 中的所有模型完全可見，因此不會獲得掩體增益。\n• 單位 B 中並不是所有的模型都位於一個地形區域內，因此單位 B 沒有獲得掩體增益。\n• 單位 C 中的所有模型都位於一個地形區域內，因此單位 C 擁有掩體增益（-1 BS）。\n• 單位 D 由於一個阻擋的遮擋地形區域而導致其對單位 E 不完全可見，因此單位 D 擁有掩體增益（-1 BS）。"]},"09.05":{"t":"常規移動","p":["最大距離：單位的M屬性。","滿足條件：單位位於戰場並且不處於交戰狀態。","效果：單位根據移動規則（03）的描述進行移動。","移動後:單位必須不處於交戰狀態。","■ 09.05.01 - 在一個階段中進行超過一次常規移動","在一個階段中，一個單位不能進行超過一次常規移動。"]},"09.07":{"t":"後撤移動","p":["最大距離：單位的M屬性。","滿足條件：單位處於交戰狀態。","效果：單位根據移動規則（03）的描述進行移動。","移動前:選擇後撤模式：有序撤離：如果單位不處於戰鬥震懾狀態，您可以選擇本模式。狼狽逃亡：若是其他情況，您必須選擇本模式。為那個單位中每個模型進行一次危險測試（06.03)。","移動期間:狼狽逃亡：單位中每個模型可以移動穿過敵方模型。","移動後:單位必須不處於交戰狀態。直到回合結束前，除非有其他明確規定，那個單位不能進行射擊、宣佈衝鋒或者開始一次行動。狼狽逃亡：如果那個單位不處於戰鬥震懾狀態，\n您必須為其進行一次戰鬥震懾擲骰（01.07）。","■ 09.07.01 - 狼狽逃亡測試","某些規則可能會提及“狼狽逃亡測試”這一術語。在所有情況下，這一術語所指的都是在後撤移動的狼狽逃亡模式下進行的危險擲骰。能使一個單位的狼狽逃亡測試結果減小的技能，可使這些危險擲骰的結果減小。\n\n示例: 一個處於戰鬥震懾狀態的單位進行後撤移動遠離一個擁有“懦夫剋星”技能的放血者單位。由於“懦夫剋星”技能的影響，因為進行後撤移動的單位處於戰鬥震懾狀態，他們在狼狽逃亡時所進行的危險擲骰的結果將減少 1 點。","■ 09.07.01 - 狼狽逃亡","如果一個計謀或技能使一個單位必須進行一次狼狽逃亡測試，那個單位：\n- 那個單位中的每一個模型都必須進行一次危險擲骰。\n- 必須進行一次戰鬥震懾擲骰。"]},"11.02":{"t":"衝鋒步驟","p":["活躍玩家將按照以下流程依次為可用單位結算衝鋒，直到所有被選擇進行衝鋒的單位都宣佈衝鋒並且這些衝鋒都被結算完成為止。\n\n1. 宣佈衝鋒：選擇一個在階段中還沒有宣佈衝鋒，並且可以宣佈衝鋒的己方單位（見下文）。那個單位宣佈一次衝鋒。\n\n如果一個單位位於戰場，那麼除非有其他明確規定，那個單位可以宣佈衝鋒。以下規則將阻止一個單位可以宣佈衝鋒：","・單位不位於一個或多個敵方單位的 12\" 內。","・單位處於交戰狀態。","・單位在當前回合中進行過一次突進或者後撤移動。","2. 進行衝鋒擲骰：進行一次衝鋒擲骰，擲 2D6：這個擲骰結果是衝鋒移動的最大距離。\n\n3. 嘗試衝鋒：如果單位能夠進行一次衝鋒移動，並且您依舊想要進行衝鋒，那麼使用那個單位進行一次衝鋒移動（11.04）。若是其他情況，那麼您的單位不進行衝鋒移動。無論是哪種情況，這次衝鋒被結算完成。","進行衝鋒移動","■ 11.02.01 - 衝鋒失敗","請注意，如果對衝鋒擲骰的結果沒有修正，結果為 2 的擲骰（也就是雙 1）是無法讓單位完成衝鋒移動的，因為一個單位不能在位於交戰範圍（2\"）內時嘗試衝鋒。因此，這樣的擲骰結果會導致衝鋒失敗，並且單位不能移動。","藍色的單位（A）宣佈一次衝鋒並且衝鋒擲骰結果為 7，因此衝鋒移動的最大距離為 7\"。單位B位於這個距離內，因此可以被選擇成為一個衝鋒目標，但是在移動繞過阻擋的地形模型之後，藍色單位無法在與這個單位處於交戰狀態的情況下結束衝鋒移動。\n\n單位 C 位於衝鋒單位的 7\" 外，因此不能被選擇成為衝鋒目標，就算衝鋒單位可以在結束衝鋒移動時位於其 2\" 內。\n\n單位 D和E都位於 7\" 內，因此可以被選擇成為衝鋒目標。衝鋒單位可以在與所有衝鋒目標都處於交戰狀態的情況下結束衝鋒移動，因此可以進行移動。"]},"11.04":{"t":"衝鋒移動","p":["最大距離：衝鋒擲骰","滿足條件：單位在本階段中宣佈衝鋒。","效果：單位根據移動規則（03）的描述進行移動。","移動前:選擇位於那個單位的 12\" 以及最大距離內的一個或多個敵方單位；直到本次移動結束前，被選擇的敵方單位是衝鋒目標。","移動期間:單位中每個模型在結束移動時所在的位置必須比原先更接近一個或多個衝鋒目標。如果有模型能夠在一個或多個衝鋒目標的 1\" 內結束移動，那麼每一個滿足這個條件的模型都必須這麼做。如果有模型能夠在與一個或多個衝鋒目標處於交戰狀態的情況下結束移動，那麼每一個滿足這個條件的模型都必須這麼做。","移動後:那個己方單位必須與所有的衝鋒目標都處於交戰狀態。那個己方單位不能與非衝鋒目標的敵方單位處於交戰狀態。直到回合結束前，那個己方單位中每個模型都擁有先攻技能（24.13)。"]},"15.09":{"t":"快速射擊","p":["滿足條件：滿足允許這個射擊類型的規則的要求。","效果：目標單位按照進行攻擊規則（04）的描述進行射擊。","在進行射擊時:您只能將一個位於您的單位 24\" 內且對其可見的敵方單位作為目標（並且只有在那個敵方單位是有效目標的情況下才能這麼做)。每次進行攻擊時，只有未修正結果為 6 的命中擲骰才算作命中（無論攻擊武器的BS屬性和修正)。這些命中不屬於暴擊命中。您不能重擲命中擲骰。","射擊後:直到階段結束前，目標單位不能開始一次行動。"]},"08.02":{"t":"獲得核心 CP","p":["雙方玩家各獲得 1 點指揮點數（CP）。","■ 08.02.01 - 指揮點數","指揮點數是被用於計謀（15）的重要消耗資源。獲得核心 CP 步驟確保了雙方玩家在每回合中都能獲得 1 點 CP。雖然此處的點數被稱為“核心 CP”，但它們的功能與其他類型的指揮點數相同。有時，其他規則在提及這些指揮點數時會使用“核心 CP”這一詞。"]},"03.02":{"t":"部署","p":["在您的單位可以進行移動和攻擊之前，它們必須先被部署在戰場上。這個過程通常會發生在戰鬥開始部署軍隊的時候，但是也可能因為其他原因被觸發。\n\n每當一個規則要求您部署一個單位時，按照以下要求將單位中的模型放置在戰場上：","・那個單位擁有連續性（03.03)。","・那個單位不處於交戰狀態（03.04)。","・滿足所有其他要求和限制。","如果您不能將一個單位中的所有模型部署，那麼將那個單位移出戰場並放回原本的位置（例如戰略預備隊內或者搭乘在一個運輸工具中）。","■ 03.02.01 - 如果您不能部署一個單位","本章節將解釋如何將自己的單位部署至戰場。作為一種移動類型將單位部署至戰場時，如果您因為無法將所有模型部署而必須將單位中的模型放回原本的位置時，那麼那個單位被視作沒有被選擇進行移動。這意味著那個單位可以在之後被選擇進行移動，嘗試進行另一次部署或者保持靜止（09.04）。","■ 03.02.02 - 部署大型模型","在一些情況中，您所部署的模型可能太大，無法滿足將它放置在戰場上的規則限制。請按照下方的規則來處理這些情況：\n\n部署期間：如果一個模型過於龐大，以至於它的底座無法被物理性放置在完全位於己方部署區內的位置，那麼在部屬這個模型時，它的底座必須與己方戰場邊緣接觸。在這類模型被部署到戰場上的回合中，那個模型所屬的單位無法進行以下任何行動：","・進行一次常規/突進/後撤/衝鋒移動。","・使用遠程武器進行任何攻擊。","一些大型模型，例如飛行器，通常會有比較大的機翼或其他部分超出自身的底座。如果這類模型無法被部署在完全位於部署區內的位置，那麼這些超出底座的部分可以越過部署區，但模型的底座依舊必須完全位於部署區內。\n\n從戰略預備隊部署：如果一個模型過於巨大，以至於將其部署在戰場上時，其底座無法完全放置在規則要求的距戰場邊緣距離內，那它在部署時必須緊貼戰場邊緣。在將此類大型模型（飛行器模型除外）部署到戰場上的回合裡，該模型所在單位無法進行下列行為：\n常規/突進/後撤/衝鋒移動。\n用遠程武器進行任何攻擊。\n\n一些大型模型，通常為飛行器模型，有機翼等明顯超出底盤的部分。當此類模型無法以其他方式部署時，可以懸垂於戰場邊緣之上，但部署它們時，依然必須位於所有敵方單位 8\" 範圍外。\n\n從運輸工具中脫離：在一個單位從運輸工具中脫離時，單位必須被部署在完全位於那個運輸工具模型 3\" 內的位置。如果脫離的模型過於龐大，無法被部署在完全位於運輸工具 3\" 內位置（通常因為模型本身的寬度大於 3\"），那麼這類模型的底座必須被部署在運輸工具底座（或外殼）的 1\" 內，並且不可與敵方的單位處於交戰狀態。","■ 03.02.03 - 重新部署","在一個玩家使用了允許重新部署單位的規則時，玩家將把指定的單位移出戰場，隨後按照所有常規規則再次部署該單位（例如，如果重新部署的單位中的所有模型都擁有“滲透者”技能，那麼這個單位可以使用這個技能）。"]},"25.03":{"t":"選擇戰鬥規模","p":["與您的對手一同決定下方列有的一個戰鬥規模。這將決定每一名玩家可以用來建立軍隊的最大點數值數量（也被稱為點數值總數）。各個單位的點數值可在“戰錘 40000 應用程序”中找到。您將在建立軍隊時使用到它們。\n\n戰鬥規模也將決定分遣隊點數（DP）的總數，玩家將使用它們來解鎖分遣隊，確認軍隊中可以包含的擁有相同資料表名稱的單位數量，以及軍隊中可以包含的強化數量。\n\n下方是這些內容的概要。","戰鬥規模｜點數值總數｜分遣隊點數 (DP)｜強化數量限制｜單位限制*","入侵｜1000｜2｜2｜2","突擊｜2000｜3｜4｜3","*戰線與專用運輸工具單位的數量限制是上方對應數值的兩倍，並且每一個史詩英雄的單位限制都為 1，無論戰鬥規模。"]},"06.01":{"t":"可見性","p":["視野直線將被用於決定模型之間的可見度。在一個觀察模型擁有視野直線時，那個模型必須能夠從自身的任意部分畫出一條 1mm 寬的虛擬直線，與被觀察的模型的任意部分相連。這條直線就是所謂的視野直線。在這麼做時，觀察模型和被觀察模型所屬單位中的其他模型被忽略。其他模型和單位可以對觀察模型可見或者完全可見。請注意，地形可能會擁有對可見度產生影響的額外規則（13.07)。","模型可見","■ 06.01.01 - 描述可見單位","在一個規則提及一個可見單位，但沒有指定那個單位必須對誰可見時，這裡指的是那個單位必須對使用這個規則的單位可見。\n\n示例：您對一個己方單位使用一個計謀 ，其規則描述為“選擇一個可見的敵方單位。\"那個敵方單位必須對使用計謀的己方單位可見。","如果一個模型的任意部分對觀察模型可見，那麼那個模型可見。","模型完全可見","如果一個模型面向觀察模型的所有部分都對其可見（也就是說如果使那個模型任意部分不可見的因素只有那個模型本身)，那麼那個模型完全可見。","單位可見","如果一個單位中的一個或多個模型對觀察模型可見，那麼那個單位可見。","單位完全可見","如果一個單位中的每一個模型都對觀察模型完全可見，那麼那個單位完全可見。在進行判斷時，觀察模型的視線可以穿過那個單位中的其他模型。"]},"15.06":{"t":"炸藥","p":["戰士們激活手雷和其他爆破物，向敵群投擲過去。","花費：1 CP","時機：在您的射擊階段中。","目標：在回合中沒有進行過突進移動，可以進行射擊，並且不處於交戰狀態的一個己方炸藥/手雷單位。","效果：結算以下流程：1.選擇目標單位中的一個炸藥/手雷模型。2.選擇一個位於那個模型 8\" 內，對其可見，並且不處於交戰狀態的敵方單位。3.擲六枚 D6：每有一個結果為 4+，那個敵方單位便受到 1 處致命傷（06.02）。"]},"15.02":{"t":"指揮重擲","p":["為了確保勝利，一名優秀的指揮官甚至能夠扭轉變幻莫測的命運。","花費：1 CP","時機：任意階段中，在您為一個己方單位或者模型進行了以下一次擲骰後：突進擲骰衝鋒擲骰傷害擲骰危險擲骰命中擲骰豁免擲骰致傷擲骰為一件武器決定攻擊次數的擲骰。","目標：那個單位或者模型","效果：效果：重擲那次擲骰。如果你進行的擲骰使用了超過一枚骰子，那麼選擇其中一枚骰子進行重擲（衝鋒擲骰為例外，您必須重擲這次擲骰的所有骰子）。"]},"15.03":{"t":"史詩挑戰","p":["第 41 千年的傳奇中充滿了強大勇士之間的殊死對決。","花費：1 CP","時機：近戰階段中，在一個己方角色單位被選擇進行近戰後。","目標：那個角色單位。","效果：效果：選擇一個目標單位中的角色模型。直到階段結束前，那個模型的近戰武器擁有[精準]技能。"]},"15.04":{"t":"瘋狂之勇","p":["這些戰士根本沒有考慮自身的安危，就算在敵眾我寡的情況下也能堅持戰鬥。","花費：1 CP","時機：時機：己方指揮階段的戰鬥震懾步驟中，在您為一個己方單位進行戰鬥震懾擲骰前。","目標：那個單位","效果：那次戰鬥震懾擲骰自動成功。","限制：您在每場戰鬥中使用本計謀的次數不能超過一次。"]},"15.05":{"t":"粉碎衝擊","p":["在極端情況下，裝甲載具和狂暴的怪物能夠將自己的體型作為武器，衝撞並碾壓敵人，不過這麼做也伴隨著受到損傷的風險。","花費：1 CP","時機：己方衝鋒階段中，在一個己方兇獸/載具單位結束一次衝鋒移動後。","目標：那個兇獸/載具單位。","效果：結算以下流程：1.選擇一個與目標單位處於交戰狀態的敵方單位。2.選擇目標單位中一個與那個敵方單位處於交戰狀態的模型。3.擲相當於那個模型 T 屬性數量的 D6：每有一個結果為 1，目標單位便受到 1 處致命傷；每有一個結果為 5+，那個敵方單位受到 1 處致命傷（每個單位以此方式能夠受到最多 6 處致命傷）。"]},"15.07":{"t":"迅速入場","p":["無論是戰略詭計、強大科技或是超凡儀式，一名指揮官擁有許多讓手下戰士們快速抵達戰場的方法。","花費：1 CP","時機：在您對手的移動階段結束時。","目標：目標：一個位於戰略預備隊中的己方單位（飛行器除外）。","效果：目標單位進行一次入場移動（20.04）。","限制：您不能在第一戰鬥輪次中使用本計謀。"]},"15.08":{"t":"警戒射擊","p":["狂亂的彈幕能夠擊退來襲的敵人。","花費：1 CP","時機：在您對手的移動階段結束時。","目標：一個不處於交戰狀態的己方單位（巨型單位除外）。","效果：目標單位使用快速射擊進行射擊（15.09)。"]},"15.10":{"t":"煙幕","p":["在煙幕中，再出色的神槍手也難以命中目標。","花費：1 CP","時機：在您對手的射擊階段開始時。","目標：一個己方煙幕單位","效果：直到階段結束前，每當目標煙幕單位受到攻擊，或者一個因為目標煙幕單位中的一個或多個模型而導致自身對攻擊模型不完全可見的單位受到攻擊時，攻擊目標針對那次攻擊擁有掩體增益（13.08）。"]},"15.11":{"t":"英勇介入","p":["隨著憤怒的戰吼，戰士們向前衝去，主動迎擊敵人的攻勢。","花費：1 CP","時機：在您對手的衝鋒階段結束時。","目標：一個位於一個或多個敵方單位 12\" 內，並且不處於交戰狀態的己方單位。您可以選擇一個載具單位，前提是那個單位是一個角色/機甲單位。","效果：為目標單位結算一次衝鋒（11.02)。在這麼做時，在進行衝鋒擲骰前，您必須選擇以下一個模式：前去防衛：在選擇衝鋒目標時，您只能選擇在本階段中進行了衝鋒移動並且位於最大距離內的敵方單位。","和：(+ 1 CP)投身戰鬥：在進行衝鋒擲骰時，如果（經過修正後）擲骰結果大於 6，將其變為 6。在選擇衝鋒目標時，您可以選擇任何位於目標單位 6\" 內以及最大距離內的敵方單位。"]},"15.12":{"t":"反攻","p":["在近距離戰鬥中，最為短暫的猶豫也會讓迅速的敵人趁機進攻。","花費：2 CP","時機：對手近戰階段的近戰步驟中，在一個敵方單位的攻擊結算完成後。","目標：一個可以進行近戰的己方單位。","效果：直到階段結束前，目標單位擁有先攻技能，並且必須是下一個被您選擇進行近戰的單位（12.04）。"]}},"m":{"ignores_cover":["24.18"],"stealth":["24.33"],"assault":["24.04"],"lethal_hits":["24.23"],"lethal_hits_nmv":["24.23"],"sustained_hits":["24.36"],"sustained_hits_mv":["24.36"],"rapid_fire":["24.30"],"twin_linked":["24.38"],"heavy":["24.16"],"indirect_fire":["24.19"],"torrent":["24.37"],"blast":["24.05"],"devastating_wounds":["24.10"],"melta":["24.25"],"one_shot":["24.26"],"pistol":["24.27"],"hazardous":["24.15"],"extra_attacks":["24.11"],"deadly_demise":["24.08"],"deep_strike":["24.09"],"fly":["21.03"],"scouts":["24.31","24.32"],"infiltrators":["24.20"],"battleshock":["08.03"],"damaged":["24.39"],"fnp":["24.12"],"anti_infantry":["24.03"],"anti_mv":["24.03"],"anti_fly":["24.03"],"anti_vehicle":["24.03"],"anti_psyker":["24.03"],"cleave":["24.06"],"close_quarters":["24.07"],"psychic":["24.29"],"lance":["24.21"],"precision":["24.28"],"firing_deck":["24.14"],"super_heavy_walker":["24.35"],"lone_operative":["24.24"],"fights_first":["24.13"],"leader":["24.22"],"support":["24.34"],"transport":["18"],"invuln":["05.03"],"core_hidden":["13.09"],"core_detection_range":["13.09"],"core_objective":["14"],"core_secured":["14.03"],"core_eligible_shoot":["10.02"],"core_save":["05.03"],"core_actions":["16"],"core_command_phase":["08"],"core_movement_phase":["09"],"core_shooting_phase":["10"],"core_charge_phase":["11"],"core_fight_phase":["12"],"core_engagement":["03.04"],"core_advance":["09.06"],"core_strategic_reserves":["20"],"core_mortal_wounds":["06.02"],"core_cover":["13.08"],"core_normal_move":["09.05"],"core_fallback":["09.07"],"core_desperate":["09.07"],"core_charge":["11.02","11.04"],"core_snap":["15.09"],"core_cp":["08.02"],"core_deploy_zone":["03.02"],"core_battleline":["25.03"],"core_transport":["18"],"core_visible":["06.01"],"core_objective_secured":["14.03"],"core_grenade":["15.06"],"core_reroll":["15.02"],"core_epic_challenge":["15.03"],"core_insane_bravery":["15.04"],"core_tank_shock":["15.05"],"core_rapid_ingress":["15.07"],"core_overwatch":["15.08"],"core_smokescreen":["15.10"],"core_heroic":["15.11"],"core_counteroffensive":["15.12"]}};
+const CORE_URL_V1214 = 'https://40k-rules.warhammer-community.com/zh/core-rules#';
+(() => {
+  const S = CORE_ZH_V1214.s;
+  const first = id => { const ps = (S[id] && S[id].p || []).filter(x => x && !x.startsWith('■')); const p = ps.find(x => x.startsWith('效果：')) || ps[0] || ''; return p.length > 140 ? p.slice(0, 138) + '…' : p; };
+  const NG = (title, short, ids, cat) => ({ cat: cat || '核心規則', title, short, summary: first(ids[0]), detail: `官方核心規則 ${ids.map(i => '§' + i).join('、')}：全文見下方「官方原文」。`, tip: '', v1214: true });
+  const ADD = {
+    core_deploy_zone: NG('部署區（Deployment Zone）', '部署區', ['03.02']),
+    core_battleline: NG('戰線（Battleline）', '戰線', ['25.03']),
+    core_transport: NG('運輸載具（Transport）', '運輸載具', ['18']),
+    core_visible: NG('可見（Visible）', '可見', ['06.01']),
+    core_objective_secured: NG('佔領目標（Secured Objective）', '佔領目標', ['14.03']),
+    core_grenade: NG('手榴彈（Grenades）', '手榴彈', ['15.06']),
+    core_reroll: NG('指揮重骰（Command Re-roll）', '指揮重骰', ['15.02']),
+    core_epic_challenge: NG('史詩挑戰（Epic Challenge）', '史詩挑戰', ['15.03']),
+    core_insane_bravery: NG('瘋狂勇氣（Insane Bravery）', '瘋狂勇氣', ['15.04']),
+    core_tank_shock: NG('衝撞（Crushing Impact）', '衝撞', ['15.05']),
+    core_rapid_ingress: NG('快速介入（Rapid Ingress）', '快速介入', ['15.07']),
+    core_overwatch: NG('警戒射擊（Fire Overwatch）', '警戒射擊', ['15.08']),
+    core_smokescreen: NG('煙幕（Smokescreen）', '煙幕', ['15.10']),
+    core_heroic: NG('英勇介入（Heroic Intervention）', '英勇介入', ['15.11']),
+    core_counteroffensive: NG('反攻（Counteroffensive）', '反攻', ['15.12'])
+  };
+  ADD.core_battleline.detail = '官方核心規則沒有單獨的「戰線」章節；下方附 §25.03（選擇戰鬥規模：戰線與專用運輸單位的數量上限加倍）。';
+  ADD.core_objective_secured.detail = '與本工具「已確保（Secured）」詞條為同一條規則（官方 §14.03）。全文見下方「官方原文」。';
+  // v1.7 軍隊規則：戰略指揮官；v1.7 勘誤：戰術領袖
+  ADD.strategic_commander = { cat: '軍隊規則', title: '戰略指揮官（Strategic Commander）', short: '戰略指揮官',
+    summary: '戰鬥輪開始時，若具此能力的模型是你的戰帥，獲得 1CP。',
+    detail: 'MFM／規則更新 v1.7（2026-12-09）新增的軍隊規則。死亡守衛：納垢惡魔親王（含有翼版）、傳染領主、膿瘡領主、毒疫領主、莫塔里安、泰風斯；鈦帝國：遠見指揮官、寒星戰鬥服指揮官、執法者戰鬥服指揮官、暗影太陽指揮官。歐克本次未加入。',
+    tip: '本工具：戰帥具此能力且未陣亡時，按「下一階段」進入新的戰鬥輪會自動 +1CP（第 1 戰鬥輪開始時請自行 +1CP；戰帥已陣亡時本工具不自動加，若對手同意可用 CP 按鈕手動調整）。' };
+  ADD.tactical_leader = { cat: '單位技能', title: '戰術領袖（Tactical Leader）', short: '戰術領袖',
+    summary: '每戰鬥輪全軍 1 次：你以核心計謀指定此單位為目標時，該次計謀 -1CP。',
+    detail: 'v1.7 勘誤：取代死亡守衛納垢惡魔親王的「狂熱戰略家」、鈦帝國遠見指揮官的「純潮的教誨」（克魯特戰爭塑形師的「戰爭領袖」亦同，但本工具未收錄該單位）。',
+    tip: '只對核心計謀有效（不含分遣隊計謀）。' };
+  if (FID === 'orks') { delete ADD.strategic_commander; delete ADD.tactical_leader; }   // 歐克 v1.7 未加入戰略指揮官
+  Object.keys(ADD).forEach(k => { if (!GLOSSARY[k]) GLOSSARY[k] = ADD[k]; });
+
+  // 詞條 → 官方章節
+  const MAP = CORE_ZH_V1214.m;
+  const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function officialHtml(key) {
+    const ids = MAP[key]; if (!ids || !ids.length) return '';
+    return ids.filter(id => S[id]).map(id => {
+      const s = S[id], len = s.p.reduce((n, p) => n + p.length, 0);
+      const body = s.p.map(p => p.startsWith('■') ? `<div class="v1214-oh">${escH(p.slice(1).trim())}</div>` : `<p>${escH(p)}</p>`).join('');
+      const head = `📘 官方原文（核心規則 §${escH(id)} ${escH(s.t)}）`;
+      const link = `<a class="v1214-olink" href="${CORE_URL_V1214}${encodeURIComponent(id)}" target="_blank" rel="noopener">官方原文 ↗</a>`;
+      return `<div class="v1214-off" data-sec="${escH(id)}">` + (len > 700
+        ? `<details><summary>${head}<span class="v1214-more">（較長，點開）</span></summary><div class="v1214-ob">${body}</div></details>`
+        : `<div class="v1214-oh0">${head}</div><div class="v1214-ob">${body}</div>`) +
+        `<div class="v1214-of">${link}<span>GW 官方中文規則站 v1.7（簡體，OpenCC 轉繁體）</span></div></div>`;
+    }).join('');
+  }
+  const css = document.createElement('style'); css.id = 'v1214-css';
+  css.textContent = `
+    .v1214-off { margin-top: 10px; padding: 9px 10px; border: 1px solid rgba(96,165,250,.45); border-radius: 10px; background: rgba(30,58,138,.18); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }
+    .v1214-off summary, .v1214-oh0 { font-weight: 800; color: #bfdbfe; cursor: pointer; }
+    .v1214-more { font-weight: 400; color: var(--muted); margin-left: 4px; }
+    .v1214-ob p { margin: 5px 0 0; } .v1214-oh { font-weight: 700; color: #e0e7ff; margin-top: 7px; }
+    .v1214-of { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 11px; color: var(--muted); }
+    .v1214-olink { color: #93c5fd; font-weight: 700; font-size: 12px; text-decoration: underline; }
+  `;
+  document.head.appendChild(css);
+  const _og = openGlossary;
+  openGlossary = function (key) {
+    _og(key);
+    const g = GLOSSARY[key]; if (!g) return;
+    const el = document.getElementById('gm-detail'); if (!el) return;
+    const h = officialHtml(key); if (h) el.insertAdjacentHTML('beforeend', h);
+  };
+  window.V1214 = Object.assign(window.V1214 || {}, { officialHtml, CORE: CORE_ZH_V1214 });
 })();
 
 // ==========================================
@@ -9087,6 +9260,47 @@ const NH = {
   }
 };
 NH.init();
+
+// ==========================================
+// v12.14：MFM v1.7 點數、v1.7 勘誤／FAQ、鈦帝國新分遣隊（輔助核心隊／克魯特獵群）、官方核心規則原文
+// ==========================================
+function v1214SizeHtml(k) {
+  const lo = state.loadout;
+  if (k === 'pathfinders') return `
+      <div class="cfg-group" id="v1214-pf-pts">
+        <div class="cfg-title"><span>💰 點數（MFM v1.7）</span></div>
+        <div class="cfg-opt-stat">尋路者小隊 10 人：第 1～2 隊 85 分，第 3 隊起 100 分；每把離子步槍 +5。核心單位每份軍表只有 1 隊，總分以第 1～2 隊價格計。</div>
+      </div>`;
+  const c = SIZE_V1214[k]; if (!c) return '';
+  const n = v1214N(lo, k);
+  return `
+      <div class="cfg-group" id="v1214-size-${k}">
+        <div class="cfg-title"><span>👥 模型數（MFM v1.7）</span></div>
+        <div class="cfg-radio-grid">${[1, 2, 3].map(i => `<button class="cfg-radio-card ${n === i ? 'active' : ''}" data-v1214-size="${i}" onclick="v1214SetSize('${k}',${i})"><div class="cfg-opt-name">${n === i ? '● ' : '○ '}${i} 名</div><div class="cfg-opt-stat">${c.pts[i - 1]} 分${k === 'broadside' ? `（高產量飛彈莢艙 +${c.wg * i}）` : ''}</div></button>`).join('')}</div>
+        <div class="cfg-opt-stat" style="margin-top:6px;">第 3 隊起價格：${c.later.join('／')} 分（核心單位只有 1 隊，不會用到）。${k === 'broadside' ? '⚠️ 無人機與副武器設定沿用整隊共用；飛彈莢艙加價以每名模型計——皆待確認。' : '每架都帶相同主武器與導引飛彈設定。'}</div>
+      </div>`;
+}
+function v1214SetSize(k, n) {
+  if (!state.loadout[k]) return;
+  state.loadout[k].size = Math.max(1, Math.min(3, n));
+  syncUnitsWithLoadout(k); saveState(); renderBuilderModal();
+  try { render(); } catch (e) {}
+}
+(() => {
+  // ② 戰略指揮官：進入新的戰鬥輪時，戰帥具此能力 → +1CP
+  const _np = nextPhase;
+  nextPhase = function () {
+    const r0 = state.round;
+    _np.apply(this, arguments);
+    if (state.round > r0) {
+      const wl = v1214WarlordSC();
+      if (wl) { state.cp += 1; saveState(); render(); showToast(`進入第 ${state.round} 回合（指揮點 +1；戰略指揮官 +1）`); }
+    }
+  };
+  // 重新以新的能力對照／模型數建立單位（保留 HP 狀態：模型數相同者不重置）
+  try { syncUnitsWithLoadout(); render(); } catch (e) { console.warn('v12.14 sync', e); }
+  window.V1214 = Object.assign(window.V1214 || {}, { version: 'v12.14', mfm: MFM_V1214, warlordSC: v1214WarlordSC });
+})();
 
 </script>
 

@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.16・更新 2026-12-15<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.17・更新 2026-12-15<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.16・更新 2026-12-15<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.17・更新 2026-12-15<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -814,7 +814,7 @@ function packKw(suf) {
   if (/\blance\b/.test(n)) add('lance');
   if (/close-quarters/.test(n)) add('close_quarters');
   if ((m = /melta (\d)/.exec(n))) { add('melta'); ex.mx = Number(m[1]); }
-  if ((m = /rapid fire (\d)/.exec(n))) { add('rapid_fire'); ex.rf = Number(m[1]); }
+  if ((m = /rapid fire (\d|d\d(?:\+\d)?)/i.exec(n))) { add('rapid_fire'); ex.rf = /^\d$/.test(m[1]) ? Number(m[1]) : m[1].toUpperCase(); } // v12.17：速射 D6+3（毀滅者戰砲）
   if ((m = /cleave (\d)/.exec(n))) { add('cleave'); ex.cleave = Number(m[1]); }
   if ((m = /anti-([a-z/]+) (\d)\+/.exec(n))) { add('anti_' + m[1].replace('monster/vehicle', 'mv')); ex.anti = Number(m[2]); }
   if (/lethal hits: non- ?monster\/vehicle/.test(n)) add('lethal_hits_nmv'); else if (/lethal hits/.test(n)) add('lethal_hits');
@@ -4992,6 +4992,109 @@ if (!IS_TAU) {
   META_DATA = META_BY_FACTION[FID];
   activeBuilderTab = '';
 }
+// v12.17：武器關鍵字帶參數顯示（熔融 X／速射 X／持續命中 X／反-X Y+／劈砍 X／爆破 X）；數值取自 Wahapedia 第 11 版資料表（research/ds_all.json）
+(function () {
+  const MAP = {"tau": {"高能融合槍": {"melta": "2"}, "融合消除者（瑞蘭塔爾）": {"melta": "2"}, "融合槍": {"melta": "2"}, "融合對撞砲": {"melta": "2"}, "雙聯融合槍": {"melta": "2"}, "融合瀑流": {"melta": "4"}, "食人魚融合槍": {"melta": "4"}, "離子散射砲（瑞洛凱）": {"rapid_fire": "2"}, "XV 脈衝手槍": {"rapid_fire": "2"}, "火刃脈衝步槍": {"rapid_fire": "1"}, "脈衝步槍": {"rapid_fire": "1"}, "半自動榴彈發射器（EMP）": {"anti": "4+"}, "中子榴彈發射器": {"anti": "3+", "blast": ""}, "空爆破片投射器": {"blast": ""}, "空爆碎片砲": {"blast": ""}, "脈衝驅動砲": {"blast": ""}, "集束火箭系統": {"blast": ""}}, "dg": {"組合武器": {"rapid_fire": "1", "anti": "4+"}, "瘟疫組合爆矢槍": {"rapid_fire": "2"}, "雙聯瘟疫噴射器": {"anti": "2+"}, "超枯萎手榴彈": {"blast": ""}, "注射手槍": {"anti": "2+"}, "瘟疫噴灑器": {"anti": "2+"}, "提燈手槍": {"sustained": "D3"}, "腐風": {"blast": ""}, "寂靜（橫掃）": {"sustained": "1"}, "熔融槍": {"melta": "2"}, "瘟疫噴射器": {"anti": "2+"}, "枯萎發射器": {"blast": ""}, "電漿槍": {"rapid_fire": "1"}, "榴彈（破片）": {"blast": ""}, "重機槍": {"rapid_fire": "3"}, "組合爆矢槍": {"rapid_fire": "2"}, "收割者自動砲": {"sustained": "1"}, "瘟疫噴濺手套": {"anti": "4+"}, "瘟疫噴濺手套（冠軍額外）": {"anti": "4+"}, "瘟疫爆裂迫擊砲": {"blast": ""}, "羅泰爾齊射砲": {"rapid_fire": "3"}, "瘟疫噴吐器": {"anti": "4+"}, "重型枯萎發射器": {"blast": ""}, "多管熔融砲": {"melta": "2"}, "飛彈（破片）": {"blast": ""}, "浩劫發射器": {"blast": ""}, "詛咒瘟疫鐘": {"anti": "2+"}, "哈迪斯戰砲": {"blast": ""}, "重型飛彈（破片）": {"blast": ""}, "重型收割者自動砲": {"sustained": "1"}, "電擊鞭": {"sustained": "2"}, "熔融切割器": {"melta": "2"}, "幽質毀滅砲": {"blast": ""}, "惡魔吐息熔融槍": {"melta": "2"}, "浩劫飛彈莢": {"blast": ""}, "地獄風暴自動砲": {"anti": "2+"}, "惡魔吐息熱能砲": {"melta": "6", "blast": ""}, "毀滅者戰砲": {"rapid_fire": "D6+3", "blast": ""}, "迪亞波羅重機槍": {"rapid_fire": "3"}, "瘟疫噴吐器 ×2": {"anti": "2+"}}, "orks": {"客製射手槍": {"rapid_fire": "2"}, "客製砍刀": {"cleave": "2"}, "組合火箭：射手槍": {"rapid_fire": "1"}, "組合火焰：火焰": {"blast": "1"}, "組合火焰：射手槍": {"rapid_fire": "1"}, "大射手槍": {"rapid_fire": "2"}, "巨大砍刀": {"cleave": "2"}, "莫克之吼（瞄準）": {"rapid_fire": "4"}, "戈克之爪": {"cleave": "2"}, "射手槍": {"rapid_fire": "1"}, "野獸爪與野獸砍刀": {"sustained": "2"}, "客製射手槍（瞄準）": {"rapid_fire": "2"}, "組合武器：射手槍": {"rapid_fire": "1"}, "組合武器：近距離": {"blast": "1"}, "傳送爆破槍": {"blast": "1"}, "力量嘔吐": {"blast": "1"}, "痛痛針筒": {"anti": "4+"}, "頭目組合火焰：火焰": {"blast": "1"}, "頭目組合火焰：射手槍": {"rapid_fire": "1"}, "頭目客製砍刀": {"cleave": "2"}, "燃燒器": {"blast": "1"}, "火箭發射器（爆破）": {"blast": "2"}, "頭目組合火箭：射手槍": {"rapid_fire": "1"}, "頭目客製射手槍": {"rapid_fire": "2"}, "頭目大砍刀": {"cleave": "2"}, "頭目動力咬顎": {"anti": "4+"}, "重擊槍": {"anti": "4+"}, "大砍刀": {"cleave": "2"}, "大火焰": {"blast": "2"}, "死亡槍": {"rapid_fire": "1"}, "扳手：大射手槍": {"rapid_fire": "2"}, "扳手：火箭（爆破）": {"blast": "2"}, "刺矛（投擲）": {"anti": "4+"}, "刺矛": {"anti": "4+"}, "火焰": {"blast": "1"}, "無畏爪": {"cleave": "1"}, "火箭（爆破）": {"blast": "2"}, "碾壓車體": {"cleave": "1"}, "破壞球": {"cleave": "2"}, "雙聯大射手槍": {"rapid_fire": "4"}, "尖刺衝角": {"cleave": "1"}, "電鋸": {"cleave": "1"}, "粉碎炮": {"blast": "1"}, "泡泡炮": {"blast": "3"}, "客製超級加農砲": {"blast": "1"}, "牽引炮": {"anti": "2+"}}};
+  const FIDK = (typeof FID !== 'undefined') ? FID : 'tau';
+  const PARAM = new Set(['melta', 'rapid_fire', 'sustained_hits', 'sustained_hits_mv', 'cleave', 'blast', 'anti_infantry', 'anti_vehicle', 'anti_mv', 'anti_psyker', 'anti_fly']);
+  function baseName(nm) {
+    let s = String(nm || '').trim();
+    s = s.replace(/（超載）$/, '');
+    s = s.replace(/（(?:執法者|寒星|陽炎|火刃首領|突擊小隊|遠見)）$/, '');
+    return s.trim();
+  }
+  function entry(nm) {
+    const M = MAP[FIDK] || {};
+    const s0 = String(nm || '').trim().replace(/（超載）$/, '');
+    const cands = [s0, baseName(s0), s0.replace(/\s*×\d+/, '').trim(), baseName(s0).replace(/\s*×\d+/, '').trim()];
+    for (const c of cands) if (M[c]) return M[c];
+    return null;
+  }
+  function noteOf(w) {
+    if (!w) return '';
+    let n = '';
+    if (typeof w.extraNote === 'string') n += ' ' + w.extraNote;
+    if (typeof w.note === 'string') n += ' ' + w.note;
+    return n;
+  }
+  // 回傳該武器此關鍵字的參數文字；'' 表示官方無數字（如一般【爆破】）；null 表示非參數型或不適用
+  function value(k, w, nm) {
+    if (!PARAM.has(k)) return null;
+    const e = entry(nm != null ? nm : (w && w.name));
+    if (k === 'melta') {
+      if (e && e.melta) return e.melta;
+      if (w && w.mx != null) return String(w.mx);
+      const m = /熔融 (\d+)/.exec(noteOf(w)); if (m) return m[1];
+      return '待確認';
+    }
+    if (k === 'rapid_fire') {
+      if (w && w._rfBuff && w.rf != null) return String(w.rf);
+      if (w && w._rfNow) return w._rfNow; // 計算實際採用的速射值（含計謀加成）
+      if (w && w._sfxBefore && Array.isArray(w._sfxBefore.kws) && !w._sfxBefore.kws.includes('rapid_fire') && !(e && e.rapid_fire)) return '1'; // 計謀賦予【速射 1】
+      if (e && e.rapid_fire) return e.rapid_fire;
+      if (w && w.rf != null) return String(w.rf);
+      return '待確認';
+    }
+    if (k === 'sustained_hits' || k === 'sustained_hits_mv') {
+      if (e && e.sustained) return e.sustained;
+      const m = /持續命中 (\S+?)(?:・|$)/.exec(noteOf(w)); if (m) return m[1];
+      return '1'; // 武器本身的持續命中值已列於官方對照表；其餘為技能／分遣隊／計謀賦予的【持續命中 1】 // 技能／分遣隊／計謀賦予的【持續命中】皆為持續命中 1
+    }
+    if (k === 'cleave') {
+      if (e && e.cleave) return e.cleave;
+      const m = /劈砍 (\d+)/.exec(noteOf(w)); if (m) return m[1];
+      return '待確認';
+    }
+    if (k === 'blast') {
+      if (e && 'blast' in e) return e.blast;
+      return '';
+    }
+    if (k.startsWith('anti')) {
+      if (e && e.anti) return e.anti;
+      const m = /反制 (\d\+)/.exec(noteOf(w)); if (m) return m[1];
+      return '待確認';
+    }
+    return null;
+  }
+  function label(k, w, nm) {
+    const g = GLOSSARY[k];
+    let s = g ? (g.short || g.title) : k;
+    const v = value(k, w, nm);
+    if (v == null || v === '') return s;
+    if (k.startsWith('anti')) { s = s.replace(/\s*\d\+$/, ''); return s + ' ' + v; }
+    if (/\s(\d+|D\d(\+\d)?)$/i.test(s)) return s;
+    return s + ' ' + v;
+  }
+  // 計算用：每把武器的速射 X／熔融 X
+  function rfOf(w) {
+    if (w && w._rfBuff && w.rf != null) return w.rf;
+    const v = value('rapid_fire', w);
+    if (v && v !== '待確認') return /^\d+$/.test(v) ? Number(v) : v;
+    return (w && w.rf) || 1;
+  }
+  function mxOf(w) {
+    const v = value('melta', w);
+    if (v && /^\d+$/.test(v)) return Number(v);
+    return (w && w.mx) || 2;
+  }
+  function addDice(a, x, q) {
+    // 骰數型攻擊次數 + 速射 D6+3（每把）
+    const mm = /^(\d*)D(\d+)(?:\+(\d+))?$/i.exec(String(x));
+    if (!mm) return a + '＋' + x;
+    const n = (Number(mm[1] || 1)) * (q || 1), faces = mm[2], plus = Number(mm[3] || 0) * (q || 1);
+    const am = /^(\d*)D(\d+)(?:\+(\d+))?$/i.exec(String(a));
+    if (am && am[2] === faces) { const n2 = Number(am[1] || 1) + n, p2 = Number(am[3] || 0) + plus; return `${n2}D${faces}${p2 ? '+' + p2 : ''}`; }
+    return `${a}＋${n > 1 ? n : ''}D${faces}${plus ? '+' + plus : ''}`;
+  }
+  function noteText(note, w, nm) {
+    // 爆破附註：官方為【爆破 X】時寫出 X（原本一律寫 +1 發）
+    const v = value('blast', w, nm);
+    if (v && /^\d+$/.test(v) && v !== '1') return String(note).replace(/爆破：目標每 5 名模型 \+1 發/g, `爆破 ${v}：目標每 5 名模型 +${v} 發`);
+    return note;
+  }
+  window.KWV1217 = { MAP, entry, value, label, rfOf, mxOf, addDice, noteText, PARAM, version: 'v12.17' };
+
+})();
 const FX = IS_TAU ? {} : (FX_PACKS[FID] || {});
 function defDet() { return IS_TAU ? 'montka' : FP.defaultDet; }
 function hasDet(id) { try { return state.det === id || (Array.isArray(state.det2) && state.det2.includes(id)); } catch (e) { return false; } }
@@ -5142,8 +5245,9 @@ function G_applyAuras(u, w, c, T, dist) {
   if (FX.aura) FX.aura(u, w, c, T, dist, N);
   G_condKws(c, T, N);
   const inHalf = dist <= rangeNum(c.range) / 2;
-  if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks === 'number') { const rfx = w.rf || 1; c.attacks += c.qty * rfx; N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
-  if (c.kws.includes('melta') && inHalf) { const mx = w.mx || 2; c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
+  if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks === 'number') { const rfx = KWV1217.rfOf(w); c.attacks += c.qty * rfx; N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
+    else if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks !== 'number') { const rfx = KWV1217.rfOf(w); c.attacks = KWV1217.addDice(c.attacks, rfx, c.qty); N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
+  if (c.kws.includes('melta') && inHalf) { const mx = KWV1217.mxOf(w); c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
   if (w.extraNote) N(w.extraNote);
 }
 function G_checklistItems(items, phase, hydrated, alive) {
@@ -6106,8 +6210,9 @@ function applyAuras(u, w, c, T, dist, lo) {
   if (u.id === 'stealth' || u.id === 'pathfinders') { /* 標記光束由導引設定處理 */ }
   if (T.sun && u.extraKey !== 'shadowsun' && unitAlive('x_shadowsun_1')) rr.push('暗影太陽光環：重骰命中 1');
   // 武器關鍵字：速射、熔融
-  if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks === 'number') { const rfx = w.rf || 1; c.attacks += c.qty * rfx; N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
-  if (c.kws.includes('melta') && inHalf) { const mx = w.mx || 2; c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
+  if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks === 'number') { const rfx = KWV1217.rfOf(w); c.attacks += c.qty * rfx; N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
+    else if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks !== 'number') { const rfx = KWV1217.rfOf(w); c.attacks = KWV1217.addDice(c.attacks, rfx, c.qty); N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
+  if (c.kws.includes('melta') && inHalf) { const mx = KWV1217.mxOf(w); c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
   c.detNotes.push(...rr);
 }
 function calcRangedWeaponBase(u, w) {
@@ -6429,9 +6534,10 @@ function renderUnitCard(u, phaseId) {
         if (us.ftgg === 'guided' && isMontkaActive(u) && !c.isTorrent && !dynKws.includes('lethal_hits')) dynKws.push('lethal_hits');
         if (us.ftgg === 'guided' && us.guidedMarker && !dynKws.includes('ignores_cover')) dynKws.push('ignores_cover');
 
+        const kwW = { ...(c.isOv && w.overcharge ? { ...w, kws: w.overcharge.kws, rf: w.overcharge.rf != null ? w.overcharge.rf : w.rf } : w), _sfxBefore: c.sfxBefore || null, _rfNow: (c.detNotes || []).map(t => /^速射 (\S+?)：/.exec(t)).filter(Boolean).map(m => m[1])[0] || null };
         const kwHtml = dynKws.map(k => {
           const g = GLOSSARY[k];
-          return `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${g ? g.short : k}</button>`;
+          return `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${KWV1217.label(k, kwW, c.displayName)}</button>`;
         }).join('');
 
         const ovBtn = w.overcharge ? `
@@ -6493,7 +6599,7 @@ function renderUnitCard(u, phaseId) {
         const mv = (IS_TAU && !(typeof SFX_has === 'function' && SFX_has(u, 'm'))) ? null : G_meleeView(u, w);
         const effWs = isDamaged(u) ? Math.min(6, w.ws + 1) : w.ws;
         const wsTxt = mv ? mv.txt : (isDamaged(u) ? `命中 ${w.ws}+→${effWs}+` : `命中 ${w.ws}+`);
-        const kwHtml = (mv ? mv.kws : w.kws).map(k => `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${GLOSSARY[k] ? GLOSSARY[k].short : k}</button>`).join('') + (mv && w.extraNote ? `<span class="kw-btn" style="cursor:default;">${w.extraNote}</span>` : '');
+        const kwHtml = (mv ? mv.kws : w.kws).map(k => `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${KWV1217.label(k, w)}</button>`).join('') + (mv && w.extraNote ? `<span class="kw-btn" style="cursor:default;">${w.extraNote}</span>` : '');
         return `
           <div class="weapon-card" onclick="toggleWeaponFired('${u.id}','${w.id}',false,true)">
             <div>
@@ -7089,8 +7195,8 @@ function extraBuilderHtml(id) {
       else if (o.t === 'count') h += `<div class="cfg-opt-row"><div class="cfg-opt-info"><div class="cfg-opt-name">${o.label}</div><div class="cfg-opt-stat">${o.stat || ''}</div></div><div class="cfg-counter"><button class="mini-btn" onclick="setExtraCfg('${p.k}',${p.idx},'${o.k}',${Math.max(0, (cfg[o.k] || 0) - 1)})">-</button><strong>${cfg[o.k] || 0}</strong><button class="mini-btn" onclick="setExtraCfg('${p.k}',${p.idx},'${o.k}',${Math.min(typeof o.max === 'function' ? o.max(cfg) : o.max, (cfg[o.k] || 0) + 1)})">+</button></div></div>`;
     });
   }
-  h += `<div class="cfg-group"><div class="cfg-title"><span>🔫 目前武器（資料表）</span></div>${u.ranged.map(w => `<div class="cfg-opt-stat">・${esc(w.name)}：${w.range}・BS ${w.bs ? w.bs + '+' : '自動'}・S${w.s}・AP${w.ap}・D${w.d}${(w.kws || []).length ? '・' + (w.kws || []).map(k => (GLOSSARY[k] ? GLOSSARY[k].title.split('（')[0] : k)).join('／') : ''}</div>`).join('') || '<div class="cfg-opt-stat">無遠程武器</div>'}</div>`;
-  if (!IS_TAU) h += `<div class="cfg-group"><div class="cfg-title"><span>⚔️ 目前近戰武器</span></div>${u.melee.map(w => `<div class="cfg-opt-stat">・${esc(w.name)}${w.getQty(u) > 1 ? ' ×' + w.getQty(u) : ''}：A${w.getAttacks(u)}・WS ${w.ws}+・S${w.s}・AP${w.ap}・D${w.d}${(w.kws || []).length ? '・' + w.kws.map(k => (GLOSSARY[k] ? GLOSSARY[k].title.split('（')[0] : k)).join('／') : ''}${w.extraNote ? '・' + w.extraNote : ''}</div>`).join('') || '<div class="cfg-opt-stat">無近戰武器</div>'}</div>`;
+  h += `<div class="cfg-group"><div class="cfg-title"><span>🔫 目前武器（資料表）</span></div>${u.ranged.map(w => `<div class="cfg-opt-stat">・${esc(w.name)}：${w.range}・BS ${w.bs ? w.bs + '+' : '自動'}・S${w.s}・AP${w.ap}・D${w.d}${(w.kws || []).length ? '・' + (w.kws || []).map(k => KWV1217.label(k, w)).join('／') : ''}</div>`).join('') || '<div class="cfg-opt-stat">無遠程武器</div>'}</div>`;
+  if (!IS_TAU) h += `<div class="cfg-group"><div class="cfg-title"><span>⚔️ 目前近戰武器</span></div>${u.melee.map(w => `<div class="cfg-opt-stat">・${esc(w.name)}${w.getQty(u) > 1 ? ' ×' + w.getQty(u) : ''}：A${w.getAttacks(u)}・WS ${w.ws}+・S${w.s}・AP${w.ap}・D${w.d}${(w.kws || []).length ? '・' + w.kws.map(k => KWV1217.label(k, w)).join('／') : ''}${w.extraNote ? '・' + KWV1217.noteText(w.extraNote, w) : ''}</div>`).join('') || '<div class="cfg-opt-stat">無近戰武器</div>'}</div>`;
   h += `<div class="cfg-opt-stat">數據：Wahapedia 11 版（${MFM_V1214}）。</div>`;
   return h;
 }
@@ -7542,7 +7648,7 @@ function SFX_wcopy(w, M) {
   const w2 = Object.assign({}, w);
   const addK = list => { const k = [...(list || [])]; add.forEach(x => { if (!k.includes(x)) k.push(x); }); if (M.rf) { if (!k.includes('rapid_fire')) k.push('rapid_fire'); } return k; };
   w2.kws = addK(w.kws);
-  if (M.rf) w2.rf = (w.kws || []).includes('rapid_fire') ? (w.rf || 1) + M.rf : M.rf;
+  if (M.rf) { w2.rf = (w.kws || []).includes('rapid_fire') ? KWV1217.rfOf(w) + M.rf : M.rf; w2._rfBuff = true; }
   if (w.overcharge) w2.overcharge = Object.assign({}, w.overcharge, { kws: addK(w.overcharge.kws) });
   if (w.altMode) w2.altMode = Object.assign({}, w.altMode, { kws: addK(w.altMode.kws) });
   return w2;
@@ -8149,14 +8255,14 @@ const BV = {
         <div class="bv-stats">${[['M', st.M], ['T', st.T], ['Sv', st.Sv], ['W', st.W]].map(([l, v]) => `<span class="bv-stat">${l}<b>${esc(String(v == null ? '—' : v))}</b></span>`).join('')}</div></div></button>`;
     }).join('') || '<div class="bv-empty" style="grid-column:1/-1;">找不到符合的資料卡，換個關鍵字或篩選試試。</div>';
   },
-  kwBtns(kws) { return kws.map(k => GLOSSARY[k] ? `<button class="bv-kw" onclick="openGlossary('${k}')">${esc(BV.kwName(k))}</button>` : `<span class="bv-kw" style="text-decoration:none;color:var(--muted)">${esc(BV.kwName(k))}</span>`).join(''); },
+  kwBtns(kws, w, nm) { return kws.map(k => GLOSSARY[k] ? `<button class="bv-kw" onclick="openGlossary('${k}')">${esc(w ? KWV1217.label(k, w, nm) : BV.kwName(k))}</button>` : `<span class="bv-kw" style="text-decoration:none;color:var(--muted)">${esc(BV.kwName(k))}</span>`).join(''); },
   wTable(ws, melee) {
     if (!ws.length) return '';
     const row = (w, nm) => {
       const hit = melee ? w.ws : w.bs; const hitT = (!hit || hit === 0) ? 'N/A' : hit + '+';
       const ap = w.ap === 0 ? '0' : w.ap;
       const cells = `<td>${melee ? '近戰' : esc(String(w.range))}</td><td>${esc(String(w.a))}</td><td>${hitT}</td><td>${w.s}</td><td>${ap}</td><td>${esc(String(w.d))}</td>`;
-      const kw = BV.kwBtns(w.kws) + (w.note ? `<span style="font-size:11px;color:var(--muted)">${esc(w.note)}</span>` : '');
+      const kw = BV.kwBtns(w.kws, w, nm) + (w.note ? `<span style="font-size:11px;color:var(--muted)">${esc(KWV1217.noteText(w.note, w, nm))}</span>` : '');
       return `<tr class="wr"><td colspan="7" class="wn">${esc(nm)}</td></tr><tr><td class="wn dk">${esc(nm)}</td>${cells}<td class="wk dk">${kw}</td></tr>${kw ? `<tr class="mk"><td colspan="7" class="wk">${kw}</td></tr>` : ''}`;
     };
     const rows = ws.map(w => row(w, w.name) + (w.oc ? row({ ...w, s: w.oc.s, ap: w.oc.ap, d: w.oc.d, kws: w.oc.kws || w.kws, note: '' }, w.name + '（超載）') : '')).join('');

@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.14・更新 2026-12-14<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.15・更新 2026-12-14<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.14・更新 2026-12-14<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.15・更新 2026-12-14<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -9363,6 +9363,402 @@ function v1214SetSize(k, n) {
   // 重新以新的能力對照／模型數建立單位（保留 HP 狀態：模型數相同者不重置）
   try { syncUnitsWithLoadout(); render(); } catch (e) { console.warn('v12.14 sync', e); }
   window.V1214 = Object.assign(window.V1214 || {}, { version: 'v12.14', mfm: MFM_V1214, warlordSC: v1214WarlordSC });
+})();
+
+
+// ==========================================
+// v12.15：詞條連結一致性＋彈窗不重複行內說明
+// ① 全畫面自動連結：【…】關鍵字（含參數、別名、斜線組合）在所有畫面都可點；瀏覽分遣隊／計謀／規則分頁以外的畫面，
+//    純文字中的詞條名稱（不含易誤判的短詞）也可點。
+// ② 鈦帝國資料卡能力：catalogUnit 對鈦帝國一律給 key=null，改由能力名稱對應詞條；沒有詞條的單位能力新增詞條（內容＝資料卡上的能力說明）。
+// ③ 彈窗：開啟來源的行內文字若已包含詞條的摘要／詳細句子，彈窗不再重複這些句子，只顯示其餘內容（提示、來源、官方原文）。
+// ==========================================
+(() => {
+  const V = window.V1215 = { version: 'v12.15' };
+  const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- ② 鈦帝國缺少的核心詞條（DG／歐克已有，內容沿用同一份）＋ MOBILE ----------
+
+  // ---------- 新增詞條（只在缺少時加入；內容取自既有 DG／歐克同名詞條、Wahapedia 11e 資料卡、官方核心規則 §13.06）----------
+  const SRC_UA = n => '來源：Wahapedia 11e 鈦帝國資料卡 ' + n + '。';
+  const UA = (title, short, summary, en, detail) => ({ cat: '單位技能', title, short, summary, detail: (detail ? detail + ' ' : '') + SRC_UA(en), tip: '' });
+  const TAU_UNIT_AB = {
+    tau_ds8_turret: UA('DS8 支援砲塔（DS8 Support Turret）', 'DS8 支援砲塔', '移動階段若本單位保持靜止，直到你下個回合開始，隊長裝備支援砲塔。', 'Breacher Team, DS8 Support Turret'),
+    tau_xv02: UA('XV02 領航員戰鬥服（XV02 Pilot Battlesuit）', 'XV02 領航員戰鬥服', '指揮階段：12" 內 1 個錘頭鯊砲艇遠程武器獲【致命打擊】，至下個指揮階段。', 'Longstrike, XV02 Pilot Battlesuit'),
+    tau_failure_not_option: UA('「失敗不是選項」（Failure Is Not an Option）', '失敗不是選項', '帶領單位時，該單位的模型獲得【忽略痛苦 5+】。', 'Ethereal, Failure Is Not an Option'),
+    tau_photon_casters: UA('光子投射器（Photon Casters）', '光子投射器', '射擊後，被命中的敵方步兵遭暈眩：移動 -2、衝刺／衝鋒骰 -2，至對手下回合結束。', 'XV9 Hazard Battlesuits, Photon Casters'),
+    tau_coordinated_leadership: UA('協調領導（Coordinated Leadership）', '協調領導', '指揮階段結束擲 D6，4+ 獲 1 指揮點。', 'Ethereal, Coordinated Leadership'),
+    tau_ground_strike: UA('對地打擊戰機（Ground Strike Fighter）', '對地打擊戰機', '打無法飛行目標命中 +1。', 'Razorshark Strike Fighter, Ground Strike Fighter'),
+    tau_titan_killer: UA('巨獸殺手（Titan-killer）', '巨獸殺手', '打泰坦／巨型單位可重骰命中。', 'Stormsurge, Titan-killer', '英文原文的目標為 TITANIC 或 TOWERING 單位。'),
+    tau_hero_of_empire: UA('帝國英雄光環（Hero of the Empire）', '帝國英雄光環', '6" 內我方鈦帝國單位命中骰 1 可重骰。', 'Commander Shadowsun, Hero of the Empire (Aura)'),
+    tau_jammer_array: UA('干擾陣列（Jammer Array）', '干擾陣列', '敵方預備隊不可在其 12" 內入場。', 'Darkstrider, Jammer Array'),
+    tau_hover_drone: UA('懸浮無人機（Hover Drone）', '懸浮無人機', '裝備者可飛行、移動 10"。', 'Ethereal, Hover Drone'),
+    tau_bss: UA('戰鬥服支援系統（Battlesuit Support System）', '戰鬥服支援系統', '裝備者在撤退的回合仍可射擊。', 'Battlesuit Support System', 'XV9 危機 Hazard 戰鬥服版本：撤退後仍可射擊，但只有裝備此系統的模型可以遠程攻擊；鬼魅戰鬥服裝備後會失去煙幕關鍵字（見各資料卡）。'),
+    tau_command_link: UA('指揮連結無人機（Command-link Drone）', '指揮連結無人機', '6" 內單位被選為計謀目標時擲 D6，5+ 獲 1 指揮點。', 'Commander Shadowsun, Command-link Drone (Aura)'),
+    tau_nova_charge: UA('新星充能（Nova Charge）', '新星充能', '每場 1 次：選 1 把遠程武器，本階段獲【毀滅性打擊】。', 'Riptide Battlesuit, Nova Charge'),
+    tau_targeting_array: UA('目標陣列（Targeting Array）', '目標陣列', '每次射擊可重骰 1 顆命中或 1 顆造傷。', 'Longstrike, Targeting Array'),
+    tau_short_blade: UA('短刃之道（Way of the Short Blade）', '短刃之道', '帶領單位攻擊 9" 內目標造傷 +1。', 'Commander Farsight, Way of the Short Blade'),
+    tau_airborne_agility: UA('空中敏捷（Airborne Agility）', '空中敏捷', '對手回合結束時若未交戰，可收回戰略預備隊。', 'Vespid Stingwings, Airborne Agility'),
+    tau_aerial_disengagement: UA('空中脫離（Aerial Disengagement）', '空中脫離', '敵軍結束移動於 8" 內時，可免費普通移動 6"。', 'Remora Stealth Drones, Aerial Disengagement', '條件：本單位未與敵單位交戰；敵軍結束的是普通、衝刺或撤退移動。'),
+    tau_crack_shot: UA('精準射擊（Crack Shot）', '精準射擊', '本模型遠程攻擊造成致命傷時，該攻擊穿甲 -3。', 'Cadre Fireblade, Crack Shot'),
+    tau_precise_targeting: UA('精準鎖定（Precise Targeting）', '精準鎖定', '攻擊受標記單位時命中骰可重骰。', 'Firesight Team, Precise Targeting'),
+    tau_structural_analyser: UA('結構分析（Structural Analyser）', '結構分析', '帶領單位遠程造傷 +1。', 'Darkstrider, Structural Analyser'),
+    tau_pulse_bombs: UA('脈衝炸彈（Pulse Bombs）', '脈衝炸彈', '敵方肉搏階段結束，24" 內 1 個可見敵軍擲 6D6，每 4+ 受 1 致命傷。', 'Sun Shark Bomber, Pulse Bombs', '不能選擇孤狼（獨行特工）單位。'),
+    tau_armour_hunter: UA('裝甲獵手（Armour Hunter）', '裝甲獵手', '打怪獸／載具命中 +1。', 'Longstrike, Armour Hunter'),
+    tau_velocity_tracker: UA('速度追蹤（Velocity Tracker）', '速度追蹤', '打可飛行目標可重骰命中。', 'Sky Ray Gunship, Velocity Tracker'),
+    tau_adv_guardian: UA('進階守衛無人機（Advanced Guardian Drone）', '進階守衛無人機', '針對裝備者的遠程攻擊造傷 -1。', 'Commander Shadowsun, Advanced Guardian Drone'),
+    tau_heavy_walker: UA('重型步行機（Heavy Walker）', '重型步行機', '一般、衝刺或撤退移動時，可越過 4" 以下的地形與模型（泰坦級模型除外）。', 'Stormsurge, Heavy Walker'),
+    tau_sunforge: UA('陽炎（Sunforge）', '陽炎', '打怪獸／載具時可重骰造傷與傷害。', 'Crisis Sunforge Battlesuits, Sunforge'),
+    tau_stealth_drones: UA('隱形無人機（Stealth Drones）', '隱形無人機', '每場 2 次，被分配攻擊後可將該攻擊傷害改為 0。', 'Ghostkeel Battlesuit, Stealth Drones'),
+    tau_suppression_volley: UA('壓制火力（Suppression Volley）', '壓制火力', '射擊階段本單位射擊後，選 1 個被這些攻擊命中的敵方步兵單位；直到你下個回合開始、且本單位仍在戰場上時，該敵單位處於「被壓制」：其中模型每次攻擊時命中 -1。', 'Strike Team, Suppression Volley'),
+    tau_agile_combatant: UA('靈活作戰（Agile Combatant）', '靈活作戰', '撤退後仍可射擊。', 'Commander Shadowsun, Agile Combatant')
+  };
+  const UNIT_AB = {};
+  if (IS_TAU) {
+    Object.entries(TAU_UNIT_AB).forEach(([k, g]) => { if (!GLOSSARY[k]) GLOSSARY[k] = g; UNIT_AB[g.short] = k; });
+    UNIT_AB['支援系統'] = 'wss';
+    // 戰鬥模式中的舊稱／別稱（效果與資料卡相同）
+    Object.assign(UNIT_AB, { '振奮精神': 'tau_failure_not_option', '協調指揮': 'tau_coordinated_leadership', '戰術先鋒': 'tau_short_blade', '干擾場': 'tau_jammer_array' });
+    if (!GLOSSARY.leader) GLOSSARY.leader = { cat: '核心關鍵字', title: '領袖（Leader）', short: '領袖', summary: '戰前編組時可加入一個可帶領的護衛單位，組成附屬單位（整體視為一個單位）。', detail: '第 11 版：每個護衛單位一般只能有 1 名領袖與 1 名支援角色。', tip: '許多「帶領時」技能必須真的加入單位才生效。' };
+    if (!GLOSSARY.tau_lone_operative) GLOSSARY.tau_lone_operative = { cat: '核心關鍵字', title: '獨行特工／孤狼（Lone Operative）', short: '獨行特工', summary: '未加入附屬單位時，敵模型必須在 12" 內才看得見此單位，【曲射火力】也必須在 12" 內才能選它為目標。', detail: '形式為「獨行特工 X"」時改用 X"。附屬單位全員皆有獨行特工才整隊享有。', tip: '單獨行動的角色靠獨行特工躲遠程。' };
+  }
+  if (!GLOSSARY.core_mobile) GLOSSARY.core_mobile = { cat: '核心關鍵字', title: '機動（MOBILE）', short: '機動', summary: '機動模型可以水平移動穿過密集地形模型。', detail: '官方核心規則 §13.06：步兵／野獸／集群／機動模型可以水平移動穿過密集地形模型；可以垂直移動穿過密集地形模型的是步兵／野獸／集群模型。', tip: '' };
+  V.UNIT_AB = UNIT_AB;
+  // ---------- 別名 ----------
+  const ALIAS = {
+    '無視掩體': 'ignores_cover', '毀滅性創傷': 'devastating_wounds', '毀滅性傷害': 'devastating_wounds', '毀滅傷害': 'devastating_wounds',
+    '滲透者': 'infiltrators', '深入打擊': 'deep_strike', '致命一擊': 'lethal_hits', '連擊': 'sustained_hits', '隱秘': 'stealth',
+    '危險': 'hazardous', '曲射': 'indirect_fire', '爆炸': 'blast', '致命破滅': 'deadly_demise', '騎槍': 'lance',
+    '爆炸物': 'core_grenade', '手榴彈': 'core_grenade', '近距': 'close_quarters', '獨行特工': 'tau_lone_operative', '孤狼': 'tau_lone_operative',
+    'MOBILE': 'core_mobile', '機動': 'core_mobile', '一般移動': 'core_normal_move', '戰震': 'battleshock'
+  };
+  // 純文字不自動連結的短詞／易誤判詞（沿用 v12.12 的排除清單，另加常見一般用語）
+  const PLAIN_SKIP = new Set(['fly', 'transport', 'leader', 'support', 'heavy', 'da_boss', 'psychic', 'lance', 'pistol', 'montka', 'core_visible', 'core_charge', 'core_cover', 'core_objective', 'core_engagement', 'core_advance', 'core_fallback', 'fights_first', 'fireknife_rule']);
+  const PLAIN_SKIP_TERM = new Set([]); // 短詞一律納入，但是否連結由位置規則決定（標題／邊界）
+
+  let IDX = null;
+  const base = t => { const m = /^(.*?)\s+(\S+)$/.exec(t.trim()); return m && /^[0-9DX+"+.]+$/.test(m[2]) ? m[1] : t.trim(); };
+  function buildIdx() {
+    if (IDX) return IDX;
+    IDX = new Map();
+    Object.entries(GLOSSARY).forEach(([k, g]) => {
+      const zh = String(g.title || '').split(/（|\(/)[0].trim();
+      if (zh && !IDX.has(zh)) IDX.set(zh, k);
+      if (g.short && !IDX.has(g.short)) IDX.set(g.short, k);
+    });
+    Object.entries(ALIAS).forEach(([a, k]) => { if (GLOSSARY[k]) IDX.set(a, k); });
+    return IDX;
+  }
+  function resolveOne(t) {
+    const idx = buildIdx(); t = String(t).trim();
+    const tb = base(t);
+    for (const c of [t, tb]) {
+      if (idx.has(c)) return idx.get(c);
+      const c2 = c.replace(/\s*X\+?$/, '').replace(/\s*X$/, '');
+      if (c2 !== c && idx.has(c2)) return idx.get(c2);
+    }
+    if (/^致命打擊[：:]非怪獸/.test(t) && GLOSSARY.lethal_hits_nmv) return 'lethal_hits_nmv';
+    if (/^持續命中[：:]怪獸/.test(t) && GLOSSARY.sustained_hits_mv) return 'sustained_hits_mv';
+    if (/^反步兵/.test(t) && GLOSSARY.anti_infantry) return 'anti_infantry';
+    if (/^反怪獸|^反載具/.test(t) && (GLOSSARY.anti_mv || GLOSSARY.anti_vehicle)) return GLOSSARY.anti_mv ? 'anti_mv' : 'anti_vehicle';
+    if (/^反飛行/.test(t) && GLOSSARY.anti_fly) return 'anti_fly';
+    if (/^反靈能/.test(t) && GLOSSARY.anti_psyker) return 'anti_psyker';
+    if (/^斥候/.test(t) && GLOSSARY.scouts) return 'scouts';
+    if (/^致命毀滅/.test(t) && GLOSSARY.deadly_demise) return 'deadly_demise';
+    if (/^射擊甲板/.test(t) && GLOSSARY.firing_deck) return 'firing_deck';
+    if (/^忽略痛苦/.test(t) && GLOSSARY.fnp) return 'fnp';
+    return null;
+  }
+  V.resolveOne = resolveOne;
+
+  const link = (k, label) => `<span role="button" tabindex="0" class="bv-kw bv-kl v1215-kl" data-g="${escH(k)}" title="開啟詞條說明">${escH(label)}</span>`;
+
+  // ---------- ① 文字節點連結 ----------
+  const SKIP_ANCESTOR = 'a,select,textarea,option,script,style,h1,h2,.bv-acc-h,.phase-tab,.bv-tab,#glossary-modal,#glossary-list-modal,#home-overlay,.kw-btn,.bottom-bar,.topbar,.bv-top,.bv-tabs,nav,.seg-btn,.btn-chip,.mini-btn,[onclick*="openGlossary"],[data-g]';
+  function linkBrackets(text) {
+    let changed = false;
+    const out = text.replace(/【([^】]+)】/g, (m, inner) => {
+      const whole = resolveOne(inner);
+      if (whole) { changed = true; return '【' + link(whole, inner) + '】'; }
+      const parts = inner.split(/([\/／])/);
+      let any = false;
+      const res = parts.map(p => {
+        if (p === '/' || p === '／') return p;
+        const k = resolveOne(p);
+        if (k) { any = true; return link(k, p); }
+        return escH(p);
+      });
+      if (!any) return escH(m);
+      changed = true;
+      return '【' + res.join('') + '】';
+    });
+    return { html: out, changed };
+  }
+  let PLAIN = null, PRX = null;
+  function buildPlain() {
+    if (PLAIN) return;
+    PLAIN = new Map();
+    Object.entries(GLOSSARY).forEach(([k, g]) => {
+      if (k.startsWith('enh_') || k.startsWith('strat_')) return;
+      const zh = String(g.title || '').split(/（|\(/)[0].trim();
+      if (!zh || zh.length < 2 || PLAIN_SKIP_TERM.has(zh)) return;
+      if (!PLAIN.has(zh)) PLAIN.set(zh, k);
+    });
+    [['爆炸物', 'core_grenade'], ['無視掩體', 'ignores_cover'], ['戰震檢定', 'battleshock'], ['一般移動', 'core_normal_move'], ['獨行特工', 'tau_lone_operative']].forEach(([t, k]) => { if (GLOSSARY[k] && !PLAIN.has(t)) PLAIN.set(t, k); });
+    const ks = [...PLAIN.keys()].sort((a, b) => b.length - a.length);
+    PRX = ks.length ? new RegExp(ks.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
+  }
+  function slashList(t) {
+    if (!t.includes('／') || /[：:]/.test(t)) return false;
+    const segs = t.split(/[・]/);
+    return segs.some(seg => { const ps = seg.replace(/（.*$/, '').split('／').map(x => x.trim()).filter(Boolean); return ps.length >= 2 && ps.every(p => !!resolveOne(p)); });
+  }
+  const PLAIN_AMBIG = new Set(['可見', '衝鋒', '指揮點', '掩體', '據點', '交戰', '衝刺', '撤退', '先攻', '火刃', '飛行', '運輸', '領袖', '支援', '重型', '老大', '手槍', '靈能', '長矛', '蒙特卡', '行動', '受損', '突擊', '雙聯', '一次性', '精準', '洪流', '危險', '額外攻擊', '曲射火力', '機動']);
+  const TITLE_UNSAFE = new Set(['小子', '大佬', '雙槍', '支援', '重型', '運輸', '飛行']);
+  const isWord = c => !!c && /[\u3400-\u9fffA-Za-z0-9]/.test(c);
+  function linkPlainNode(tn) {
+    buildPlain(); if (!PRX) return false;
+    const t = tn.nodeValue;
+    const pe = tn.parentElement;
+    const bold = pe.closest('b,strong,h3,h4,h5,.strat-name');
+    let boldT = bold ? bold.textContent.trim() : '';
+
+    const titleLike = !!bold && boldT.includes('（');
+    const out = []; let last = 0, changed = false;
+    PRX.lastIndex = 0; let m;
+    while ((m = PRX.exec(t))) {
+      const s0 = m.index, e0 = s0 + m[0].length;
+      const prev = t[s0 - 1], next = t[e0];
+      let ok = false;
+      // 名稱標題（粗體、標題、計謀名稱）：內容就是詞條名，或「詞條名（英文）」；標題位置可連短詞
+      if (bold && (boldT === m[0] || boldT.startsWith(m[0] + '（') || boldT.startsWith(m[0] + '(') || (m[0] === '爆炸物' && boldT.startsWith('爆炸物／手榴彈')))) ok = !TITLE_UNSAFE.has(m[0]);
+      // 整個文字節點就是詞條名
+      else if (t.trim() === m[0]) ok = true;
+      // 有明確邊界（引號、標點、空白、括號）且不是名稱的一部分
+      else if (!isWord(prev) && !isWord(next)) ok = true;
+      // 以「／」分隔的武器關鍵字串列（構築器武器說明）：兩側都必須是關鍵字或分隔符，避免「致命打擊：非怪獸／載具」被拆開
+      else if ((prev === '／' || next === '／') && slashList(t)) ok = true;
+      const inTitle = bold && (boldT === m[0] || boldT.startsWith(m[0] + '（') || boldT.startsWith(m[0] + '('));
+      if (ok && PLAIN_AMBIG.has(m[0]) && !inTitle) ok = false; // 短詞／常用語只在名稱標題位置連結
+      if (!ok) continue;
+      out.push(escH(t.slice(last, s0)), link(PLAIN.get(m[0]), m[0])); last = e0; changed = true;
+    }
+    if (!changed) return false;
+    out.push(escH(t.slice(last)));
+    const span = document.createElement('span'); span.innerHTML = out.join('');
+    tn.replaceWith(...span.childNodes);
+    return true;
+  }
+  const inBrowseLinkedTab = () => { try { return BV.mounted && BV.mode() === 'browse' && ['dets', 'strats', 'rules'].includes(BV.tab) && !document.getElementById('bv-sheet').classList.contains('open'); } catch (e) { return false; } };
+  function linkifyAll() {
+    const plainToo = true;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const pe = n.parentElement; if (!pe) return NodeFilter.FILTER_REJECT;
+        if (pe.closest(SKIP_ANCESTOR)) return NodeFilter.FILTER_REJECT;
+        if (pe.closest('.bv-kl')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = []; let n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(tn => {
+      const t = tn.nodeValue;
+      const b = linkBrackets(t);
+      let rest = [tn];
+      if (b.changed) {
+        const span = document.createElement('span'); span.innerHTML = b.html;
+        const kids = [...span.childNodes];
+        tn.replaceWith(...kids);
+        rest = kids.filter(n => n.nodeType === 3);
+      }
+      const pe0 = rest[0] && rest[0].parentElement;
+      const skipPlain = false; // 瀏覽分遣隊／計謀／規則分頁也處理：v12.12 不處理粗體名稱與標題
+      if (skipPlain) return;
+      rest.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim() && !n.parentElement.closest('.bv-kl')) linkPlainNode(n); });
+    });
+    fixAbilities();
+    fixNotes();
+  }
+
+  // ---------- ② 能力名稱 → 詞條 ----------
+  const TAU_AB_ALIAS = { '領袖': 'leader', '獨行特工': 'tau_lone_operative', '滲透': 'infiltrators', '潛行': 'stealth', '深度打擊': 'deep_strike', '煙幕': 'core_smokescreen', '武器支援系統': 'wss', '盾牌產生器': 'shield_gen', '戰略指揮官': 'strategic_commander', '戰術領袖': 'tactical_leader' };
+  function abilityKey(label) {
+    const t = String(label || '').replace(/^✦\s*/, '').trim();
+    const name = t.split(/[：（(:]/)[0].replace(/^[「『]|[」』]$/g, '').trim();
+    if (IS_TAU && TAU_AB_ALIAS[name] && GLOSSARY[TAU_AB_ALIAS[name]]) return TAU_AB_ALIAS[name];
+    const k = resolveOne(name);
+    if (k) return k;
+    if (V.UNIT_AB && V.UNIT_AB[name]) return V.UNIT_AB[name];
+    return null;
+  }
+  V.abilityKey = abilityKey;
+  function fixAbilities() {
+    // 資料卡詳細頁：未連結的能力名稱
+    document.querySelectorAll('.bv-ab').forEach(row => {
+      const h = row.querySelector('span.k'); if (!h) return;
+      const k = abilityKey(h.textContent); if (!k) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'bv-kw'; b.style.cssText = 'font-size:13px;font-weight:800';
+      b.setAttribute('onclick', `openGlossary('${k}')`); b.textContent = h.textContent;
+      h.replaceWith(b);
+    });
+    // 戰鬥模式能力按鈕（保險：若有未連結者）
+    document.querySelectorAll('span.ability-btn').forEach(sp => {
+      const k = abilityKey(sp.textContent); if (!k) return;
+      const b = document.createElement('button');
+      b.className = 'ability-btn'; b.setAttribute('onclick', `openGlossary('${k}')`); b.innerHTML = sp.innerHTML;
+      sp.replaceWith(b);
+    });
+  }
+  function fixNotes() {
+    // 武器附註晶片（劈砍 X：…／反制 X+）：改為可點
+    document.querySelectorAll('span.kw-btn').forEach(sp => {
+      const t = sp.textContent.trim();
+      let k = null;
+      if (/^劈砍/.test(t)) k = 'cleave'; else if (/^反制/.test(t)) k = GLOSSARY.anti_infantry ? 'anti_infantry' : null; else if (/^爆破：/.test(t)) k = 'blast'; else if (/^持續命中/.test(t)) k = 'sustained_hits';
+      if (!k || !GLOSSARY[k]) return;
+      const b = document.createElement('button');
+      b.className = 'kw-btn'; b.setAttribute('onclick', `event.stopPropagation(); openGlossary('${k}')`); b.textContent = sp.textContent;
+      sp.replaceWith(b);
+    });
+  }
+
+  // ---------- ③ 彈窗去重 ----------
+  const nz = s => String(s || '').replace(/[\s，。、；：:（）()「」【】,.;・＋+／/✦ⓘ]/g, '');
+  let lastSrc = null; const V_SELF = {};
+  window.addEventListener('click', e => {
+    const k = e.target.closest && e.target.closest('.v1215-kl[data-g]');
+    if (k) { e.preventDefault(); e.stopPropagation(); lastSrc = k; openGlossary(k.dataset.g); }
+  }, true);
+  document.addEventListener('keydown', e => {
+    const k = e.target.closest && e.target.closest('.v1215-kl[data-g]');
+    if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lastSrc = k; openGlossary(k.dataset.g); }
+  }, true);
+  window.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('[onclick*="openGlossary("], button.bv-kl[data-g]');
+    lastSrc = el || null;
+  }, true);
+  function srcContext(el) {
+    if (!el) return '';
+    const c = el.closest('.bv-rule, .bv-gcard, .bv-ab, .ability-btn, .strat-card, .bv-item, .cfg-opt-row, .cfg-group, .weapon-card, .unit-card, li, p, div') || el;
+    let txt = c.innerText || c.textContent || '';
+    if (el.classList.contains('ability-btn')) txt = el.innerText;
+    return txt;
+  }
+  function dedupe(key) {
+    const el = lastSrc;
+    const ctx = nz(srcContext(el)); if (!ctx) return;
+    const grams = (n, k = 3) => { const o = new Set(); for (let i = 0; i + k <= n.length; i++) o.add(n.slice(i, i + k)); return o; };
+    const covered = s => {
+      const n = nz(s); if (n.length < 4) return false;
+      if (ctx.includes(n)) return true;
+      const gs = grams(n); if (!gs.size) return false;
+      let hit = 0; gs.forEach(x => { if (ctx.includes(x)) hit++; });
+      return hit / gs.size >= 0.45; // 措辭略有不同但內容相同（例如「本單位遠程獲…」對「遠程獲…」）
+    };
+    // 開啟來源位於「規則分頁」的詞條全文區塊，或本身就是該區塊的標題 → 摘要與詳細都已在畫面上
+    const ruleBox = el.closest('.bv-rule');
+    const rulesTab = (() => { try { return BV.mounted && BV.tab === 'rules' && !!el.closest('#bv-main'); } catch (e) { return false; } })();
+    const selfBlock = !!(ruleBox && (rulesTab || (el.closest('h4') && ruleBox.querySelector('h4') === el.closest('h4'))));
+    V_SELF.last = selfBlock;
+    const sum = document.getElementById('gm-summary');
+    const det = document.getElementById('gm-detail');
+    let removed = 0;
+    // 摘要：整段或其每一句都已在行內
+    const g = GLOSSARY[key] || {};
+    if (sum && sum.textContent.trim()) {
+      const ss = String(g.summary || '').split(/(?<=[。；])/).filter(x => x.trim());
+      if (selfBlock || covered(g.summary) || (ss.length && ss.every(x => nz(x).length < 4 || covered(x)))) { sum.style.display = 'none'; removed++; }
+    }
+    // 詳細：逐句檢查文字節點
+    if (det) {
+      const walk = document.createTreeWalker(det, NodeFilter.SHOW_TEXT);
+      const nodes = []; let n; while ((n = walk.nextNode())) nodes.push(n);
+      nodes.forEach(tn => {
+        if (tn.parentElement && tn.parentElement.closest('.v1214-off')) return;
+        const parts = tn.nodeValue.split(/(?<=[。；])/);
+        const isSrc = /^\s*來源：/.test(tn.nodeValue) && nz(tn.nodeValue).length < 60;
+        const keep = parts.filter(p => !((selfBlock && !isSrc && nz(p)) || covered(p)));
+        if (keep.length !== parts.length) { removed++; tn.nodeValue = keep.join(''); }
+      });
+      // 內容清空時隱藏「詳細規則」標題
+      const txt = [...det.childNodes].filter(n => !(n.nodeType === 1 && n.classList.contains('v1214-off'))).map(n => n.textContent).join('').replace('詳細規則', '').trim();
+      if (!txt) det.style.display = det.querySelector('.v1214-off') ? '' : 'none';
+      if (!txt && det.querySelector('.v1214-off')) { const h = det.firstElementChild; if (h && /詳細規則/.test(h.textContent)) h.style.display = 'none'; }
+    }
+    if (det) det.querySelectorAll('.v1214-off').forEach(off => {
+      const body = off.querySelector('details') || off;
+      const bodyEl = off.querySelector('.v1214-ob') || off;
+      const lines = [...bodyEl.querySelectorAll('p, div, li')].filter(e => !e.querySelector('p, div, li'));
+      const targets = lines.length ? lines : [bodyEl];
+      let hidden = 0, total = 0;
+      targets.forEach(e => {
+        const parts = e.textContent.split(/(?<=[。；])/);
+        const real = parts.filter(x => nz(x).length >= 6);
+        if (!real.length) return;
+        total++;
+        if (real.every(x => covered(x))) { e.style.display = 'none'; hidden++; e.dataset.v1215hid = '1'; return; }
+        // 段落只有一部分已在行內（例如行內官方原文被截短）：只刪掉重複的句子
+        if (real.some(x => covered(x))) {
+          const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const tns = []; let t; while ((t = w.nextNode())) tns.push(t);
+          tns.forEach(tn => {
+            if (tn.__v1215orig === undefined) tn.__v1215orig = tn.nodeValue;
+            const ps = tn.nodeValue.split(/(?<=[。；])/);
+            const keep = ps.filter(x => !(nz(x).length >= 6 && covered(x)));
+            if (keep.length !== ps.length) { tn.nodeValue = keep.join(''); tn.parentElement.dataset.v1215txt = '1'; removed++; }
+          });
+          if (!nz(e.textContent)) { e.style.display = 'none'; hidden++; e.dataset.v1215hid = '1'; } else hidden += 0.5;
+        }
+      });
+      if (total && hidden === total) { off.style.display = 'none'; off.dataset.v1215hid = '1'; removed++; }
+      else if (hidden) removed++;
+    });
+    if (removed) {
+      const note = document.createElement('div');
+      note.className = 'v1215-dupnote';
+      note.textContent = '（與畫面上已顯示的說明相同的部分不再重複）';
+      const tip = document.getElementById('gm-tip');
+      tip.parentElement.insertBefore(note, tip);
+    }
+  }
+  const _og = openGlossary;
+  openGlossary = function (key) {
+   
+    ['gm-summary', 'gm-detail'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = ''; });
+    document.querySelectorAll('#glossary-modal .v1215-dupnote').forEach(e => e.remove());
+    const det = document.getElementById('gm-detail'); if (det) det.querySelectorAll('[data-v1215hid]').forEach(e => { e.style.display = ''; delete e.dataset.v1215hid; });
+    if (det) det.querySelectorAll('[data-v1215txt]').forEach(e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (t.__v1215orig !== undefined) t.nodeValue = t.__v1215orig; delete e.dataset.v1215txt; });
+    _og(key);
+    try { dedupe(key); } catch (e) { console.warn('v12.15 dedupe', e); }
+  };
+
+  // ---------- 排程 ----------
+  let timer = null, running = false;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(() => { timer = null; run(); }, 30);
+  }
+  function run() {
+    if (running) return; running = true;
+    try { linkifyAll(); } catch (e) { console.warn('v12.15 linkify', e); }
+    running = false;
+  }
+  const css = document.createElement('style'); css.id = 'v1215-css';
+  css.textContent = `
+    span.bv-kw.v1215-kl { color: var(--fac); text-decoration: underline dotted; cursor: pointer; }
+    .v1215-dupnote { font-size: 11px; color: var(--muted); margin: 6px 0 0; }
+  `;
+  document.head.appendChild(css);
+  const mo = new MutationObserver(muts => {
+    if (running) return;
+    if (muts.every(m => m.target && m.target.closest && m.target.closest('#glossary-modal'))) return;
+    schedule();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  run();
+  V.run = run; V.linkBrackets = linkBrackets;
 })();
 
 </script>

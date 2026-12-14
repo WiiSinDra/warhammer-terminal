@@ -9418,7 +9418,7 @@ function v1214SetSize(k, n) {
     Object.entries(TAU_UNIT_AB).forEach(([k, g]) => { if (!GLOSSARY[k]) GLOSSARY[k] = g; UNIT_AB[g.short] = k; });
     UNIT_AB['支援系統'] = 'wss';
     // 戰鬥模式中的舊稱／別稱（效果與資料卡相同）
-    Object.assign(UNIT_AB, { '振奮精神': 'tau_failure_not_option', '協調指揮': 'tau_coordinated_leadership', '戰術先鋒': 'tau_short_blade', '干擾場': 'tau_jammer_array' });
+    Object.assign(UNIT_AB, { '振奮精神': 'tau_failure_not_option', '協調指揮': 'tau_coordinated_leadership', '戰術先鋒': 'tau_short_blade', '干擾場': 'tau_jammer_array', '免費計謀': 'tactical_leader' }); // 戰鬥模式舊稱：純潮的教誨，v1.7 已改為「戰術領袖」
     if (!GLOSSARY.leader) GLOSSARY.leader = { cat: '核心關鍵字', title: '領袖（Leader）', short: '領袖', summary: '戰前編組時可加入一個可帶領的護衛單位，組成附屬單位（整體視為一個單位）。', detail: '第 11 版：每個護衛單位一般只能有 1 名領袖與 1 名支援角色。', tip: '許多「帶領時」技能必須真的加入單位才生效。' };
     if (!GLOSSARY.tau_lone_operative) GLOSSARY.tau_lone_operative = { cat: '核心關鍵字', title: '獨行特工／孤狼（Lone Operative）', short: '獨行特工', summary: '未加入附屬單位時，敵模型必須在 12" 內才看得見此單位，【曲射火力】也必須在 12" 內才能選它為目標。', detail: '形式為「獨行特工 X"」時改用 X"。附屬單位全員皆有獨行特工才整隊享有。', tip: '單獨行動的角色靠獨行特工躲遠程。' };
   }
@@ -9671,6 +9671,23 @@ function v1214SetSize(k, n) {
     if (sum && sum.textContent.trim()) {
       const ss = String(g.summary || '').split(/(?<=[。；])/).filter(x => x.trim());
       if (selfBlock || covered(g.summary) || (ss.length && ss.every(x => nz(x).length < 4 || covered(x)))) { sum.style.display = 'none'; removed++; }
+    }
+    // 能力列／能力按鈕已把效果寫在行內時：摘要若只是換句話說（去掉虛字後雙字重疊 ≥ 0.38，且沒有行內沒有的數字或條件），也不再顯示
+    if (sum && sum.style.display !== 'none' && sum.textContent.trim() && el && !selfBlock) {
+      const row = el.closest('.bv-ab');
+      const isAb = el.classList.contains('ability-btn') || (row && row.contains(el));
+      const raw = srcContext(el);
+      const hasEff = /[：:]/.test(raw) || /[（(][^）)]+[）)]/.test(el.textContent || '');
+      if (isAb && hasEff) {
+        const STOP = new Set('的了時該此本其可以仍並且或與於在是為每則所就也再會被由對至到中內後將之');
+        const pn = x => [...String(x || '').replace(/回合/g, '').replace(/[\s，。、；：:（）()「」『』【】,.;・＋+／/✦ⓘ💡"']/g, '')].filter(c => !STOP.has(c)).join('');
+        const a = pn(g.summary), c = pn(raw);
+        const gs = []; for (let i = 0; i + 2 <= a.length; i++) gs.push(a.slice(i, i + 2));
+        const score = gs.length ? gs.filter(x => c.includes(x)).length / gs.length : 0;
+        const nums = (String(g.summary).match(/\d+/g) || []).filter(x => !String(raw).includes(x));
+        const words = ['除外', '例外', '一般', '衝刺', '每場', '每回合', '泰坦', '可見', '非怪獸'].filter(w => String(g.summary).includes(w) && !String(raw).includes(w) && !(w === '除外' && /非|除/.test(String(raw))));
+        if (score >= 0.38 && !nums.length && !words.length) { sum.style.display = 'none'; removed++; }
+      }
     }
     // 詳細：逐句檢查文字節點
     if (det) {

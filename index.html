@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.15・更新 2026-12-14<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.16・更新 2026-12-15<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.15・更新 2026-12-14<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.16・更新 2026-12-15<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -9776,6 +9776,98 @@ function v1214SetSize(k, n) {
   mo.observe(document.body, { childList: true, subtree: true });
   run();
   V.run = run; V.linkBrackets = linkBrackets;
+})();
+
+
+// ==========================================
+// v12.16：資料卡「能力」列統一為「可點名稱：一行效果」
+// ・只有名稱的核心能力列（滲透、獨行特工、潛行、深度打擊、斥候 X"、領袖、致命毀滅 X、射擊甲板 X、受損 X、忽略痛苦 X+、超重步行者）
+//   補上詞條摘要作為一行效果（X 代入列上的數值）。
+// ・「名稱（效果）」改為「名稱（限定語）：效果」；括號內只有限定語（靈能、光環、每場 1 次…）時保留括號，效果取詞條摘要。
+// ・去掉「：」前後多餘空白。戰鬥模式能力晶片採同樣格式。
+// ==========================================
+(() => {
+  const V = window.V1216 = { version: 'v12.16', unknown: [] };
+  const QUAL = /^(靈能|光環|強化|每場[^，,]*|每回合[^，,]*|每輪[^，,]*|每戰鬥輪[^，,]*|每模型每場[^，,]*|v1\.7[^，,]*)$/;
+  const isQual = p => p.split('・').every(x => QUAL.test(x.trim()));
+  const sumOf = k => { const g = k && GLOSSARY[k]; return g ? String(g.summary || '').trim() : ''; };
+  function coreEffect(label, key) {
+    let s = sumOf(key); if (!s) return '';
+    let m;
+    if ((m = /^斥候\s*(\d+)\s*(?:"|吋)/.exec(label))) s = s.replace(/X"/g, m[1] + '"');
+    else if ((m = /^致命毀滅\s*(\S+)/.exec(label))) s = s.replace(/各受致命傷/, `各受 ${m[1]} 致命傷`);
+    else if ((m = /^射擊甲板\s*(\d+)/.exec(label))) s = s.replace(/至多 X 名/, `至多 ${m[1]} 名`);
+    else if ((m = /^受損\s*(\S+)/.exec(label))) s = s.replace(/低於 X 時/, `低於 ${m[1]} 時`);
+    else if ((m = /^忽略痛苦\s*(\d\+)/.exec(label))) s = s.replace(/達到指定點數/, `達到 ${m[1]} `);
+    return s;
+  }
+  // 回傳 [名稱, 效果]；無法決定效果時效果為 ''
+  function split(label, key) {
+    const t = String(label || '').replace(/^✦\s*/, '').trim();
+    // 最外層的「：」（不在括號內）
+    let depth = 0, ci = -1;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (c === '（' || c === '(') depth++;
+      else if (c === '）' || c === ')') depth--;
+      else if ((c === '：' || c === ':') && depth === 0) { ci = i; break; }
+    }
+    if (ci > 0) return [t.slice(0, ci).trim(), t.slice(ci + 1).trim()];
+    const dm0 = /^(特保 \d\+)\s+(.+)$/.exec(t);
+    if (dm0) return [dm0[1], dm0[2]];
+    const m = /^(.*?)[（(]([\s\S]*)[）)]\s*$/.exec(t);
+    if (m) {
+      const name = m[1].trim(), inner = m[2].trim();
+      if (isQual(inner)) return [t, sumOf(key)];
+      const pm = /^([^：:]{1,16})[：:]([\s\S]+)$/.exec(inner);
+      if (pm && isQual(pm[1].trim())) return [`${name}（${pm[1].trim()}）`, pm[2].trim()];
+      return [name, inner];
+    }
+    // 「特保 5+ 僅對遠程攻擊有效（近戰請忽略特保）」：名稱後直接接效果
+    // 「受損 1–6 血命中 -1」
+    const dg = /^(受損\s*\S+\s*血)(命中.*)$/.exec(t);
+    if (dg) return [dg[1], dg[2]];
+    return [t, coreEffect(t, key)];
+  }
+  V.split = split;
+  const keyOf = el => { const m = /openGlossary\('([^']+)'\)/.exec(el.getAttribute('onclick') || ''); return m ? m[1] : (el.dataset && el.dataset.g) || null; };
+  function fmtSheet() {
+    document.querySelectorAll('#bv-sheet-body .bv-ab, .bv-ab').forEach(row => {
+      if (row.dataset.v1216) return;
+      const head = row.querySelector('button, span.k, .v1215-kl');
+      const label = row.textContent.trim();
+      const key = head ? keyOf(head) : null;
+      const [name, eff] = split(label, key);
+      row.dataset.v1216 = '1';
+      if (!eff) { V.unknown.push(label); }
+      const nameHtml = head ? (() => { const c = head.cloneNode(true); c.textContent = name; return c.outerHTML; })() : `<span class="k">${name.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span>`;
+      const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      row.innerHTML = nameHtml + (eff ? `：<span class="v1216-eff">${esc(eff)}</span>` : '：<span class="v1216-eff">待確認</span>');
+    });
+  }
+  function fmtBattle() {
+    document.querySelectorAll('.ability-btn').forEach(b => {
+      if (b.dataset.v1216) return;
+      b.dataset.v1216 = '1';
+      const label = b.textContent.trim();
+      if (/[：:]\s*\S/.test(label.replace(/^[^（(]*[（(][^）)]*[）)]\s*$/, '')) && !/[（(][^）)]*[：:]/.test(label)) return; // 已是「名稱：效果」
+      const [name, eff] = split(label, keyOf(b));
+      if (!eff) return; // 戰鬥晶片沒有效果時維持原樣（例如強化名稱）
+      b.textContent = `✦ ${name}：${eff}`;
+    });
+  }
+  let timer = null, running = false;
+  function run() { if (running) return; running = true; try { fmtSheet(); fmtBattle(); } catch (e) { console.warn('v12.16', e); } running = false; }
+  function schedule() { if (timer) return; timer = setTimeout(() => { timer = null; run(); }, 45); }
+  new MutationObserver(muts => {
+    if (running) return;
+    if (muts.every(m => m.target && m.target.closest && m.target.closest('#glossary-modal'))) return;
+    schedule();
+  }).observe(document.body, { childList: true, subtree: true });
+  const css = document.createElement('style'); css.id = 'v1216-css';
+  css.textContent = '.bv-ab > button.bv-kw, .bv-ab > .v1215-kl { margin-right: 0 !important; } .ability-btn.v1216-row { display: block; width: 100%; }';
+  document.head.appendChild(css);
+  run();
 })();
 
 </script>

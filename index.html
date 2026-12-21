@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.17・更新 2026-12-15<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.17・更新 2026-12-21<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.17・更新 2026-12-15<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.17・更新 2026-12-21<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1614,167 +1614,176 @@ function orkWaaaghExtend() { state.fx = state.fx || {}; state.fx.waaaghUntil = (
 const META_DATA_TAU = {
   "schema": 1,
   "faction": "tau",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-21",
   "period": "2026/12",
   "edition": "11",
   "dataVersions": {
     "rules": "Wahapedia 11 版 T’au Empire（Faction Pack v1.3，2026-12）",
     "points": "Munitorum Field Manual v1.7（2026-12-09，GW 官方規則站；本工具點數已於 v12.14 更新）",
-    "balance": "2026-12-09 季度平衡更新（Update Log v1.7／T’au Faction Pack v1.3）"
+    "balance": "2026-12-09 季度平衡更新（Update Log v1.7／T’au Faction Pack v1.3；12-21 確認無新版）"
   },
   "scopeNote": "賽事統計皆為 2000 分單打（5 輪以上、16 人以上）；本工具預設 1000 分，勝率與分遣隊佔比僅供方向參考。",
   "factionStanding": {
     "name": "鈦帝國",
-    "winRate": 48.7,
-    "games": 907,
-    "players": 176,
-    "window": "近 4 週（快照 2026-12-13）",
+    "winRate": 48.9,
+    "games": 757,
+    "players": 138,
+    "window": "近 4 週（快照 2026-12-21）",
     "standing": "持平（約 48%～52% 屬「around the line」）",
-    "rank": 16,
+    "rank": 15,
     "ofFactions": 28,
-    "weeklyTrend": "週勝率 47.2% → 50.7%（最近一週回升；前 3 週連降 52.5%→47.2%）",
-    "allTime": "累計 50.7%（6,176 場）",
-    "crossCheck": "陣營頁：37 位選手帶鈦，1 人全勝、1 人只輸 1 場；本週對局資料未顯示；最常見部署方針 Priority Assets（54.1%）。War Council（BCP，近 60 天）47.7%（C 級，較前半段 +0.5），對星際戰士 38.7%、對歐克 49.1%、對死亡守衛 53.7%。",
+    "weeklyTrend": "週勝率 54.4% → 44.0%（12/13 週曾大漲至 54.4%，12/20 最新一週回落至 44.0%）",
+    "allTime": "累計 50.8%（6,233 場）",
+    "crossCheck": "陣營頁：12 位選手帶鈦，0 人全勝、1 人只輸 1 場；最常見部署方針 Priority Assets（58.3%）、Reconnaissance（25.0%）。War Council（BCP，近 60 天，12/21）48.3%（B 級，較前半段 +2.1%），對星際戰士 38.7%、對歐克 47.4%、對死亡守衛 52.7%。",
     "source": "cadetcraft.com/guides/meta/tau-empire（資料源 Listhammer）",
-    "asOf": "2026-12-13"
+    "asOf": "2026-12-21"
   },
   "landscape": {
     "title": "全陣營勝率（近 4 週）",
-    "asOf": "2026-12-13",
-    "source": "cadetcraft.com/guides/meta（資料源 Listhammer，快照 2026-12-13）",
+    "asOf": "2026-12-21",
+    "source": "cadetcraft.com/guides/meta（資料源 Listhammer，快照 2026-12-21）",
     "rows": [
       {
         "name": "星際戰士",
-        "winRate": 56.8,
-        "games": 2447
+        "winRate": 56.5,
+        "games": 1955
       },
       {
         "name": "暗黑天使",
-        "winRate": 56.1,
-        "games": 1328
+        "winRate": 54,
+        "games": 1076
       },
       {
         "name": "歐克",
-        "winRate": 52.2,
-        "games": 1606
+        "winRate": 54,
+        "games": 1345
+      },
+      {
+        "name": "基因竊取者教派",
+        "winRate": 53.8,
+        "games": 238
       },
       {
         "name": "聖血天使",
-        "winRate": 52.0,
-        "games": 727
+        "winRate": 53.6,
+        "games": 569
+      },
+      {
+        "name": "吞世者",
+        "winRate": 51.1,
+        "games": 1089
       },
       {
         "name": "太空野狼",
-        "winRate": 51.8,
-        "games": 931
+        "winRate": 51,
+        "games": 784
       },
       {
         "name": "機械教",
-        "winRate": 51.4,
-        "games": 681
+        "winRate": 50.6,
+        "games": 571
       },
       {
         "name": "艾達靈族",
-        "winRate": 51.1,
-        "games": 583
+        "winRate": 50.2,
+        "games": 496
       },
       {
         "name": "帝國禁軍",
-        "winRate": 50.9,
-        "games": 2185
-      },
-      {
-        "name": "死亡守衛",
-        "winRate": 49.2,
-        "games": 1196
+        "winRate": 49.1,
+        "games": 1739
       },
       {
         "name": "鈦帝國",
+        "winRate": 48.9,
+        "games": 757
+      },
+      {
+        "name": "死亡守衛",
         "winRate": 48.7,
-        "games": 907
+        "games": 911
       },
       {
         "name": "太空死靈",
-        "winRate": 47.6,
-        "games": 1265
+        "winRate": 48.2,
+        "games": 991
       },
       {
         "name": "泰倫蟲族",
-        "winRate": 46.5,
-        "games": 1078
+        "winRate": 46.2,
+        "games": 891
       },
       {
         "name": "混沌星際戰士",
-        "winRate": 42.0,
-        "games": 833
+        "winRate": 43.3,
+        "games": 751
       },
       {
         "name": "千子",
         "winRate": 41.5,
-        "games": 352
+        "games": 313
       }
     ]
   },
   "detachmentUsage": {
     "title": "鈦帝國分遣隊登場比例（登場率，非勝率；來源不提供分遣隊勝率）",
-    "sample": "陣營頁選手的分遣隊選擇佔比（37 位選手）",
-    "asOf": "2026-12-13",
+    "sample": "陣營頁選手的分遣隊選擇佔比（12 位選手，樣本偏小）",
+    "asOf": "2026-12-21",
     "source": "cadetcraft.com/guides/meta/tau-empire",
     "rows": [
       {
-        "id": "kauyon",
-        "name": "考勇",
-        "share": 31.6,
-        "dp": 2
+        "id": "retaliation",
+        "name": "報復幹部",
+        "share": 31.3,
+        "dp": 3
       },
       {
         "id": "experimental",
         "name": "實驗原型幹部",
-        "share": 28.1,
+        "share": 25,
         "dp": 1
       },
       {
-        "id": "retaliation",
-        "name": "報復幹部",
-        "share": 15.8,
-        "dp": 3
+        "id": "kauyon",
+        "name": "考勇",
+        "share": 18.8,
+        "dp": 2
       },
       {
         "id": "montka",
         "name": "蒙特卡",
-        "share": 14.0,
+        "share": 18.8,
         "dp": 3
       },
       {
-        "id": "aux_cadre",
-        "name": "輔助核心隊",
-        "share": 5.3,
-        "dp": 1
+        "id": "kroot_hunt",
+        "name": "克魯特獵群",
+        "share": 6.3,
+        "dp": 2
       }
     ],
-    "note": "考勇重回第一（27.5%→31.6%），實驗原型 31.2%→28.1%、報復 22.9%→15.8%；輔助核心隊（5.3%）新進前五，克魯特獵群 3.5%、先攻搶佔 1.8%。"
+    "note": "報復幹部躍升第一（15.8%→31.3%），實驗原型幹部 25.0%、考勇（31.6%→18.8%）與蒙特卡（14.0%→18.8%）並列第三，克魯特獵群 6.3% 重回前五；本週樣本僅 12 位選手，波動較大。"
   },
   "topResults": {
     "title": "近期上位軍表（名單標題與賽事成績）",
-    "asOf": "2026-12-13",
-    "source": "cadetcraft.com/guides/meta/tau-empire（名單標題）、warcouncil.co/meta（BCP 冠軍列表；內容未逐筆驗證）",
+    "asOf": "2026-12-21",
+    "source": "cadetcraft.com/guides/meta/tau-empire（名單標題）、warcouncil.co/meta（BCP 冠軍與精選上位名單；內容未逐筆驗證）",
     "rows": [
-      "Cadetcraft 上位名單（皆 4-1）：「Rein und durch」— Marcus Klamecker（蒙特卡，戰帥以太，Marcus Miniatures Golden Rumble）；「Slow Burn」— Scott Wallin（實驗原型幹部，戰帥雙槍，Diamond Series GT 12 月）；Joao Barata（匯入名單，戰帥雙槍，Batalha dos Corvos）。",
-      "War Council：Feliz Exterminatus V（2026-12-05）冠軍為鈦帝國（名單內容未核對）。",
-      "以上皆為 12/9 平衡更新前的比賽。"
+      "Cadetcraft 上位名單（皆實驗原型幹部）：Cameron Clayton 5-1（King of Blades Part III 40k GT，戰帥暗影太陽）；Scott Wallin 4-1「Slow Burn」（Diamond Series GT 12 月，戰帥雙槍）；Blake Minster 4-1「Please Don't Touch Me Until Turn 3」（GorgonCon 2026 慈善 GT，戰帥暗影太陽）。",
+      "War Council（BCP，v1.7 更新後）：Jingle Bombz 6（2026-12-12）冠軍為鈦帝國；12/19 賽事 Kirk Powell 第 2 名（報復幹部，Purge the Foe）；12/18 賽事 George Durieux 第 3 名（實驗原型幹部＋考勇，Priority Assets）。"
     ]
   },
   "rulesWatch": [
     "第 11 版：敵方掩體／潛行使我方命中技能惡化 1，標記光束導引（FTGG）與隱形戰鬥服仍是核心。",
     "1000 分（Incursion）：分遣隊點數上限 2 DP（例外：可單獨攜帶 1 個 3 DP 分遣隊，但不可再加其他分遣隊）、強化上限 2、同名單位上限 2（戰線／專用運輸 4）；2000 分（Strike Force）：3 DP／4 強化／3 隊。",
     "蒙特卡與報復幹部各 3 DP：1000 分局可單獨攜帶（不能再搭 1 DP），2000 分局也只能單獨攜帶；考勇 2 DP＋實驗原型／先攻搶佔／輔軍 1 DP 可組合。",
-    "平衡／點數：GW 12 月季度更新已於 2026-12-09 生效（Update Log v1.7＋MFM v1.7）；本工具單位點數已在 v12.14（12-09）同步，12-14 再查官方規則站仍為 v1.7、無新版。",
+    "平衡／點數：GW 12 月季度更新已於 2026-12-09 生效（Update Log v1.7＋MFM v1.7）；本工具單位點數已在 v12.14（12-09）同步，12-21 再查官方規則站仍為 v1.7、無新版。",
     "鈦帝國 v1.7 點數：火刃首領／以太 50→40、突擊小隊 70→65、激流 190/220→180/210、風暴浪潮 375/400→360/385（-15，官方特別點名）；雙槍 240→250。",
     "鈦帝國 v1.7 規則：考勇「光子手榴彈」改為衝鋒骰 -1；輔助核心隊多項加強（異族本能 24\"、尋路者納入 9\" 潛行光環、實驗性改裝 +1 AP 與 S）；遠見「純潮的教誨」改為「戰術領袖」，遠見／寒星／執法者／暗影太陽獲「戰略指揮官」（戰帥每輪 +1CP）。"
   ],
   "tips": [
-    "考勇（2 DP）＋實驗原型幹部（1 DP）仍是主流組合：戰鬥服角色射程 +6\"，第 3 回合起全軍【持續命中 1】。",
-    "v1.7 降價：風暴浪潮 360、激流 180、突擊小隊 65、火刃／以太 40，大型戰鬥服與步兵核心都更好塞進 1000 分。",
+    "報復幹部（3 DP）在 v1.7 後熱度竄升至登場榜首（31.3%），12/19 賽事拿下第 2 名；搭配激流降價至 180，戰鬥服清單更順手。",
+    "考勇（2 DP）＋實驗原型幹部（1 DP）仍是穩健主流（12/18 賽事第 3 名、Cadetcraft 三份上位皆帶實驗原型）：戰鬥服角色射程 +6\"，第 3 回合起全軍【持續命中 1】。",
     "打歐克／步兵海：蒙特卡（第 1～3 回合全軍【突擊】，受導引單位【致命打擊】）。",
     "目前最難打星際戰士（War Council 對局 38.7%）：優先處理對方菁英磚、利用潛行與掩體。"
   ],
@@ -1785,15 +1794,15 @@ const META_DATA_TAU = {
   ],
   "caveats": [
     "各網站勝率的統計區間與樣本數不同，數字之間不可直接比較（Cadetcraft 近 4 週、War Council 近 60 天）。",
-    "全陣營表「Players」（176）與陣營頁「帶鈦的選手」人數（37）口徑不同。",
-    "分遣隊佔比樣本小、誤差大；來源不提供分遣隊勝率。",
-    "Cadetcraft 近 4 週（約 11/16～12/13）幾乎全是 12/9 平衡更新（MFM v1.7）之前的比賽，新點數的影響要再等 2～4 週才會反映。"
+    "全陣營表「Players」（138）與陣營頁「帶鈦的選手」人數（12）口徑不同。",
+    "本週陣營頁僅 12 位選手，分遣隊佔比樣本偏小、誤差較大；來源不提供分遣隊勝率。",
+    "Cadetcraft 近 4 週（約 11/23～12/20）混含 12/9 平衡更新（MFM v1.7）前後賽事，新環境仍在發酵中。"
   ],
   "sources": [
     {
       "name": "Cadetcraft 40K Meta（Listhammer 資料）",
       "url": "https://cadetcraft.com/guides/meta/tau-empire",
-      "asOf": "2026-12-13"
+      "asOf": "2026-12-21"
     },
     {
       "name": "Wahapedia 鈦帝國（11 版，Faction Pack v1.3）",
@@ -1803,7 +1812,7 @@ const META_DATA_TAU = {
     {
       "name": "War Council 40k Meta（BCP 資料，近 60 天）",
       "url": "https://warcouncil.co/meta",
-      "asOf": "2026-12-13"
+      "asOf": "2026-12-21"
     },
     {
       "name": "Warhammer Community：December update – Xenos armies（2026-12-09）",
@@ -1811,9 +1820,9 @@ const META_DATA_TAU = {
       "asOf": "2026-12-09"
     },
     {
-      "name": "GW 官方規則站 Update Log（v1.7，2026-12-09；12-14 確認仍為最新）",
+      "name": "GW 官方規則站 Update Log（v1.7，2026-12-09；12-21 確認仍為最新）",
       "url": "https://40k-rules.warhammer-community.com/en/update-log",
-      "asOf": "2026-12-14"
+      "asOf": "2026-12-21"
     }
   ]
 };
@@ -1822,166 +1831,175 @@ const META_DATA_TAU = {
 const META_DATA_DG = {
   "schema": 1,
   "faction": "dg",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-21",
   "period": "2026/12",
   "edition": "11",
   "dataVersions": {
     "rules": "Wahapedia 11 版 Death Guard（Faction Pack v1.4，2026-12）",
     "points": "Munitorum Field Manual v1.7（2026-12-09，GW 官方規則站；本工具點數已於 v12.14 更新）",
-    "balance": "2026-12-09 季度平衡更新（Update Log v1.7／Death Guard Faction Pack v1.4）"
+    "balance": "2026-12-09 季度平衡更新（Update Log v1.7／Death Guard Faction Pack v1.4；12-21 確認無新版）"
   },
   "scopeNote": "賽事統計皆為 2000 分單打（5 輪以上、16 人以上）；本工具預設 1000 分，勝率與分遣隊佔比僅供方向參考。",
   "factionStanding": {
     "name": "死亡守衛",
-    "winRate": 49.2,
-    "games": 1196,
-    "players": 234,
-    "window": "近 4 週（快照 2026-12-13）",
+    "winRate": 48.7,
+    "games": 911,
+    "players": 168,
+    "window": "近 4 週（快照 2026-12-21）",
     "standing": "持平（約 48%～52% 屬「around the line」）",
-    "rank": 14,
+    "rank": 16,
     "ofFactions": 28,
-    "weeklyTrend": "週勝率 49.1% → 46.8%（最近一週下滑）",
-    "allTime": "累計 48.0%（5,512 場）",
-    "crossCheck": "陣營頁：32 位選手帶死亡守衛，0 人全勝、1 人只輸 1 場；本週對局資料未顯示；最常見部署方針 Priority Assets（54.5%）。War Council（BCP，近 60 天）50.2%（B 級，較前半段 -1.8），對星際戰士 49.3%、對吞世者 51.3%、對帝國騎士 37.2%。",
+    "weeklyTrend": "週勝率 46.9% → 59.4%（最新一週大幅反彈，惟樣本數少待觀察）",
+    "allTime": "累計 48.0%（5,576 場）",
+    "crossCheck": "陣營頁：7 位選手帶死亡守衛，0 人全勝、2 人只輸 1 場；最常見部署方針 Priority Assets（42.9%）、Take and Hold（28.6%）。War Council（BCP，近 60 天，12/21）50.4%（B 級，較前半段 -4.9%），對星際戰士 48.3%、對吞世者 51.5%、對歐克 48.7%、對帝國騎士 30.9%。",
     "source": "cadetcraft.com/guides/meta/death-guard（資料源 Listhammer）",
-    "asOf": "2026-12-13"
+    "asOf": "2026-12-21"
   },
   "landscape": {
     "title": "全陣營勝率（近 4 週）",
-    "asOf": "2026-12-13",
-    "source": "cadetcraft.com/guides/meta（資料源 Listhammer，快照 2026-12-13）",
+    "asOf": "2026-12-21",
+    "source": "cadetcraft.com/guides/meta（資料源 Listhammer，快照 2026-12-21）",
     "rows": [
       {
         "name": "星際戰士",
-        "winRate": 56.8,
-        "games": 2447
+        "winRate": 56.5,
+        "games": 1955
       },
       {
         "name": "暗黑天使",
-        "winRate": 56.1,
-        "games": 1328
+        "winRate": 54,
+        "games": 1076
       },
       {
         "name": "歐克",
-        "winRate": 52.2,
-        "games": 1606
+        "winRate": 54,
+        "games": 1345
+      },
+      {
+        "name": "基因竊取者教派",
+        "winRate": 53.8,
+        "games": 238
       },
       {
         "name": "聖血天使",
-        "winRate": 52.0,
-        "games": 727
+        "winRate": 53.6,
+        "games": 569
+      },
+      {
+        "name": "吞世者",
+        "winRate": 51.1,
+        "games": 1089
       },
       {
         "name": "太空野狼",
-        "winRate": 51.8,
-        "games": 931
+        "winRate": 51,
+        "games": 784
       },
       {
         "name": "機械教",
-        "winRate": 51.4,
-        "games": 681
+        "winRate": 50.6,
+        "games": 571
       },
       {
         "name": "艾達靈族",
-        "winRate": 51.1,
-        "games": 583
+        "winRate": 50.2,
+        "games": 496
       },
       {
         "name": "帝國禁軍",
-        "winRate": 50.9,
-        "games": 2185
-      },
-      {
-        "name": "死亡守衛",
-        "winRate": 49.2,
-        "games": 1196
+        "winRate": 49.1,
+        "games": 1739
       },
       {
         "name": "鈦帝國",
+        "winRate": 48.9,
+        "games": 757
+      },
+      {
+        "name": "死亡守衛",
         "winRate": 48.7,
-        "games": 907
+        "games": 911
       },
       {
         "name": "太空死靈",
-        "winRate": 47.6,
-        "games": 1265
+        "winRate": 48.2,
+        "games": 991
       },
       {
         "name": "泰倫蟲族",
-        "winRate": 46.5,
-        "games": 1078
+        "winRate": 46.2,
+        "games": 891
       },
       {
         "name": "混沌星際戰士",
-        "winRate": 42.0,
-        "games": 833
+        "winRate": 43.3,
+        "games": 751
       },
       {
         "name": "千子",
         "winRate": 41.5,
-        "games": 352
+        "games": 313
       }
     ]
   },
   "detachmentUsage": {
     "title": "死亡守衛分遣隊登場比例（登場率，非勝率；來源不提供分遣隊勝率）",
-    "sample": "陣營頁選手的分遣隊選擇佔比（32 位選手）",
-    "asOf": "2026-12-13",
+    "sample": "陣營頁選手的分遣隊選擇佔比（7 位選手，樣本極小）",
+    "asOf": "2026-12-21",
     "source": "cadetcraft.com/guides/meta/death-guard",
     "rows": [
       {
         "id": "paragons",
         "name": "腐敗典範",
-        "share": 37.0,
+        "share": 27.3,
         "dp": 1
-      },
-      {
-        "id": "shamblerot",
-        "name": "蹣跚腐爛媒介",
-        "share": 27.8,
-        "dp": 2
       },
       {
         "id": "virulent",
         "name": "劇毒媒介",
-        "share": 14.8,
+        "share": 27.3,
         "dp": 3
+      },
+      {
+        "id": "shamblerot",
+        "name": "蹣跚腐爛媒介",
+        "share": 18.2,
+        "dp": 2
+      },
+      {
+        "id": "champions",
+        "name": "傳染勇士",
+        "share": 9.1,
+        "dp": 2
       },
       {
         "id": "tallyband",
         "name": "計數群召喚者",
-        "share": 9.3,
+        "share": 9.1,
         "dp": 2
-      },
-      {
-        "id": "flyblown",
-        "name": "蠅群大軍",
-        "share": 5.6,
-        "dp": 1
       }
     ],
-    "note": "腐敗典範（43.5%→37.0%）＋蹣跚腐爛（39.4%→27.8%）仍是主流；劇毒媒介 8.2%→14.8%、計數群召喚者 1.8%→9.3% 上升，蠅群大軍新進前五（莫塔里安之錘 3.7%、傳染勇士 1.9%）。"
+    "note": "劇毒媒介升至與腐敗典範並列第一（皆 27.3%），蹣跚腐爛 27.8%→18.2%；傳染勇士、傳染引擎、計數群召喚者並列 9.1%。本週樣本僅 7 位選手，單一軍表即造成大幅佔比變動。"
   },
   "topResults": {
     "title": "近期上位軍表（名單標題與賽事成績）",
-    "asOf": "2026-12-13",
-    "source": "cadetcraft.com/guides/meta/death-guard（名單標題）、warcouncil.co/meta（Goonhammer Competitive Innovations 刊登名單；內容未逐筆驗證）",
+    "asOf": "2026-12-21",
+    "source": "cadetcraft.com/guides/meta/death-guard（名單標題）、warcouncil.co/meta（BCP 精選上位名單；內容未逐筆驗證）",
     "rows": [
-      "Cadetcraft 上位名單：「ShamblePop」— Courtney Thomson 5-0（蹣跚腐爛，Manawatu Maelstrom 2026）；「When you chase the meta all the way back home」— Dimitar Donev 5-0（腐敗典範，WARPStorm 2026 GT）；Jan Tlustý 4-1（蹣跚腐爛，Legion GT）；三份戰帥都是莫塔里安。",
-      "Goonhammer Competitive Innovations（WCW 週）：Matt Neeley 第 4 名「1 Morty, Many Zombies」、Cayleb Langhals 第 4 名，皆為腐敗典範＋蹣跚腐爛（賽事名稱未核對）。",
-      "以上皆為 12/9 平衡更新前的比賽；莫塔里安 v1.7 已漲到 390。"
+      "Cadetcraft 上位名單：「When you chase the meta all the way back home」— Dimitar Donev 5-0（腐敗典範，WARPStorm 2026 GT，戰帥莫塔里安）；Jan Tlustý 4-1（蹣跚腐爛，Legion GT，戰帥莫塔里安）；Darion Parman 4-1（傳染引擎，TEO Season Opener 2026-27，戰帥泰風斯）。",
+      "War Council：12/16～12/19 精選上位榜未見死亡守衛進前 4；不過 Cadetcraft 12/20 單週勝率反彈至 59.4%（小樣本仍待後續確認）。"
     ]
   },
   "rulesWatch": [
     "傳染範圍：第 1 輪 3\"、第 2 輪 6\"、第 3 輪起 9\"（加成後上限 12\"）；範圍內敵人受折磨（T -1＋選定瘟疫）。",
     "Goonhammer（2026-06-10）：莫塔里安之錘與傳染引擎同屬 ENGINES 標籤、傳染勇士與蠅群大軍同屬 FLYBLOWN 標籤，不可同時攜帶。",
     "1000 分（Incursion）：分遣隊 2 DP（例外：可單獨攜帶 1 個 3 DP 分遣隊，如劇毒媒介）、強化 2、同名單位 2（戰線／專用運輸 4）。",
-    "平衡／點數：GW 12 月季度更新已於 2026-12-09 生效（Update Log v1.7＋MFM v1.7）；本工具單位點數已在 v12.14（12-09）同步，12-14 再查官方規則站仍為 v1.7、無新版。",
+    "平衡／點數：GW 12 月季度更新已於 2026-12-09 生效（Update Log v1.7＋MFM v1.7）；本工具單位點數已在 v12.14（12-09）同步，12-21 再查官方規則站仍為 v1.7、無新版。",
     "死亡守衛 v1.7 點數：莫塔里安 375→390、泰風斯 90→105、瘟疫戰士 5 人 90→100／10 人 175→190、行屍 20 人 130→140、枯萎領主終結者 10 人 +20、惡臭枯萎運輸者 95→105；納垢惡魔親王 185→170、褻瀆者雷射砲選項 +15→+10。",
     "死亡守衛 v1.7 規則：蹣跚之牆改為造傷後逐一轉移（不溢出、毀滅性創傷不吸收）；傳染領主「不潔韌性」改為每場每單位 1 次；多名角色獲「戰略指揮官」（戰帥每輪 +1CP）。"
   ],
   "tips": [
-    "腐敗典範（1 DP）＋蹣跚腐爛（2 DP）仍是上位主流；v1.7 後莫塔里安 390、泰風斯 105，1000 分要重新算點。",
+    "腐敗典範（1 DP）＋蹣跚腐爛（2 DP）與劇毒媒介（3 DP）同為目前主流；v1.7 後莫塔里安 390、泰風斯 105，1000 分要重新算點。",
     "蹣跚腐爛（2 DP）：行屍變戰線，第 2～3 輪各補 10 人行屍；新版蹣跚之牆讓行屍成為真正的護衛屏障。",
     "惡魔親王降到 170 並有「戰略指揮官」，當戰帥每輪 +1CP，CP 吃緊的 1000 分局很划算。"
   ],
@@ -1992,15 +2010,15 @@ const META_DATA_DG = {
   ],
   "caveats": [
     "各網站勝率的統計區間與樣本數不同，數字之間不可直接比較（Cadetcraft 近 4 週、War Council 近 60 天）。",
-    "全陣營表「Players」（234）與陣營頁「帶死亡守衛的選手」人數（32）口徑不同。",
-    "分遣隊佔比樣本小、誤差大；來源不提供分遣隊勝率。",
-    "Cadetcraft 近 4 週（約 11/16～12/13）幾乎全是 12/9 平衡更新（MFM v1.7）之前的比賽，新點數的影響要再等 2～4 週才會反映。"
+    "全陣營表「Players」（168）與陣營頁「帶死亡守衛的選手」人數（7）口徑不同。",
+    "本週陣營頁僅 7 位選手，分遣隊佔比與 12/20 單週勝率（59.4%）樣本極小、波動大；來源不提供分遣隊勝率。",
+    "Cadetcraft 近 4 週（約 11/23～12/20）混含 12/9 平衡更新（MFM v1.7）前後賽事，新點數影響仍在發酵中。"
   ],
   "sources": [
     {
       "name": "Cadetcraft 40K Meta（Listhammer 資料）",
       "url": "https://cadetcraft.com/guides/meta/death-guard",
-      "asOf": "2026-12-13"
+      "asOf": "2026-12-21"
     },
     {
       "name": "Goonhammer 11 版陣營包評測：死亡守衛",
@@ -2015,7 +2033,7 @@ const META_DATA_DG = {
     {
       "name": "War Council 40k Meta（BCP 資料，近 60 天）",
       "url": "https://warcouncil.co/meta",
-      "asOf": "2026-12-13"
+      "asOf": "2026-12-21"
     },
     {
       "name": "Warhammer Community：December update – Forces of Chaos（2026-12-08）",
@@ -2023,9 +2041,9 @@ const META_DATA_DG = {
       "asOf": "2026-12-08"
     },
     {
-      "name": "GW 官方規則站 Update Log（v1.7，2026-12-09；12-14 確認仍為最新）",
+      "name": "GW 官方規則站 Update Log（v1.7，2026-12-09；12-21 確認仍為最新）",
       "url": "https://40k-rules.warhammer-community.com/en/update-log",
-      "asOf": "2026-12-14"
+      "asOf": "2026-12-21"
     }
   ]
 };
@@ -2034,169 +2052,178 @@ const META_DATA_DG = {
 const META_DATA_ORKS = {
   "schema": 1,
   "faction": "orks",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-21",
   "period": "2026/12",
   "edition": "11",
   "dataVersions": {
     "rules": "Wahapedia 11 版 Orks（App 2.9.0，2026-12）",
     "points": "Munitorum Field Manual v1.7（2026-12-09，GW 官方規則站；本工具點數已於 v12.14 更新）",
-    "balance": "2026-12-09 季度平衡更新（Update Log v1.7 歐克勘誤；本次無新歐克陣營包）"
+    "balance": "2026-12-09 季度平衡更新（Update Log v1.7 歐克勘誤；12-21 確認無新版）"
   },
   "scopeNote": "賽事統計皆為 2000 分單打（5 輪以上、16 人以上）；本工具預設 1000 分，勝率與分遣隊佔比僅供方向參考。",
   "factionStanding": {
     "name": "歐克",
-    "winRate": 52.2,
-    "games": 1606,
-    "players": 324,
-    "window": "近 4 週（快照 2026-12-13）",
+    "winRate": 54,
+    "games": 1345,
+    "players": 261,
+    "window": "近 4 週（快照 2026-12-21）",
     "standing": "偏強（52% 以上屬「above the line」）",
     "rank": 3,
     "ofFactions": 28,
-    "weeklyTrend": "週勝率 47.2% → 55.4%（連續 3 週上升）",
-    "allTime": "累計 55.3%（8,757 場）",
-    "crossCheck": "陣營頁：60 位選手帶歐克，2 人全勝、3 人只輸 1 場；最佳對局 對星際戰士 57.1%（28 場）；最常見部署方針 Take and Hold（43.3%）。War Council（BCP，近 60 天）51.0%（A 級，較前半段 +1.1），對星際戰士 43.1%、對千子 65.9%、對鈦 50.9%。",
+    "weeklyTrend": "週勝率 55.6% → 53.2%（略為回檔，仍連 3 週站穩 53%+ 強勢區）",
+    "allTime": "累計 55.3%（8,889 場）",
+    "crossCheck": "陣營頁：23 位選手帶歐克，2 人全勝、3 人只輸 1 場；最常見部署方針 Take and Hold（47.8%）、Purge the Foe（34.8%）。War Council（BCP，近 60 天，12/21）51.2%（A 級，較前半段 +2.1%），對星際戰士 43.3%、對禁軍 55.2%、對艾達靈族 64.9%、對鈦 52.6%、對死亡守衛 51.3%。",
     "source": "cadetcraft.com/guides/meta/orks（資料源 Listhammer）",
-    "asOf": "2026-12-13"
+    "asOf": "2026-12-21"
   },
   "landscape": {
     "title": "全陣營勝率（近 4 週）",
-    "asOf": "2026-12-13",
-    "source": "cadetcraft.com/guides/meta（資料源 Listhammer，快照 2026-12-13）",
+    "asOf": "2026-12-21",
+    "source": "cadetcraft.com/guides/meta（資料源 Listhammer，快照 2026-12-21）",
     "rows": [
       {
         "name": "星際戰士",
-        "winRate": 56.8,
-        "games": 2447
+        "winRate": 56.5,
+        "games": 1955
       },
       {
         "name": "暗黑天使",
-        "winRate": 56.1,
-        "games": 1328
+        "winRate": 54,
+        "games": 1076
       },
       {
         "name": "歐克",
-        "winRate": 52.2,
-        "games": 1606
+        "winRate": 54,
+        "games": 1345
+      },
+      {
+        "name": "基因竊取者教派",
+        "winRate": 53.8,
+        "games": 238
       },
       {
         "name": "聖血天使",
-        "winRate": 52.0,
-        "games": 727
+        "winRate": 53.6,
+        "games": 569
+      },
+      {
+        "name": "吞世者",
+        "winRate": 51.1,
+        "games": 1089
       },
       {
         "name": "太空野狼",
-        "winRate": 51.8,
-        "games": 931
+        "winRate": 51,
+        "games": 784
       },
       {
         "name": "機械教",
-        "winRate": 51.4,
-        "games": 681
+        "winRate": 50.6,
+        "games": 571
       },
       {
         "name": "艾達靈族",
-        "winRate": 51.1,
-        "games": 583
+        "winRate": 50.2,
+        "games": 496
       },
       {
         "name": "帝國禁軍",
-        "winRate": 50.9,
-        "games": 2185
-      },
-      {
-        "name": "死亡守衛",
-        "winRate": 49.2,
-        "games": 1196
+        "winRate": 49.1,
+        "games": 1739
       },
       {
         "name": "鈦帝國",
+        "winRate": 48.9,
+        "games": 757
+      },
+      {
+        "name": "死亡守衛",
         "winRate": 48.7,
-        "games": 907
+        "games": 911
       },
       {
         "name": "太空死靈",
-        "winRate": 47.6,
-        "games": 1265
+        "winRate": 48.2,
+        "games": 991
       },
       {
         "name": "泰倫蟲族",
-        "winRate": 46.5,
-        "games": 1078
+        "winRate": 46.2,
+        "games": 891
       },
       {
         "name": "混沌星際戰士",
-        "winRate": 42.0,
-        "games": 833
+        "winRate": 43.3,
+        "games": 751
       },
       {
         "name": "千子",
         "winRate": 41.5,
-        "games": 352
+        "games": 313
       }
     ]
   },
   "detachmentUsage": {
     "title": "歐克分遣隊登場比例（登場率，非勝率；來源不提供分遣隊勝率）",
-    "sample": "陣營頁選手的分遣隊選擇佔比（60 位選手）",
-    "asOf": "2026-12-13",
+    "sample": "陣營頁選手的分遣隊選擇佔比（23 位選手）",
+    "asOf": "2026-12-21",
     "source": "cadetcraft.com/guides/meta/orks",
     "rows": [
       {
         "id": "bully_boyz",
         "name": "霸凌小子",
-        "share": 14.6,
-        "dp": 1
-      },
-      {
-        "id": "wreckas",
-        "name": "破壞者",
-        "share": 12.2,
-        "dp": 1
-      },
-      {
-        "id": "blitz",
-        "name": "閃擊旅",
-        "share": 10.4,
-        "dp": 1
-      },
-      {
-        "id": "runt_swarm",
-        "name": "小鬼蜂群",
-        "share": 9.8,
+        "share": 16.9,
         "dp": 1
       },
       {
         "id": "brute_bosses",
         "name": "蠻橫老大",
-        "share": 7.3,
+        "share": 11.9,
+        "dp": 1
+      },
+      {
+        "id": "green_tide",
+        "name": "綠色狂潮",
+        "share": 11.9,
+        "dp": 1
+      },
+      {
+        "id": "runt_swarm",
+        "name": "小鬼蜂群",
+        "share": 11.9,
+        "dp": 1
+      },
+      {
+        "id": "blitz",
+        "name": "閃擊旅",
+        "share": 10.2,
         "dp": 1
       }
     ],
-    "note": "霸凌小子 16.2%→14.6%、破壞者 15.2%→12.2%、閃擊旅 13.1%→10.4%、小鬼蜂群 8.2%→9.8%；蠻橫老大／綠色狂潮／射手小子並列 7.3%，選擇更分散。"
+    "note": "霸凌小子穩居第一（14.6%→16.9%）；蠻橫老大、綠色狂潮、小鬼蜂群並列第二（皆 11.9%），閃擊旅 10.2%。受 v1.7 削弱「搶了就跑」影響，破壞者由 12.2% 驟降至 3.4%（跌出前五）；大狩獵／戰爭部落皆 8.5%、飛行小子 6.8%。"
   },
   "topResults": {
     "title": "近期上位軍表（名單標題與賽事成績）",
-    "asOf": "2026-12-13",
-    "source": "cadetcraft.com/guides/meta/orks（名單標題）、warcouncil.co/meta（BCP 冠軍與 Goonhammer 刊登名單；內容未逐筆驗證）",
+    "asOf": "2026-12-21",
+    "source": "cadetcraft.com/guides/meta/orks（名單標題）、warcouncil.co/meta（BCP 冠軍與精選上位名單；內容未逐筆驗證）",
     "rows": [
-      "Goonhammer Competitive Innovations（WCW 週，12/9～12/12 刊登）：Torin Holmes 冠軍（閃擊旅＋大狩獵＋飛行小子、Purge the Foe）；Damien Owen 冠軍（霸凌小子＋射手小子＋破壞者）；Mark Morrow 冠軍（閃擊旅＋霸凌小子＋破壞者）；Dan Sammons 第 3（閃擊旅＋大狩獵＋破壞者）。",
-      "War Council：Diamond Series GT（2026-12-05）冠軍為歐克。Cadetcraft 上位名單（皆 4-1、戰帥加茲古爾）：Chris Jung（Merry Slaaneshmass）、Peera Tharaphant「Railed Up for Baruru」（破壞者，曼谷 GT 冬季賽）、Chase Campbell（Feliz Exterminatus V）。",
-      "以上皆為 12/9 平衡更新前的比賽；破壞者「搶了就跑」已改為移動後不能衝鋒／登上運輸載具。"
+      "War Council（BCP，v1.7 更新後）：VT December GT（2026-12-19）冠軍為歐克；12/18 賽事 Ricky Achterstraat 第 3 名（戰爭部落，Take and Hold）。",
+      "Cadetcraft 上位名單（戰帥皆為加茲古爾）：Mason Mutz 5-1「The three amigos」（破壞者，Rise of the Empire 2026）；Chris Jung 4-1（Merry Slaaneshmass 2026）；Peera Tharaphant 4-1「Railed Up for Baruru」（破壞者，曼谷 GT 冬季賽 2026）。"
     ]
   },
   "rulesWatch": [
     "Waaagh!：可重擲衝刺；戰吼每場 1 次，全軍激昂（5+ 特保、遠程【突擊】、衝刺後可衝鋒）至下一個回合結束。",
     "新版法典關鍵字：【劈砍 X】每 5 名目標模型 +X 攻擊、【近距離】交戰中射擊、【致命打擊：非怪獸／載具】。",
     "1000 分（Incursion）：分遣隊 2 DP（例外：戰爭部落 3 DP 可單獨攜帶）、強化 2、同名單位 2（戰線／專用運輸 4）。",
-    "平衡／點數：GW 12 月季度更新已於 2026-12-09 生效（Update Log v1.7＋MFM v1.7）；本工具單位點數已在 v12.14（12-09）同步，12-14 再查官方規則站仍為 v1.7、無新版。",
+    "平衡／點數：GW 12 月季度更新已於 2026-12-09 生效（Update Log v1.7＋MFM v1.7）；本工具單位點數已在 v12.14（12-09）同步，12-21 再查官方規則站仍為 v1.7、無新版。",
     "歐克 v1.7 點數：機械師 55→65、格雷欽 20 人 80→90、坦克殺手 +10、戰鬥馬車 160/180→170/190、卡車 60/70→70/80、瞄準小玩意 25→35；頭目 5 人 115→110、突擊隊 125→115、風暴小子 70→65、鬆鼠豬小子 130→120（官方另點名戈卡納／莫卡納、破壞小子降價）。",
     "歐克 v1.7 規則：小鬼肉盾改為命中後逐一轉移（含洪流／致命打擊／持續命中 FAQ）；破壞者「搶了就跑」移動後不能衝鋒或登上運輸載具。歐克本次沒有「戰略指揮官」。"
   ],
   "tips": [
-    "閃擊旅＋破壞者／霸凌小子仍是上位名單最常見的 1 DP 組合（2000 分多為 3 個 1 DP）。",
+    "v1.7 後破壞者登場率大降（12.2%→3.4%），主流轉向霸凌小子＋蠻橫老大／綠色狂潮／小鬼蜂群／閃擊旅的 1 DP 組合。",
     "v1.7 後卡車、戰鬥馬車、格雷欽變貴，頭目、突擊隊、風暴小子、鬆鼠豬變便宜；1000 分載具衝臉要重算點。",
     "小鬼蜂群：格雷欽變戰線且衝刺後仍可做任務，便宜佔點（但格雷欽 20 人漲到 90）。",
-    "戰爭部落（3 DP）：全軍近戰【持續命中 1】，1000 分可單獨攜帶。"
+    "戰爭部落（3 DP）：全軍近戰【持續命中 1】，12/18 剛拿下賽事第 3 名，1000 分可單獨攜帶。"
   ],
   "presetIds": [
     "horde_1000",
@@ -2205,15 +2232,15 @@ const META_DATA_ORKS = {
   ],
   "caveats": [
     "各網站勝率的統計區間與樣本數不同，數字之間不可直接比較（Cadetcraft 近 4 週、War Council 近 60 天）。",
-    "全陣營表「Players」（324）與陣營頁「帶歐克的選手」人數（60）口徑不同。",
+    "全陣營表「Players」（261）與陣營頁「帶歐克的選手」人數（23）口徑不同。",
     "分遣隊佔比樣本小、誤差大；來源不提供分遣隊勝率。",
-    "Cadetcraft 近 4 週（約 11/16～12/13）幾乎全是 12/9 平衡更新（MFM v1.7）之前的比賽，新點數的影響要再等 2～4 週才會反映。"
+    "Cadetcraft 近 4 週（約 11/23～12/20）混含 12/9 平衡更新（MFM v1.7）前後賽事，但破壞者驟降已開始反映新版本變化。"
   ],
   "sources": [
     {
       "name": "Cadetcraft 40K Meta（Listhammer 資料）",
       "url": "https://cadetcraft.com/guides/meta/orks",
-      "asOf": "2026-12-13"
+      "asOf": "2026-12-21"
     },
     {
       "name": "Wahapedia 歐克（11 版，App 2.9.0）",
@@ -2223,7 +2250,7 @@ const META_DATA_ORKS = {
     {
       "name": "War Council 40k Meta（BCP 資料，近 60 天）",
       "url": "https://warcouncil.co/meta",
-      "asOf": "2026-12-13"
+      "asOf": "2026-12-21"
     },
     {
       "name": "Warhammer Community：December update – Xenos armies（2026-12-09）",
@@ -2231,9 +2258,9 @@ const META_DATA_ORKS = {
       "asOf": "2026-12-09"
     },
     {
-      "name": "GW 官方規則站 Update Log（v1.7，2026-12-09；12-14 確認仍為最新）",
+      "name": "GW 官方規則站 Update Log（v1.7，2026-12-09；12-21 確認仍為最新）",
       "url": "https://40k-rules.warhammer-community.com/en/update-log",
-      "asOf": "2026-12-14"
+      "asOf": "2026-12-21"
     }
   ]
 };

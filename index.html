@@ -509,6 +509,8 @@
   .home-save { font-size: 11px; color: var(--muted); margin-top: 4px; }
   .home-go { font-size: 22px; color: var(--muted); }
   .home-foot { font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+
+  .v1222-pts { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -520,7 +522,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.21・更新 2026-12-27<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.22・更新 2026-12-27<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +765,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.21・更新 2026-12-27<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.22・更新 2026-12-27<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -5641,6 +5643,143 @@ function v1214WarlordSC() {
   return null;
 }
 
+// v12.22：鈦帝國 v12.20 新單位必須在 loadState 之前進入目錄，否則存檔中的這些單位會被當成未知單位濾掉
+// v12.20：補上官方 MFM v1.7 鈦帝國 16 個單位（資料：Wahapedia 11 版資料表 2026-12-27 取得；點數：build1214/points_compare.json 官方 v1.7）
+(() => {
+  const kw = suf => packKw(String(suf || '').toLowerCase());
+  const R = (zh, rng, a, bs, s, ap, d, suf, ex) => { const p = kw(suf); return [zh, rng, a, bs, s, ap, d, p.k, Object.assign({}, p.ex, ex || {})]; };
+  const M = (zh, a, ws, s, ap, d, suf, ex) => { const p = kw(suf); return [zh, a, ws, s, ap, d, p.k, Object.assign({}, p.ex, ex || {})]; };
+  const mul = n => ({ mul: n });
+  const units = {
+    kroot_carnivores: { n: '克魯特食肉者', en: 'Kroot Carnivores', cost: { first: 65 }, t: 'infantry', mv: '7"', fly: false, cnt: 10,
+      st: { M: '7"', T: 3, Sv: '6+', W: 1, Ld: '7+', OC: 2 },
+      sub: '步兵・克魯特・斥候 7"／潛行・M7" T3 Sv6+ W1 Ld7+ OC2・10 或 20 名',
+      ab: ['斥候 7"', '潛行', '原野技能：你的指揮階段結束時，若本單位在你控制的目標標記範圍內，該標記維持由你控制，直到對手在某階段結束時的控制等級高於你', '20 名時可附屬至多 2 名領袖（不可重複）', '裝備選項：長羽的克魯特步槍可換成克魯特卡賓槍；每 10 名可有 1 名把步槍換成纏結炸彈發射器'],
+      r: [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1'), R('克魯特手槍（長羽）', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 1 })],
+      m: [M('近戰武器', 2, 3, 4, 0, 1, '')] },
+    kroot_farstalkers: { n: '克魯特遠行獵手', en: 'Kroot Farstalkers', cost: { first: 75, later: 85, after: 2 }, t: 'infantry', mv: '7"', fly: false, cnt: 12,
+      st: { M: '7"', T: 3, Sv: '6+', W: 1, Ld: '7+', OC: 1 },
+      sub: '步兵・克魯特・滲透／潛行・M7" T3 Sv6+ W1 Ld7+ OC1・12 名（殺戮掮客＋9 遠行獵手＋2 克魯特獵犬）・75（前 2 隊）／85',
+      ab: ['滲透', '潛行', '賞金獵人：戰鬥開始時選對手 1 個單位；本單位模型攻擊該單位時，該攻擊獲【致命打擊】與【精準】', '佩奇拉：持有者單位的遠程武器獲【無視掩體】（需裝備佩奇拉）', '裝備選項：殺戮掮客的遠行獵手火器可換成鈦科技步槍；1 名遠行獵手可換成德沃吉特剝皮器或隆達西部族弩'],
+      r: [R('遠行獵手火器', '24"', 1, 4, 4, 0, 1, 'rapid fire 1', { qty: 10 }), R('克魯特手槍', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 10 })],
+      m: [M('儀式刃（殺戮掮客）', 3, 3, 5, 0, 1, '', { qty: 1 }), M('近戰武器', 2, 3, 4, 0, 1, '', { qty: 9 }), M('撕裂尖牙（克魯特獵犬）', 3, 3, 3, 0, 1, '', { qty: 2 })] },
+    kroot_flesh_shaper: { n: '克魯特血肉塑形師', en: 'Kroot Flesh Shaper', cost: { first: 45 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
+      st: { M: '7"', T: 3, Sv: '6+', W: 3, Ld: '7+', OC: 1 },
+      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
+      ab: ['滲透', '領袖', '斥候 7"', '潛行', '儀式屠戮：帶領單位時，該單位模型的近戰武器獲【持續命中 1】', '饗宴儀式：帶領單位時，該單位模型獲忽略痛苦 6+；若該單位在肉搏階段摧毀 1 個以上敵單位，改為忽略痛苦 5+ 直到戰鬥結束'],
+      r: [R('克魯特散射槍', '12"', 2, 4, 4, 0, 1, 'assault')],
+      m: [M('雙儀式刃', 4, 2, 5, -1, 1, 'twin-linked')] },
+    kroot_trail_shaper: { n: '克魯特追蹤塑形師', en: 'Kroot Trail Shaper', cost: { first: 50 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
+      st: { M: '7"', T: 3, Sv: '6+', W: 3, Ld: '7+', OC: 1 },
+      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
+      ab: ['滲透', '領袖', '斥候 7"', '潛行', '尋跡：對手移動階段，若敵單位在本單位 8" 內結束移動且本單位未交戰，本單位可做至多 D6" 的一般移動', '克魯特伏擊：雙方部署完成後，可重新部署本模型的單位與另 1 個友軍克魯特單位，並可將其放入戰略預備隊'],
+      r: [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1')],
+      m: [M('塑形師之刃', 4, 2, 5, 0, 1, '')] },
+    kroot_war_shaper: { n: '克魯特戰爭塑形師', en: 'Kroot War Shaper', cost: { first: 60 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
+      st: { M: '7"', T: 3, Sv: '6+', W: 3, Ld: '7+', OC: 1 },
+      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
+      ab: ['滲透', '領袖', '斥候 7"', '潛行', '戰術領袖（每戰鬥輪全軍 1 次）：以核心計謀指定本單位時，該次 -1CP', '榮譽之根：每場 1 次，任何階段開始時，可選 12" 內 1 個處於戰震的友軍克魯特單位，使其不再戰震', '裝備選項：鏢弓與三刃可換成刃杖與獵物鉤'],
+      r: [R('鏢弓與三刃', '24"', 'D3+1', 4, 4, 0, 2, 'anti-infantry 3+ assault heavy'), R('克魯特手槍', '12"', 1, 4, 4, 0, 1, 'pistol')],
+      m: [M('塑形師之刃', 4, 2, 5, 0, 1, '')] },
+    kroot_hounds: { n: '克魯特獵犬', en: 'Kroot Hounds', cost: { first: 45 }, t: 'beast', mv: '12"', fly: false, cnt: 5,
+      st: { M: '12"', T: 3, Sv: '6+', W: 1, Ld: '8+', OC: 0 },
+      sub: '野獸・克魯特・斥候 7"／潛行・M12" T3 Sv6+ W1 Ld8+ OC0・5 或 10 隻',
+      ab: ['斥候 7"', '潛行', '躍撲：你的指揮階段開始時，若本單位在 1 個以上友軍克魯特步兵單位 6" 內，直到回合結束，本單位衝刺後仍可宣告衝鋒', '狩獵獵犬：本單位在 1 個以上友軍克魯特角色模型 12" 內時，OC 為 1'],
+      r: [],
+      m: [M('撕裂尖牙', 3, 3, 3, 0, 1, '')] },
+    kroot_lone_spear: { n: '克魯特孤矛', en: 'Kroot Lone-Spear', cost: { first: 80 }, t: 'mounted', mv: '12"', fly: false, char: true, hp: 6,
+      st: { M: '12"', T: 5, Sv: '5+', W: 6, Ld: '7+', OC: 2 },
+      sub: '騎乘・角色・克魯特・孤狼・M12" T5 Sv5+ W6 Ld7+ OC2',
+      ab: ['孤狼', '斥候 7"', '潛行', '先進偵察：本模型遠程攻擊命中敵單位後，直到回合結束，你軍隊中其他克魯特模型攻擊該單位時可重擲命中', '射後撤離：你的射擊階段，本模型射擊後若未交戰，可做至多 6" 一般移動，且直到回合結束不能宣告衝鋒', '裝備選項：克魯特長槍可換成爆裂標槍＋狩獵標槍'],
+      r: [R('克魯特長槍', '36"', 1, 3, 6, -2, 3, 'heavy precision')],
+      m: [M('近戰武器', 3, 3, 5, 0, 1, ''), M('卡拉曼德拉之噬', 4, 4, 5, -1, 1, 'extra attacks')] },
+    krootox_rampagers: { n: '狂暴克魯特獸', en: 'Krootox Rampagers', cost: { first: 85, later: 95, after: 2 }, t: 'mounted', mv: '7"', fly: false, cnt: 3,
+      st: { M: '7"', T: 6, Sv: '5+', W: 5, Ld: '7+', OC: 2 },
+      sub: '騎乘・克魯特・斥候 7"・M7" T6 Sv5+ W5 Ld7+ OC2・3 或 6 名',
+      ab: ['斥候 7"', '克魯特破陣者：本單位結束衝鋒移動時，選 1 個交戰中的敵單位，本單位每名與該敵單位交戰的模型擲 D6，每個 4+ 造成 D3 致命傷；若因此摧毀敵模型，該敵單位須做戰震檢定'],
+      r: [R('克魯特手槍與狩獵標槍', '12"', 2, 4, 4, 0, 1, 'assault pistol')],
+      m: [M('狩獵刃', 3, 3, 4, -1, 1, 'lance'), M('狂暴者拳', 4, 3, 6, -1, 2, 'extra attacks sustained hits 1')] },
+    krootox_riders: { n: '克魯特獸騎手', en: 'Krootox Riders', cost: { first: 45 }, t: 'mounted', mv: '7"', fly: false, cnt: 1,
+      st: { M: '7"', T: 6, Sv: '5+', W: 5, Ld: '7+', OC: 2 },
+      sub: '騎乘・克魯特・斥候 7"・M7" T6 Sv5+ W5 Ld7+ OC2・1、2 或 3 名',
+      ab: ['斥候 7"', '克魯特群伴：每回合 1 次，對手射擊階段，6" 內友軍克魯特步兵單位被選為攻擊目標時，本單位可在該敵方單位完成攻擊後，如同你的射擊階段般射擊，但只能以該敵方單位為目標', '裝備選項：任何數量的模型可把連發砲換成纏結砲'],
+      r: [R('連發砲', '36"', 2, 4, 7, -1, 2, 'rapid fire 2')],
+      m: [M('近戰武器', 2, 3, 4, 0, 1, ''), M('克魯特獸拳', 4, 3, 6, -1, 2, 'extra attacks')] },
+    ax_tiger_shark: { n: 'AX-1-0 虎鯊', en: 'AX-1-0 Tiger Shark', cost: { first: 315, later: 375, after: 1 }, t: 'vehicle', mv: '-', fly: true, hp: 18, dmg: 6, dd: 'D6+2',
+      st: { M: '-', T: 11, Sv: '3+', W: 18, Ld: '7+', OC: '—', inv: '5+' },
+      sub: '載具・飛行器・飛行・M- T11 Sv3+／5++ W18 Ld7+ OC-・315（第 1 隊）／375',
+      ab: ['致命毀滅 D6+2', '受損 1–6 血：命中 -1', '泰坦獵手：雙聯重型磁軌砲與追蹤飛彈攻擊半射程內的巨型單位時獲【反巨型 3+】', '裝備選項：可裝至多 6 枚追蹤飛彈；2 連發砲可換成 2 循環離子爆裂槍'],
+      r: [R('連發砲 ×2', '18"', 4, 4, 5, 0, 1, '', mul(2)), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2)), R('雙聯重型磁軌砲', '120"', 1, 4, 26, -5, 12, 'devastating wounds twin-linked')],
+      m: [M('裝甲艦體', 3, 5, 6, 0, 1, '')] },
+    tiger_shark: { n: '虎鯊戰鬥轟炸機', en: 'Tiger Shark', cost: { first: 395, later: 445, after: 1 }, t: 'vehicle', mv: '-', fly: true, hp: 18, dmg: 6, dd: 'D6+2',
+      st: { M: '-', T: 11, Sv: '3+', W: 18, Ld: '7+', OC: '—', inv: '5+' },
+      sub: '載具・飛行器・飛行・運輸・M- T11 Sv3+／5++ W18 Ld7+ OC-・395（第 1 隊）／445',
+      ab: ['致命毀滅 D6+2', '受損 1–6 血：命中 -1', '掃射：你的射擊階段，本模型射擊後，選 1 個被其命中且不能飛行的敵單位，該單位須做戰震檢定', '運輸艙：具運輸關鍵字，可載 12 個戰術無人機模型', '裝備選項：2 連發砲可換成 2 循環離子爆裂槍；2 離子砲可換成 2 迅擊連發砲或 2 迅擊磁軌砲；可裝至多 6 枚追蹤飛彈；運輸艙可換成 2 天矛飛彈架'],
+      r: [R('連發砲 ×2', '18"', 4, 4, 5, 0, 1, '', mul(2)), R('離子砲（標準）×2', '60"', 'D6+3', 4, 7, -1, 2, 'blast', Object.assign(mul(2), { oc: { s: 8, ap: -2, d: '3', kws: ['hazardous'] } })), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2))],
+      m: [M('裝甲艦體', 3, 5, 6, 0, 1, '')] },
+    manta: { n: '蝠鱝', en: 'Manta', cost: { first: 2100 }, t: 'vehicle', mv: '40"', fly: true, hp: 60, dmg: 20, dd: '3D6',
+      st: { M: '40"', T: 14, Sv: '2+', W: 60, Ld: '7+', OC: '—', inv: '5+' },
+      sub: '載具・飛行器・飛行・巨型・運輸・M40" T14 Sv2+／5++ W60 Ld7+ OC-・2100',
+      ab: ['致命毀滅 3D6', '懸停', '受損 1–20 血：命中 -1', '積極部署：你的射擊階段，本模型射擊後選 1 個被命中的敵單位；直到階段結束，本回合從本運輸工具下船的友軍模型攻擊該單位時可重擲造傷', '空境巨像：以計謀指定本模型時，須支付該計謀標示 CP 的三倍', '運輸：200 個鈦帝國步兵或戰術無人機、4 台魔鬼魚／天鰩／錘頭鯊、8 個 W9 以下的戰鬥服模型'],
+      r: [R('重型磁軌砲 ×2', '120"', 1, 4, 26, -5, 12, 'devastating wounds', mul(2)), R('離子砲（標準）×6', '60"', 'D6+3', 4, 7, -1, 2, 'blast', Object.assign(mul(6), { oc: { s: 8, ap: -2, d: '3', kws: ['hazardous'] } })), R('長管連發砲陣 ×2', '24"', 32, 4, 6, -1, 1, '', mul(2)), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2)), R('追蹤飛彈 ×10', '48"', 1, 4, 14, -3, 'D6+1', 'one shot', mul(10))],
+      m: [M('裝甲艦體', 8, 5, 6, 0, 1, '')] },
+    taunar: { n: '塔’烏納至高機甲', en: 'Ta’unar Supremacy Armour', cost: { first: 790, later: 890, after: 1 }, t: 'vehicle', mv: '8"', fly: false, hp: 30, dmg: 10, dd: 'D6+3',
+      st: { M: '8"', T: 13, Sv: '2+', W: 30, Ld: '7+', OC: 10, inv: '5+' },
+      sub: '載具・步行者・巨型・高聳・M8" T13 Sv2+／5++ W30 Ld7+ OC10・790（第 1 隊）／890',
+      ab: ['致命毀滅 D6+3', '超重型步行者', '受損 1–10 血：OC -5，且命中 -1', '協調打擊：本模型為引導單位時，攻擊其標記單位可重擲命中 1', '裝備選項：三軸離子砲可與融合殲滅者互換；3 脈衝軍械驅動器可換成 2 連結飛彈發射器，或 1 重型磁軌砲陣＋1 破片集束砲彈發射器'],
+      r: [R('連發砲 ×4', '18"', 4, 4, 5, 0, 1, '', mul(4)), R('融合殲滅者', '24"', 5, 4, 10, -4, 'D6', 'melta 3'), R('脈衝軍械驅動器 ×3', '60"', 8, 4, 5, -1, 3, 'anti-infantry 2+', mul(3)), R('智慧飛彈系統 ×4', '30"', 3, 4, 5, 0, 1, 'indirect fire', mul(4)), R('三軸離子砲（標準）', '36"', 'D6+3', 4, 8, -2, 2, 'blast', { oc: { s: 9, ap: -3, d: '3', kws: ['hazardous'] } })],
+      m: [M('碾壓足', 6, 5, 8, -1, 2, '')] },
+    tidewall_droneport: { n: '潮汐壁壘無人機港', en: 'Tidewall Droneport', cost: { first: 85 }, t: 'vehicle', mv: '4"', fly: true, hp: 10, dd: 'D3',
+      st: { M: '4"', T: 8, Sv: '3+', W: 10, Ld: '7+', OC: 0 },
+      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+ W10 Ld7+ OC0',
+      ab: ['致命毀滅 D3', '射擊平台 11', '無人機港：本工事被選為射擊時，其無人機防衛武器會對每個合格目標分別結算攻擊', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
+      r: [R('無人機防衛者', '20"', 8, 5, 5, 0, 1, 'assault twin-linked')],
+      m: [] },
+    tidewall_gunrig: { n: '潮汐壁壘砲臺', en: 'Tidewall Gunrig', cost: { first: 90 }, t: 'vehicle', mv: '4"', fly: true, hp: 14, dd: 'D3',
+      st: { M: '4"', T: 8, Sv: '3+', W: 14, Ld: '7+', OC: 0 },
+      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+ W14 Ld7+ OC0',
+      ab: ['致命毀滅 D3', '射擊平台 11', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
+      r: [R('至高磁軌砲', '72"', 1, 5, 20, -5, 'D6+6', 'devastating wounds twin-linked')],
+      m: [] },
+    tidewall_shieldline: { n: '潮汐壁壘防線', en: 'Tidewall Shieldline', cost: { first: 85 }, t: 'vehicle', mv: '4"', fly: true, hp: 10, dd: 'D3',
+      st: { M: '4"', T: 8, Sv: '3+', W: 10, Ld: '7+', OC: 0, inv: '5+' },
+      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+／5++ W10 Ld7+ OC0・85；加裝防禦平台為 105（防禦平台 +20）',
+      ab: ['致命毀滅 D3', '射擊平台 20', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '潮汐壁壘防禦平台：若裝備，W 變為 15，運輸容量變為 22', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
+      r: [],
+      m: [] }
+  };
+  if (IS_TAU) Object.assign(UNIT_CATALOG, units);
+  const sizeOpt = (sizes, after) => ({ k: 'size', t: 'radio', label: '👥 單位人數', ch: sizes.map(z => ({ v: z[0], l: z[0] + ' 名', s: z[1] + (z[2] ? '／第 ' + (after + 1) + ' 隊起 ' + z[2] : '') + ' 分' })) });
+  const sizedCfg = (sizes, after, extra) => {
+    const cf = Object.assign({ def: { size: sizes[0][0] }, opts: sizes.length > 1 ? [sizeOpt(sizes, after || 0)] : [],
+      sized: (c, nth) => { const row = sizes.find(z => z[0] === Number(c.size)) || sizes[0]; return (after && nth > after && row[2]) ? row[2] : row[1]; },
+      cnt: c => Number(c.size) || sizes[0][0],
+      label: sizes.map(z => z[0] + '人 ' + z[1] + (z[2] ? '/' + z[2] : '')).join('・') }, extra || {});
+    return cf;
+  };
+  CAT_CFG.kroot_carnivores = sizedCfg([[10, 65], [20, 130]], 0, {
+    r: c => [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1'), R('克魯特手槍（長羽）', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 1 })],
+    m: () => [M('近戰武器', 2, 3, 4, 0, 1, '')],
+    ab: () => units.kroot_carnivores.ab
+  });
+  CAT_CFG.kroot_hounds = sizedCfg([[5, 45], [10, 65]], 0, {
+    r: () => [], m: () => [M('撕裂尖牙', 3, 3, 3, 0, 1, '')], ab: () => units.kroot_hounds.ab
+  });
+  CAT_CFG.krootox_riders = sizedCfg([[1, 45], [2, 60], [3, 90]], 0, {
+    r: () => [R('連發砲', '36"', 2, 4, 7, -1, 2, 'rapid fire 2')],
+    m: () => [M('近戰武器', 2, 3, 4, 0, 1, ''), M('克魯特獸拳', 4, 3, 6, -1, 2, 'extra attacks')],
+    ab: () => units.krootox_riders.ab
+  });
+  CAT_CFG.krootox_rampagers = sizedCfg([[3, 85, 95], [6, 170, 180]], 2, {
+    r: () => [R('克魯特手槍與狩獵標槍', '12"', 2, 4, 4, 0, 1, 'assault pistol')],
+    m: () => [M('狩獵刃', 3, 3, 4, -1, 1, 'lance'), M('狂暴者拳', 4, 3, 6, -1, 2, 'extra attacks sustained hits 1')],
+    ab: () => units.krootox_rampagers.ab
+  });
+  CAT_CFG.kroot_farstalkers = sizedCfg([[12, 75, 85]], 2, {
+    r: () => units.kroot_farstalkers.r, m: () => units.kroot_farstalkers.m, ab: () => units.kroot_farstalkers.ab
+  });
+})();
+
 let state = loadState();
 
 function syncUnitsWithLoadout(resetModelsForUnitId) {
@@ -5793,9 +5932,18 @@ function resetLoadoutToDefault() {
   showToast(IS_TAU ? '已恢復預設反歐克配裝' : '已恢復預設軍表');
 }
 
+
+function v1222EnhLabel(name) {
+  return esc(name == null ? '' : name).replace(/（(\d+)\s*分）/g, '<span class="v1222-pts">（$1 分）</span>');
+}
 function setWarlord(id) {
   state.loadout.warlord = id;
   saveState(); render(); renderBuilderModal();
+  // v12.22：第 1 戰鬥輪改選具「戰略指揮官」的戰帥時補上 +1CP（grantRound1 以 scR1 保證每場只加一次）
+  if (window.V1219 && typeof V1219.grantRound1 === 'function' && V1219.grantRound1()) {
+    try { render(); } catch (_) {}
+    try { showToast('⚔ 戰略指揮官：第 1 戰鬥輪 +1 CP'); } catch (_) {}
+  }
 }
 
 function updateLoadoutField(unitKey, field, val, resetHpUnitId) {
@@ -5923,7 +6071,7 @@ function renderBuilderModal() {
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <button class="seg-btn ${lo.warlord==='starscythe'?'active-amber':''}" onclick="setWarlord('starscythe')">${lo.warlord==='starscythe'?'✓ 目前為戰帥':'設為戰帥'}</button>
         </div>
-        <button class="btn-chip purple" onclick="closeModal('builder-modal'); openRosterModal()">📂 到「軍表／分遣隊」選擇強化（目前：${lo.starscythe.cmdEnh==='none'?'無':(ENHANCEMENTS.find(e=>e.id===lo.starscythe.cmdEnh)||{}).name}）</button>
+        <button class="btn-chip purple" onclick="closeModal('builder-modal'); openRosterModal()">📂 到「軍表／分遣隊」選擇強化（目前：${v1222EnhLabel(lo.starscythe.cmdEnh==='none'?'無':(ENHANCEMENTS.find(e=>e.id===lo.starscythe.cmdEnh)||{}).name)}）</button>
       </div>
 
       <div class="cfg-group">
@@ -6017,7 +6165,7 @@ function renderBuilderModal() {
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <button class="seg-btn ${lo.warlord==='breachers'?'active-amber':''}" onclick="setWarlord('breachers')">${lo.warlord==='breachers'?'✓ 目前為戰帥':'設為戰帥'}</button>
         </div>
-        <button class="btn-chip purple" onclick="closeModal('builder-modal'); openRosterModal()">📂 到「軍表／分遣隊」選擇強化（目前：${lo.breachers.fbEnh==='none'?'無':(ENHANCEMENTS.find(e=>e.id===lo.breachers.fbEnh)||{}).name}）</button>
+        <button class="btn-chip purple" onclick="closeModal('builder-modal'); openRosterModal()">📂 到「軍表／分遣隊」選擇強化（目前：${v1222EnhLabel(lo.breachers.fbEnh==='none'?'無':(ENHANCEMENTS.find(e=>e.id===lo.breachers.fbEnh)||{}).name)}）</button>
       </div>
       <div class="cfg-group">
         <div class="cfg-title"><span>🛸 火刃首領無人機（2 槽）</span></div>
@@ -9113,124 +9261,7 @@ const BV128_TAU = {
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
 
-// v12.20：補上官方 MFM v1.7 鈦帝國 16 個單位（資料：Wahapedia 11 版資料表 2026-12-27 取得；點數：build1214/points_compare.json 官方 v1.7）
 (() => {
-  const kw = suf => packKw(String(suf || '').toLowerCase());
-  const R = (zh, rng, a, bs, s, ap, d, suf, ex) => { const p = kw(suf); return [zh, rng, a, bs, s, ap, d, p.k, Object.assign({}, p.ex, ex || {})]; };
-  const M = (zh, a, ws, s, ap, d, suf, ex) => { const p = kw(suf); return [zh, a, ws, s, ap, d, p.k, Object.assign({}, p.ex, ex || {})]; };
-  const mul = n => ({ mul: n });
-  const units = {
-    kroot_carnivores: { n: '克魯特食肉者', en: 'Kroot Carnivores', cost: { first: 65 }, t: 'infantry', mv: '7"', fly: false, cnt: 10,
-      sub: '步兵・克魯特・斥候 7"／潛行・M7" T3 Sv6+ W1 Ld7+ OC2・10 或 20 名',
-      ab: ['斥候 7"', '潛行', '原野技能：你的指揮階段結束時，若本單位在你控制的目標標記範圍內，該標記維持由你控制，直到對手在某階段結束時的控制等級高於你', '20 名時可附屬至多 2 名領袖（不可重複）', '裝備選項：長羽的克魯特步槍可換成克魯特卡賓槍；每 10 名可有 1 名把步槍換成纏結炸彈發射器'],
-      r: [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1'), R('克魯特手槍（長羽）', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 1 })],
-      m: [M('近戰武器', 2, 3, 4, 0, 1, '')] },
-    kroot_farstalkers: { n: '克魯特遠行獵手', en: 'Kroot Farstalkers', cost: { first: 75, later: 85, after: 2 }, t: 'infantry', mv: '7"', fly: false, cnt: 12,
-      sub: '步兵・克魯特・滲透／潛行・M7" T3 Sv6+ W1 Ld7+ OC1・12 名（殺戮掮客＋9 遠行獵手＋2 克魯特獵犬）・75（前 2 隊）／85',
-      ab: ['滲透', '潛行', '賞金獵人：戰鬥開始時選對手 1 個單位；本單位模型攻擊該單位時，該攻擊獲【致命打擊】與【精準】', '佩奇拉：持有者單位的遠程武器獲【無視掩體】（需裝備佩奇拉）', '裝備選項：殺戮掮客的遠行獵手火器可換成鈦科技步槍；1 名遠行獵手可換成德沃吉特剝皮器或隆達西部族弩'],
-      r: [R('遠行獵手火器', '24"', 1, 4, 4, 0, 1, 'rapid fire 1', { qty: 10 }), R('克魯特手槍', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 10 })],
-      m: [M('儀式刃（殺戮掮客）', 3, 3, 5, 0, 1, '', { qty: 1 }), M('近戰武器', 2, 3, 4, 0, 1, '', { qty: 9 }), M('撕裂尖牙（克魯特獵犬）', 3, 3, 3, 0, 1, '', { qty: 2 })] },
-    kroot_flesh_shaper: { n: '克魯特血肉塑形師', en: 'Kroot Flesh Shaper', cost: { first: 45 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
-      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
-      ab: ['滲透', '領袖', '斥候 7"', '潛行', '儀式屠戮：帶領單位時，該單位模型的近戰武器獲【持續命中 1】', '饗宴儀式：帶領單位時，該單位模型獲忽略痛苦 6+；若該單位在肉搏階段摧毀 1 個以上敵單位，改為忽略痛苦 5+ 直到戰鬥結束'],
-      r: [R('克魯特散射槍', '12"', 2, 4, 4, 0, 1, 'assault')],
-      m: [M('雙儀式刃', 4, 2, 5, -1, 1, 'twin-linked')] },
-    kroot_trail_shaper: { n: '克魯特追蹤塑形師', en: 'Kroot Trail Shaper', cost: { first: 50 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
-      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
-      ab: ['滲透', '領袖', '斥候 7"', '潛行', '尋跡：對手移動階段，若敵單位在本單位 8" 內結束移動且本單位未交戰，本單位可做至多 D6" 的一般移動', '克魯特伏擊：雙方部署完成後，可重新部署本模型的單位與另 1 個友軍克魯特單位，並可將其放入戰略預備隊'],
-      r: [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1')],
-      m: [M('塑形師之刃', 4, 2, 5, 0, 1, '')] },
-    kroot_war_shaper: { n: '克魯特戰爭塑形師', en: 'Kroot War Shaper', cost: { first: 60 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
-      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
-      ab: ['滲透', '領袖', '斥候 7"', '潛行', '戰術領袖（每戰鬥輪全軍 1 次）：以核心計謀指定本單位時，該次 -1CP', '榮譽之根：每場 1 次，任何階段開始時，可選 12" 內 1 個處於戰震的友軍克魯特單位，使其不再戰震', '裝備選項：鏢弓與三刃可換成刃杖與獵物鉤'],
-      r: [R('鏢弓與三刃', '24"', 'D3+1', 4, 4, 0, 2, 'anti-infantry 3+ assault heavy'), R('克魯特手槍', '12"', 1, 4, 4, 0, 1, 'pistol')],
-      m: [M('塑形師之刃', 4, 2, 5, 0, 1, '')] },
-    kroot_hounds: { n: '克魯特獵犬', en: 'Kroot Hounds', cost: { first: 45 }, t: 'beast', mv: '12"', fly: false, cnt: 5,
-      sub: '野獸・克魯特・斥候 7"／潛行・M12" T3 Sv6+ W1 Ld8+ OC0・5 或 10 隻',
-      ab: ['斥候 7"', '潛行', '躍撲：你的指揮階段開始時，若本單位在 1 個以上友軍克魯特步兵單位 6" 內，直到回合結束，本單位衝刺後仍可宣告衝鋒', '狩獵獵犬：本單位在 1 個以上友軍克魯特角色模型 12" 內時，OC 為 1'],
-      r: [],
-      m: [M('撕裂尖牙', 3, 3, 3, 0, 1, '')] },
-    kroot_lone_spear: { n: '克魯特孤矛', en: 'Kroot Lone-Spear', cost: { first: 80 }, t: 'mounted', mv: '12"', fly: false, char: true, hp: 6,
-      sub: '騎乘・角色・克魯特・孤狼・M12" T5 Sv5+ W6 Ld7+ OC2',
-      ab: ['孤狼', '斥候 7"', '潛行', '先進偵察：本模型遠程攻擊命中敵單位後，直到回合結束，你軍隊中其他克魯特模型攻擊該單位時可重擲命中', '射後撤離：你的射擊階段，本模型射擊後若未交戰，可做至多 6" 一般移動，且直到回合結束不能宣告衝鋒', '裝備選項：克魯特長槍可換成爆裂標槍＋狩獵標槍'],
-      r: [R('克魯特長槍', '36"', 1, 3, 6, -2, 3, 'heavy precision')],
-      m: [M('近戰武器', 3, 3, 5, 0, 1, ''), M('卡拉曼德拉之噬', 4, 4, 5, -1, 1, 'extra attacks')] },
-    krootox_rampagers: { n: '狂暴克魯特獸', en: 'Krootox Rampagers', cost: { first: 85, later: 95, after: 2 }, t: 'mounted', mv: '7"', fly: false, cnt: 3,
-      sub: '騎乘・克魯特・斥候 7"・M7" T6 Sv5+ W5 Ld7+ OC2・3 或 6 名',
-      ab: ['斥候 7"', '克魯特破陣者：本單位結束衝鋒移動時，選 1 個交戰中的敵單位，本單位每名與該敵單位交戰的模型擲 D6，每個 4+ 造成 D3 致命傷；若因此摧毀敵模型，該敵單位須做戰震檢定'],
-      r: [R('克魯特手槍與狩獵標槍', '12"', 2, 4, 4, 0, 1, 'assault pistol')],
-      m: [M('狩獵刃', 3, 3, 4, -1, 1, 'lance'), M('狂暴者拳', 4, 3, 6, -1, 2, 'extra attacks sustained hits 1')] },
-    krootox_riders: { n: '克魯特獸騎手', en: 'Krootox Riders', cost: { first: 45 }, t: 'mounted', mv: '7"', fly: false, cnt: 1,
-      sub: '騎乘・克魯特・斥候 7"・M7" T6 Sv5+ W5 Ld7+ OC2・1、2 或 3 名',
-      ab: ['斥候 7"', '克魯特群伴：每回合 1 次，對手射擊階段，6" 內友軍克魯特步兵單位被選為攻擊目標時，本單位可在該敵方單位完成攻擊後，如同你的射擊階段般射擊，但只能以該敵方單位為目標', '裝備選項：任何數量的模型可把連發砲換成纏結砲'],
-      r: [R('連發砲', '36"', 2, 4, 7, -1, 2, 'rapid fire 2')],
-      m: [M('近戰武器', 2, 3, 4, 0, 1, ''), M('克魯特獸拳', 4, 3, 6, -1, 2, 'extra attacks')] },
-    ax_tiger_shark: { n: 'AX-1-0 虎鯊', en: 'AX-1-0 Tiger Shark', cost: { first: 315, later: 375, after: 1 }, t: 'vehicle', mv: '-', fly: true, hp: 18, dmg: 6, dd: 'D6+2',
-      sub: '載具・飛行器・飛行・M- T11 Sv3+／5++ W18 Ld7+ OC-・315（第 1 隊）／375',
-      ab: ['致命毀滅 D6+2', '受損 1–6 血：命中 -1', '泰坦獵手：雙聯重型磁軌砲與追蹤飛彈攻擊半射程內的巨型單位時獲【反巨型 3+】', '裝備選項：可裝至多 6 枚追蹤飛彈；2 連發砲可換成 2 循環離子爆裂槍'],
-      r: [R('連發砲 ×2', '18"', 4, 4, 5, 0, 1, '', mul(2)), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2)), R('雙聯重型磁軌砲', '120"', 1, 4, 26, -5, 12, 'devastating wounds twin-linked')],
-      m: [M('裝甲艦體', 3, 5, 6, 0, 1, '')] },
-    tiger_shark: { n: '虎鯊戰鬥轟炸機', en: 'Tiger Shark', cost: { first: 395, later: 445, after: 1 }, t: 'vehicle', mv: '-', fly: true, hp: 18, dmg: 6, dd: 'D6+2',
-      sub: '載具・飛行器・飛行・運輸・M- T11 Sv3+／5++ W18 Ld7+ OC-・395（第 1 隊）／445',
-      ab: ['致命毀滅 D6+2', '受損 1–6 血：命中 -1', '掃射：你的射擊階段，本模型射擊後，選 1 個被其命中且不能飛行的敵單位，該單位須做戰震檢定', '運輸艙：具運輸關鍵字，可載 12 個戰術無人機模型', '裝備選項：2 連發砲可換成 2 循環離子爆裂槍；2 離子砲可換成 2 迅擊連發砲或 2 迅擊磁軌砲；可裝至多 6 枚追蹤飛彈；運輸艙可換成 2 天矛飛彈架'],
-      r: [R('連發砲 ×2', '18"', 4, 4, 5, 0, 1, '', mul(2)), R('離子砲（標準）×2', '60"', 'D6+3', 4, 7, -1, 2, 'blast', Object.assign(mul(2), { oc: { s: 8, ap: -2, d: '3', kws: ['hazardous'] } })), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2))],
-      m: [M('裝甲艦體', 3, 5, 6, 0, 1, '')] },
-    manta: { n: '蝠鱝', en: 'Manta', cost: { first: 2100 }, t: 'vehicle', mv: '40"', fly: true, hp: 60, dmg: 20, dd: '3D6',
-      sub: '載具・飛行器・飛行・巨型・運輸・M40" T14 Sv2+／5++ W60 Ld7+ OC-・2100',
-      ab: ['致命毀滅 3D6', '懸停', '受損 1–20 血：命中 -1', '積極部署：你的射擊階段，本模型射擊後選 1 個被命中的敵單位；直到階段結束，本回合從本運輸工具下船的友軍模型攻擊該單位時可重擲造傷', '空境巨像：以計謀指定本模型時，須支付該計謀標示 CP 的三倍', '運輸：200 個鈦帝國步兵或戰術無人機、4 台魔鬼魚／天鰩／錘頭鯊、8 個 W9 以下的戰鬥服模型'],
-      r: [R('重型磁軌砲 ×2', '120"', 1, 4, 26, -5, 12, 'devastating wounds', mul(2)), R('離子砲（標準）×6', '60"', 'D6+3', 4, 7, -1, 2, 'blast', Object.assign(mul(6), { oc: { s: 8, ap: -2, d: '3', kws: ['hazardous'] } })), R('長管連發砲陣 ×2', '24"', 32, 4, 6, -1, 1, '', mul(2)), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2)), R('追蹤飛彈 ×10', '48"', 1, 4, 14, -3, 'D6+1', 'one shot', mul(10))],
-      m: [M('裝甲艦體', 8, 5, 6, 0, 1, '')] },
-    taunar: { n: '塔’烏納至高機甲', en: 'Ta’unar Supremacy Armour', cost: { first: 790, later: 890, after: 1 }, t: 'vehicle', mv: '8"', fly: false, hp: 30, dmg: 10, dd: 'D6+3',
-      sub: '載具・步行者・巨型・高聳・M8" T13 Sv2+／5++ W30 Ld7+ OC10・790（第 1 隊）／890',
-      ab: ['致命毀滅 D6+3', '超重型步行者', '受損 1–10 血：OC -5，且命中 -1', '協調打擊：本模型為引導單位時，攻擊其標記單位可重擲命中 1', '裝備選項：三軸離子砲可與融合殲滅者互換；3 脈衝軍械驅動器可換成 2 連結飛彈發射器，或 1 重型磁軌砲陣＋1 破片集束砲彈發射器'],
-      r: [R('連發砲 ×4', '18"', 4, 4, 5, 0, 1, '', mul(4)), R('融合殲滅者', '24"', 5, 4, 10, -4, 'D6', 'melta 3'), R('脈衝軍械驅動器 ×3', '60"', 8, 4, 5, -1, 3, 'anti-infantry 2+', mul(3)), R('智慧飛彈系統 ×4', '30"', 3, 4, 5, 0, 1, 'indirect fire', mul(4)), R('三軸離子砲（標準）', '36"', 'D6+3', 4, 8, -2, 2, 'blast', { oc: { s: 9, ap: -3, d: '3', kws: ['hazardous'] } })],
-      m: [M('碾壓足', 6, 5, 8, -1, 2, '')] },
-    tidewall_droneport: { n: '潮汐壁壘無人機港', en: 'Tidewall Droneport', cost: { first: 85 }, t: 'vehicle', mv: '4"', fly: true, hp: 10, dd: 'D3',
-      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+ W10 Ld7+ OC0',
-      ab: ['致命毀滅 D3', '射擊平台 11', '無人機港：本工事被選為射擊時，其無人機防衛武器會對每個合格目標分別結算攻擊', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
-      r: [R('無人機防衛者', '20"', 8, 5, 5, 0, 1, 'assault twin-linked')],
-      m: [] },
-    tidewall_gunrig: { n: '潮汐壁壘砲臺', en: 'Tidewall Gunrig', cost: { first: 90 }, t: 'vehicle', mv: '4"', fly: true, hp: 14, dd: 'D3',
-      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+ W14 Ld7+ OC0',
-      ab: ['致命毀滅 D3', '射擊平台 11', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
-      r: [R('至高磁軌砲', '72"', 1, 5, 20, -5, 'D6+6', 'devastating wounds twin-linked')],
-      m: [] },
-    tidewall_shieldline: { n: '潮汐壁壘防線', en: 'Tidewall Shieldline', cost: { first: 85 }, t: 'vehicle', mv: '4"', fly: true, hp: 10, dd: 'D3',
-      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+／5++ W10 Ld7+ OC0・85；加裝防禦平台為 105（防禦平台 +20）',
-      ab: ['致命毀滅 D3', '射擊平台 20', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '潮汐壁壘防禦平台：若裝備，W 變為 15，運輸容量變為 22', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
-      r: [],
-      m: [] }
-  };
-  if (IS_TAU) Object.assign(UNIT_CATALOG, units);
-  const sizeOpt = (sizes, after) => ({ k: 'size', t: 'radio', label: '👥 單位人數', ch: sizes.map(z => ({ v: z[0], l: z[0] + ' 名', s: z[1] + (z[2] ? '／第 ' + (after + 1) + ' 隊起 ' + z[2] : '') + ' 分' })) });
-  const sizedCfg = (sizes, after, extra) => {
-    const cf = Object.assign({ def: { size: sizes[0][0] }, opts: sizes.length > 1 ? [sizeOpt(sizes, after || 0)] : [],
-      sized: (c, nth) => { const row = sizes.find(z => z[0] === Number(c.size)) || sizes[0]; return (after && nth > after && row[2]) ? row[2] : row[1]; },
-      cnt: c => Number(c.size) || sizes[0][0],
-      label: sizes.map(z => z[0] + '人 ' + z[1] + (z[2] ? '/' + z[2] : '')).join('・') }, extra || {});
-    return cf;
-  };
-  CAT_CFG.kroot_carnivores = sizedCfg([[10, 65], [20, 130]], 0, {
-    r: c => [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1'), R('克魯特手槍（長羽）', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 1 })],
-    m: () => [M('近戰武器', 2, 3, 4, 0, 1, '')],
-    ab: () => units.kroot_carnivores.ab
-  });
-  CAT_CFG.kroot_hounds = sizedCfg([[5, 45], [10, 65]], 0, {
-    r: () => [], m: () => [M('撕裂尖牙', 3, 3, 3, 0, 1, '')], ab: () => units.kroot_hounds.ab
-  });
-  CAT_CFG.krootox_riders = sizedCfg([[1, 45], [2, 60], [3, 90]], 0, {
-    r: () => [R('連發砲', '36"', 2, 4, 7, -1, 2, 'rapid fire 2')],
-    m: () => [M('近戰武器', 2, 3, 4, 0, 1, ''), M('克魯特獸拳', 4, 3, 6, -1, 2, 'extra attacks')],
-    ab: () => units.krootox_riders.ab
-  });
-  CAT_CFG.krootox_rampagers = sizedCfg([[3, 85, 95], [6, 170, 180]], 2, {
-    r: () => [R('克魯特手槍與狩獵標槍', '12"', 2, 4, 4, 0, 1, 'assault pistol')],
-    m: () => [M('狩獵刃', 3, 3, 4, -1, 1, 'lance'), M('狂暴者拳', 4, 3, 6, -1, 2, 'extra attacks sustained hits 1')],
-    ab: () => units.krootox_rampagers.ab
-  });
-  CAT_CFG.kroot_farstalkers = sizedCfg([[12, 75, 85]], 2, {
-    r: () => units.kroot_farstalkers.r, m: () => units.kroot_farstalkers.m, ab: () => units.kroot_farstalkers.ab
-  });
 
   ATT_LEADERS.tau.kroot_flesh_shaper = { r: 'leader', to: ['kroot_carnivores', 'kroot_farstalkers'] };
   ATT_LEADERS.tau.kroot_trail_shaper = { r: 'leader', to: ['kroot_carnivores', 'kroot_farstalkers'] };
@@ -10303,6 +10334,7 @@ function v1214SetSize(k, n) {
   V.run = run; V.linkBrackets = linkBrackets;
   V.linkRoot = function (root) { try { linkifyAll(root); } catch (e) { console.warn('v12.15 linkRoot', e); } };
   V.warm = function () { try { buildIdx(); buildPlain(); } catch (e) {} };
+  V.rebuildIndex = function () { IDX = null; PLAIN = null; PRX = null; V.warm(); };
 })();
 
 
@@ -11066,6 +11098,8 @@ function v1214SetSize(k, n) {
     };
   }
   if (typeof BV !== 'undefined') BV._cat = null;
+  // v12.22：v12.20 詞條在索引建立之後才註冊，這裡重建索引，讓工事、克魯特群伴、死亡之首、客製爆破 X 等可以連結
+  try { if (window.V1215 && typeof V1215.rebuildIndex === 'function') V1215.rebuildIndex(); } catch (e) { console.warn('v12.22 glossary', e); }
 })();
 
 // v12.20：「裝備選項」從能力列開啟時，彈窗內容改為該列自己的選項，讓 v12.15 去重後與其他行內能力一致（只剩「不再重複」提示）
@@ -11109,6 +11143,8 @@ function v1214SetSize(k, n) {
   } catch (_) {}
 })();
 
+
+window.V1222 = { version: 'v12.22' };
 </script>
 
 <script>

@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.20・更新 2026-12-27<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.21・更新 2026-12-27<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.20・更新 2026-12-27<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.21・更新 2026-12-27<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -9647,7 +9647,7 @@ const CORE_URL_V1214 = 'https://40k-rules.warhammer-community.com/zh/core-rules#
   }
 
   // 可點擊元素、標題不處理（避免連結套連結）
-  const BLOCK = 'a,button,[onclick],b,h1,h2,h3,h4,h5,.bv-h3,.bv-cp,.bv-dp,.bv-acc-h,.bv-item .m';
+  const BLOCK = 'a,button,[onclick],b,h1,h2,h3,h4,h5,.bv-h3,.bv-cp,.bv-dp,.bv-acc-h,.bv-item .m,.bv-kl';
   function linkifyRoot(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -9662,7 +9662,7 @@ const CORE_URL_V1214 = 'https://40k-rules.warhammer-community.com/zh/core-rules#
     nodes.forEach(tn => {
       const html = linkText(tn.nodeValue);
       if (!html.includes('bv-kl')) return;
-      const span = document.createElement('span');
+      const span = tn.ownerDocument.createElement('span');
       span.innerHTML = html;
       tn.replaceWith(...span.childNodes);
     });
@@ -9674,6 +9674,7 @@ const CORE_URL_V1214 = 'https://40k-rules.warhammer-community.com/zh/core-rules#
   }
   const _render = BV.render.bind(BV);
   BV.render = function () { const r = _render(); try { linkifyTab(); } catch (e) { console.error(e); } return r; };
+  window.V1212 = { linkifyRoot, linkifyTab, applies(el) { try { const main = document.getElementById('bv-main'); return !!main && (el === main || main.contains(el)) && (BV.tab === 'dets' || BV.tab === 'strats' || BV.tab === 'rules'); } catch (e) { return false; } } };
 
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button.bv-kl');
@@ -10073,14 +10074,15 @@ function v1214SetSize(k, n) {
     }
     if (!changed) return false;
     out.push(escH(t.slice(last)));
-    const span = document.createElement('span'); span.innerHTML = out.join('');
+    const span = tn.ownerDocument.createElement('span'); span.innerHTML = out.join('');
     tn.replaceWith(...span.childNodes);
     return true;
   }
   const inBrowseLinkedTab = () => { try { return BV.mounted && BV.mode() === 'browse' && ['dets', 'strats', 'rules'].includes(BV.tab) && !document.getElementById('bv-sheet').classList.contains('open'); } catch (e) { return false; } };
-  function linkifyAll() {
+  function linkifyAll(root) {
+    root = root || document.body;
     const plainToo = true;
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         const pe = n.parentElement; if (!pe) return NodeFilter.FILTER_REJECT;
@@ -10096,7 +10098,7 @@ function v1214SetSize(k, n) {
       const b = linkBrackets(t);
       let rest = [tn];
       if (b.changed) {
-        const span = document.createElement('span'); span.innerHTML = b.html;
+        const span = tn.ownerDocument.createElement('span'); span.innerHTML = b.html;
         const kids = [...span.childNodes];
         tn.replaceWith(...kids);
         rest = kids.filter(n => n.nodeType === 3);
@@ -10106,8 +10108,8 @@ function v1214SetSize(k, n) {
       if (skipPlain) return;
       rest.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim() && !n.parentElement.closest('.bv-kl')) linkPlainNode(n); });
     });
-    fixAbilities();
-    fixNotes();
+    fixAbilities(root === document.body ? document : root);
+    fixNotes(root === document.body ? document : root);
   }
 
   // ---------- ② 能力名稱 → 詞條 ----------
@@ -10122,32 +10124,36 @@ function v1214SetSize(k, n) {
     return null;
   }
   V.abilityKey = abilityKey;
-  function fixAbilities() {
+  function fixAbilities(root) {
+    root = root || document;
+    const q = sel => [...(root.matches && root.matches(sel) ? [root] : []), ...root.querySelectorAll(sel)];
     // 資料卡詳細頁：未連結的能力名稱
-    document.querySelectorAll('.bv-ab').forEach(row => {
+    q('.bv-ab').forEach(row => {
       const h = row.querySelector('span.k'); if (!h) return;
       const k = abilityKey(h.textContent); if (!k) return;
-      const b = document.createElement('button');
+      const b = row.ownerDocument.createElement('button');
       b.type = 'button'; b.className = 'bv-kw'; b.style.cssText = 'font-size:13px;font-weight:800';
       b.setAttribute('onclick', `openGlossary('${k}')`); b.textContent = h.textContent;
       h.replaceWith(b);
     });
     // 戰鬥模式能力按鈕（保險：若有未連結者）
-    document.querySelectorAll('span.ability-btn').forEach(sp => {
+    q('span.ability-btn').forEach(sp => {
       const k = abilityKey(sp.textContent); if (!k) return;
-      const b = document.createElement('button');
+      const b = sp.ownerDocument.createElement('button');
       b.className = 'ability-btn'; b.setAttribute('onclick', `openGlossary('${k}')`); b.innerHTML = sp.innerHTML;
       sp.replaceWith(b);
     });
   }
-  function fixNotes() {
+  function fixNotes(root) {
+    root = root || document;
+    const q = sel => [...(root.matches && root.matches(sel) ? [root] : []), ...root.querySelectorAll(sel)];
     // 武器附註晶片（劈砍 X：…／反制 X+）：改為可點
-    document.querySelectorAll('span.kw-btn').forEach(sp => {
+    q('span.kw-btn').forEach(sp => {
       const t = sp.textContent.trim();
       let k = null;
       if (/^劈砍/.test(t)) k = 'cleave'; else if (/^反制/.test(t)) k = GLOSSARY.anti_infantry ? 'anti_infantry' : null; else if (/^爆破：/.test(t)) k = 'blast'; else if (/^持續命中/.test(t)) k = 'sustained_hits';
       if (!k || !GLOSSARY[k]) return;
-      const b = document.createElement('button');
+      const b = sp.ownerDocument.createElement('button');
       b.className = 'kw-btn'; b.setAttribute('onclick', `event.stopPropagation(); openGlossary('${k}')`); b.textContent = sp.textContent;
       sp.replaceWith(b);
     });
@@ -10283,6 +10289,7 @@ function v1214SetSize(k, n) {
   let running = false;
   function run() {
     if (running) return; running = true;
+    if (window.V1221) V1221.liveScans++;
     try { linkifyAll(); } catch (e) { console.warn('v12.15 linkify', e); }
     running = false;
   }
@@ -10294,6 +10301,8 @@ function v1214SetSize(k, n) {
   document.head.appendChild(css);
   // v12.18：不再用 MutationObserver 監看整個畫面；改由 V1218 在各繪製函式完成後同步執行 run()
   V.run = run; V.linkBrackets = linkBrackets;
+  V.linkRoot = function (root) { try { linkifyAll(root); } catch (e) { console.warn('v12.15 linkRoot', e); } };
+  V.warm = function () { try { buildIdx(); buildPlain(); } catch (e) {} };
 })();
 
 
@@ -10349,8 +10358,10 @@ function v1214SetSize(k, n) {
   }
   V.split = split;
   const keyOf = el => { const m = /openGlossary\('([^']+)'\)/.exec(el.getAttribute('onclick') || ''); return m ? m[1] : (el.dataset && el.dataset.g) || null; };
-  function fmtSheet() {
-    document.querySelectorAll('#bv-sheet-body .bv-ab, .bv-ab').forEach(row => {
+  function fmtSheet(root) {
+    root = root || document;
+    const q = sel => [...(root.matches && root.matches(sel) ? [root] : []), ...root.querySelectorAll(sel)];
+    q('#bv-sheet-body .bv-ab, .bv-ab').forEach(row => {
       if (row.dataset.v1216) return;
       const head = row.querySelector('button, span.k, .v1215-kl');
       const label = row.textContent.trim();
@@ -10363,8 +10374,10 @@ function v1214SetSize(k, n) {
       row.innerHTML = nameHtml + (eff ? `：<span class="v1216-eff">${esc(eff)}</span>` : '：<span class="v1216-eff">待確認</span>');
     });
   }
-  function fmtBattle() {
-    document.querySelectorAll('.ability-btn').forEach(b => {
+  function fmtBattle(root) {
+    root = root || document;
+    const q = sel => [...(root.matches && root.matches(sel) ? [root] : []), ...root.querySelectorAll(sel)];
+    q('.ability-btn').forEach(b => {
       if (b.dataset.v1216) return;
       b.dataset.v1216 = '1';
       const label = b.textContent.trim();
@@ -10375,13 +10388,74 @@ function v1214SetSize(k, n) {
     });
   }
   let running = false;
-  function run() { if (running) return; running = true; try { fmtSheet(); fmtBattle(); } catch (e) { console.warn('v12.16', e); } running = false; }
+  function run() { if (running) return; running = true; if (window.V1221) V1221.liveScans++; try { fmtSheet(); fmtBattle(); } catch (e) { console.warn('v12.16', e); } running = false; }
   // v12.18：不再用 MutationObserver；由 V1218 在 v12.15 連結之後同步執行
   V.run = run;
+  V.fmtRoot = function (root) { try { fmtSheet(root); fmtBattle(root); } catch (e) { console.warn('v12.16 fmtRoot', e); } };
   const css = document.createElement('style'); css.id = 'v1216-css';
   css.textContent = '.bv-ab > button.bv-kw, .bv-ab > .v1215-kl { margin-right: 0 !important; } .ability-btn.v1216-row { display: block; width: 100%; }';
   document.head.appendChild(css);
   run();
+})();
+
+
+// ==========================================
+// v12.21：詞條連結與「名稱：效果」能力列改在 HTML 字串寫入畫面前產生
+// ・攔截 innerHTML／insertAdjacentHTML／textContent 的寫入：把即將寫入的 HTML 放進離線文件（連同目標元素的祖先，保留粗體／略過規則所需的上下文），
+//   依原本順序執行 v12.12（僅瀏覽分遣隊／計謀／規則分頁的 #bv-main）→ v12.15 連結 → v12.16 能力列 → v12.15 連結，再把結果寫入畫面。
+// ・因此畫面一出現就已是最終內容；繪製完成後不再掃描或改寫整個 live DOM。
+// ・詞條索引在 v12.18 模組第一次執行時建立，與 v12.20 相同，之後新增的詞條不會改變既有連結結果。
+// ==========================================
+(() => {
+  const P = window.V1221 = { version: 'v12.21', prepared: 0, errs: [], liveScans: 0 };
+  let busy = false;
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  const nativeSet = desc.set, nativeGet = desc.get;
+  const iah = Element.prototype.insertAdjacentHTML;
+  function runPasses(clone, target) {
+    try { if (window.V1212 && V1212.applies(target)) V1212.linkifyRoot(clone); } catch (e) { P.errs.push('1212 ' + e); }
+    V1215.linkRoot(clone);
+    V1216.fmtRoot(clone);
+    V1215.linkRoot(clone);
+  }
+  function decorate(target, html) {
+    if (busy || typeof html !== 'string' || !html) return html;
+    if (!window.V1215 || !V1215.linkRoot || !window.V1216 || !V1216.fmtRoot) return html;
+    if (!target || target.nodeType !== 1) return html;
+    // 尚未掛到畫面上的離線節點不處理（例如程式或測試用 createElement 解析 HTML 字串）；它們之後若以 innerHTML 寫入畫面，會在那時處理
+    if (!target.isConnected) return html;
+    busy = true;
+    try {
+      const doc = document.implementation.createHTMLDocument('');
+      const chain = [];
+      for (let n = target; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentElement) chain.unshift(n);
+      let parent = doc.body;
+      chain.forEach(node => { const c = doc.createElement(node.tagName); for (const a of node.attributes) c.setAttribute(a.name, a.value); parent.appendChild(c); parent = c; });
+      const clone = parent;
+      nativeSet.call(clone, html);
+      runPasses(clone, target);
+      P.prepared++;
+      return nativeGet.call(clone);
+    } catch (e) { P.errs.push(String(e && e.stack || e)); return html; }
+    finally { busy = false; }
+  }
+  P.prepareHtml = decorate;
+  P.linkGlossaryHtml = decorate;
+  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: desc.enumerable, get: desc.get, set(v) { nativeSet.call(this, decorate(this, v)); } });
+  const td = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  Object.defineProperty(Node.prototype, 'textContent', { configurable: true, enumerable: td.enumerable, get: td.get, set(v) {
+    if (!busy && this.nodeType === 1 && typeof v === 'string' && v.trim() && !/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(this.tagName)) {
+      const esc = v.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const out = decorate(this, esc);
+      if (out !== esc) { nativeSet.call(this, out); return; }
+    }
+    td.set.call(this, v);
+  } });
+  Element.prototype.insertAdjacentHTML = function (pos, html) {
+    const where = String(pos).toLowerCase();
+    const ctx = (where === 'beforebegin' || where === 'afterend') ? this.parentElement : this;
+    return iah.call(this, pos, ctx ? decorate(ctx, html) : html);
+  };
 })();
 
 // ==========================================
@@ -10392,16 +10466,8 @@ function v1214SetSize(k, n) {
 (() => {
   const D = window.V1218 = { version: 'v12.18', passes: 0, wrapped: [] };
   let busy = false;
-  D.decorate = function () {
-    if (busy) return;
-    busy = true;
-    try { if (window.V1215 && V1215.run) V1215.run(); } catch (e) { console.warn('v12.18 v1215', e); }
-    try { if (window.V1216 && V1216.run) V1216.run(); } catch (e) { console.warn('v12.18 v1216', e); }
-    // v12.16 會重寫能力列內容；再跑一次 v12.15，讓新寫入的效果文字也加上詞條連結（與舊版觀察器的先後結果一致）
-    try { if (window.V1215 && V1215.run) V1215.run(); } catch (e) { console.warn('v12.18 v1215', e); }
-    busy = false;
-    D.passes++;
-  };
+  let warmed = false;
+  D.decorate = function () { if (busy) return; busy = true; if (!warmed) { warmed = true; try { V1215.warm(); } catch (e) {} } busy = false; D.passes++; };
   // 巢狀呼叫（例如 render() 內部再呼叫其他繪製函式）只在最外層結束後處理一次，避免同一次畫面更新重複掃描整個 DOM。
   let depth = 0;
   const wrapFn = (obj, name, label) => {

@@ -522,7 +522,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.22・更新 2026-12-27<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.23・更新 2026-12-27<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -765,7 +765,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.22・更新 2026-12-27<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.23・更新 2026-12-27<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -5889,9 +5889,9 @@ function prevPhase() {
 function nextPhase() {
   if (state.phaseIdx < PHASES.length - 1) state.phaseIdx++;
   else if (state.round < 5) {
-    state.round++; state.phaseIdx = 0; state.cp += 1;
+    state.round++; state.phaseIdx = 0; state.cp += 2; // v12.23：對手指揮階段 +1 與自己下一個指揮階段 +1
     resetTurnState();
-    showToast(`進入第 ${state.round} 回合（指揮點 +1）`);
+    showToast(`進入第 ${state.round} 回合（指揮點 +2）`);
   } else { showToast('已達第 5 回合結束'); }
   UNITS_DEF.forEach(u => { state.unitState[u.id].manualExpand = false; });
   saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6776,7 +6776,7 @@ function render() {
 
     const nextBtn = document.getElementById('next-phase-btn');
     if (state.phaseIdx < PHASES.length - 1) nextBtn.textContent = `進入「${PHASES[state.phaseIdx + 1].name}階段」 →`;
-    else if (state.round < 5) nextBtn.textContent = `結束回合 → 第 ${state.round + 1} 回合（指揮點 +1）`;
+    else if (state.round < 5) nextBtn.textContent = `結束回合 → 第 ${state.round + 1} 回合（指揮點 +2）`;
     else nextBtn.textContent = '第 5 回合結束';
 
     renderDetBanner();
@@ -9917,7 +9917,7 @@ function v1214SetSize(k, n) {
     _np.apply(this, arguments);
     if (state.round > r0) {
       const wl = v1214WarlordSC();
-      if (wl) { state.cp += 1; saveState(); render(); showToast(`進入第 ${state.round} 回合（指揮點 +1；戰略指揮官 +1）`); }
+      if (wl) { state.cp += 1; saveState(); render(); showToast(`進入第 ${state.round} 回合（指揮點 +2；戰略指揮官 +1）`); }
     }
   };
   // 重新以新的能力對照／模型數建立單位（保留 HP 狀態：模型數相同者不重置）
@@ -11145,6 +11145,576 @@ function v1214SetSize(k, n) {
 
 
 window.V1222 = { version: 'v12.22' };
+
+// ==========================================
+// v12.23：第 11 版 Chapter Approved 2026–27 次要任務卡（戰術／固定）＋ VP 紀錄＋手機戰鬥頁精簡
+// 卡片說明為本工具自行整理的摘要，非正式條文；英文卡名保留供對照實體卡。
+// ==========================================
+(() => {
+  const V = window.V1223 = { version: 'v12.23' };
+  const KEY = () => STORAGE_KEY + '_missions';
+  const MKEYS = ['tau_hud_v10_missions', 'wh_dg_v12_missions', 'wh_orks_v12_missions'];
+  const E = s => esc(s == null ? '' : s);
+
+  // ---------- 卡片資料 ----------
+  const CARDS = [
+    { id: 'no_prisoners', zh: '不留活口', en: 'No Prisoners', opp: true, tiers: () => [2, 4, 5], sum: '任一方回合結束時判定：這個回合每有 1 個敵方單位被消滅得 2 VP，最多 5 VP。' },
+    { id: 'overwhelming_force', zh: '壓倒性兵力', en: 'Overwhelming Force', opp: true, tiers: () => [3, 5], sum: '任一方回合結束時判定：這個回合每有 1 個「回合開始時位於據點範圍內」的敵方單位被消滅得 3 VP，最多 5 VP。' },
+    { id: 'plunder', zh: '掠奪', en: 'Plunder', tiers: () => [5], sum: '動作卡。你的射擊階段，位於「不在己方半場」的地形區內的 1 個單位可執行掠奪（立即完成，每回合一次）。你的回合結束時，本回合有地形區被掠奪即得 5 VP。', note: '地形區' },
+    { id: 'display_of_might', zh: '展示威力', en: 'Display of Might', opp: true, tiers: () => [2, 5], sum: '無人區內的己方單位多於敵方（飛行器與戰震單位不算）：你的回合結束時得 2 VP，對手回合結束時得 5 VP。' },
+    { id: 'outflank', zh: '側翼包抄', en: 'Outflank', tiers: () => [3, 5], sum: '你的回合結束時：有己方單位在戰場邊緣 6" 內且不在己方半場得 3 VP；有 2 個以上己方單位分別靠近相對的兩條邊緣、且至少 1 個不在己方半場得 5 VP。' },
+    { id: 'beacon', zh: '信標', en: 'Beacon', opp: true, tiers: () => [3, 5], sum: '抽到時指定 1 個己方單位（可在運輸工具內）作為信標。對手回合結束時（或第 5 輪結束時）：信標仍在場且不在己方部署區得 3 VP，不在己方半場得 5 VP。信標被消滅後不能改選。', note: '信標單位' },
+    { id: 'cleanse', zh: '淨化', en: 'Cleanse', tiers: () => [2, 5], sum: '動作卡。你的射擊階段，位於非本陣據點範圍內的單位可淨化該據點；回合結束時仍控制該據點才算完成。你的回合結束時：淨化 1 個得 2 VP，2 個以上得 5 VP。' },
+    { id: 'grievous_blow', zh: '重創一擊', en: 'A Grievous Blow', fixed: true, opp: true, tiers: m => m === 'fixed' ? [4, 5] : [5], sum: '任一方回合結束時：這個回合每有 1 個起始兵力 13 以上的敵方單位被消滅，固定任務得 4 VP、戰術任務得 5 VP，每回合最多 5 VP。' },
+    { id: 'defend_stronghold', zh: '固守要塞', en: 'Defend Stronghold', opp: true, tiers: () => [3, 5], sum: '第 2 輪起，對手回合結束時（或第 5 輪結束時）：你仍控制己方本陣據點得 3 VP；己方部署區內沒有敵方單位再加 2 VP。' },
+    { id: 'engage', zh: '全面接戰', en: 'Engage on All Fronts', fixed: true, tiers: m => m === 'fixed' ? [2, 4] : [3, 5], sum: '你的回合結束時：在 3 個戰場象限有存在（單位整個在象限內且離中心超過 6"）得 2 VP（固定）／3 VP（戰術）；4 個象限都有得 4 VP（固定）／5 VP（戰術）。' },
+    { id: 'secure_nml', zh: '確保無人區', en: "Secure No Man's Land", tiers: () => [5], sum: '你的回合結束時，控制無人區內 2 個以上據點（己方本陣據點不算）得 5 VP。' },
+    { id: 'forward_position', zh: '前進陣地', en: 'Forward Position', tiers: () => [5], sum: '你的回合結束時，控制對手的本陣據點，或控制每一個擴張據點，得 5 VP。' },
+    { id: 'centre_ground', zh: '中央地帶', en: 'Centre Ground', tiers: () => [3, 5], sum: '你的回合結束時：有己方單位在戰場中心 3" 內，且沒有敵方單位在中心 3" 內得 3 VP；沒有敵方單位在中心 6" 內得 5 VP。' },
+    { id: 'assassination', zh: '刺殺', en: 'Assassination', fixed: true, opp: true, tiers: m => m === 'fixed' ? [3, 4, 6, 7, 8] : [5], sum: '任一方回合結束時：固定任務每消滅 1 個敵方角色模型得 3 VP，該模型 W 4 以上再加 1 VP。戰術任務：這個回合消滅了敵方角色，或敵方角色已全部被消滅，得 5 VP。' },
+    { id: 'tempting_target', zh: '誘人目標', en: 'A Tempting Target', tiers: () => [5], sum: '抽到時由對手指定無人區內 1 個非本陣據點。你的回合結束時若你控制該據點，得 5 VP。', note: '對手指定的據點' },
+    { id: 'behind_enemy_lines', zh: '深入敵後', en: 'Behind Enemy Lines', tiers: () => [3, 5], sum: '你的回合結束時，每個整個位於對手部署區內的己方單位得 3 VP，最多 5 VP。' },
+    { id: 'bring_it_down', zh: '擊落', en: 'Bring It Down', fixed: true, opp: true, tiers: m => m === 'fixed' ? [4, 5] : [5], sum: '任一方回合結束時：這個回合每有 1 個 W 10 以上的敵方模型被消滅，固定任務得 4 VP、戰術任務得 5 VP，每回合最多 5 VP。' },
+    { id: 'burden_of_trust', zh: '信任之擔', en: 'Burden of Trust', opp: true, tiers: () => [2, 4, 5], sum: '抽到時及你每回合開始時，可為每個據點指定 1 個己方單位守衛。對手回合結束時（或第 5 輪結束時），每個仍被守衛的據點得 2 VP，最多 5 VP。', note: '守衛據點數' }
+  ];
+  const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
+  const ALL_IDS = CARDS.map(c => c.id);
+  const FIXED_IDS = CARDS.filter(c => c.fixed).map(c => c.id);
+  V.CARDS = CARDS;
+
+  // ---------- 狀態 ----------
+  function fresh() {
+    return { v: 1, mode: null, deck: [], discard: [], active: [], fixedPick: [], drawnRound: 0, newOrdersUsed: false,
+      eventCap: false, extraCp: {}, sec: {}, pri: {}, fixedVp: {}, battleReady: false, seq: 1, log: [] };
+  }
+  let M = fresh();
+  function sanitize(p) {
+    const f = fresh();
+    if (!p || typeof p !== 'object') return f;
+    const ids = a => Array.isArray(a) ? a.filter(x => CARD[x]) : [];
+    f.mode = (p.mode === 'tactical' || p.mode === 'fixed') ? p.mode : null;
+    f.deck = ids(p.deck); f.discard = ids(p.discard);
+    f.active = Array.isArray(p.active) ? p.active.filter(a => a && CARD[a.id]).map(a => ({ uid: String(a.uid || ('c' + Math.random().toString(36).slice(2, 8))), id: a.id, round: +a.round || 1, note: String(a.note || '').slice(0, 40), pend: a.pend || null })) : [];
+    f.fixedPick = ids(p.fixedPick);
+    f.drawnRound = +p.drawnRound || 0;
+    f.newOrdersUsed = !!p.newOrdersUsed;
+    f.eventCap = !!p.eventCap;
+    ['extraCp', 'sec', 'pri', 'fixedVp'].forEach(k => { if (p[k] && typeof p[k] === 'object') Object.keys(p[k]).forEach(r => { const n = +p[k][r]; if (n > 0) f[k][r] = n; }); });
+    f.battleReady = !!p.battleReady;
+    f.seq = +p.seq || (f.active.length + 1);
+    f.log = Array.isArray(p.log) ? p.log.slice(-30).map(String) : [];
+    return f;
+  }
+  function load() { try { const raw = localStorage.getItem(KEY()); M = raw ? sanitize(JSON.parse(raw)) : fresh(); } catch (_) { M = fresh(); } }
+  function save() { try { localStorage.setItem(KEY(), JSON.stringify(M)); } catch (_) {} }
+  V.state = () => M;
+  V.reload = load;
+
+  const sumObj = o => Object.values(o).reduce((s, n) => s + (+n || 0), 0);
+  const secTotal = () => sumObj(M.sec);
+  const priTotal = () => sumObj(M.pri);
+  const round = () => state.round || 1;
+  const phaseId = () => (PHASES[state.phaseIdx] || {}).id;
+  const totalVp = () => priTotal() + secTotal() + (M.battleReady ? 10 : 0);
+  V.totals = () => ({ pri: priTotal(), sec: secTotal(), total: totalVp(), active: M.active.length });
+  function logIt(t) { M.log.push('第 ' + round() + ' 輪：' + t); if (M.log.length > 30) M.log.shift(); }
+  function toast(t) { try { showToast(t); } catch (_) {} }
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  V.shuffle = shuffle;
+
+  // ---------- 設定 ----------
+  V.setupTactical = function () {
+    const keep = { eventCap: M.eventCap };
+    M = fresh(); Object.assign(M, keep);
+    M.mode = 'tactical'; M.deck = shuffle(ALL_IDS.slice());
+    logIt('選擇戰術任務，洗牌 18 張');
+    save(); refresh(); toast('🃏 戰術任務：每個指揮階段開始抽 2 張');
+  };
+  V.toggleFixedPick = function (id) {
+    if (!FIXED_IDS.includes(id)) return;
+    const i = M.fixedPick.indexOf(id);
+    if (i >= 0) M.fixedPick.splice(i, 1); else if (M.fixedPick.length < 2) M.fixedPick.push(id);
+    save(); renderModal();
+  };
+  V.confirmFixed = function () {
+    if (M.fixedPick.length !== 2) { toast('請選 2 張固定任務'); return; }
+    const pick = M.fixedPick.slice(), keep = { eventCap: M.eventCap };
+    M = fresh(); Object.assign(M, keep);
+    M.mode = 'fixed'; M.fixedPick = pick;
+    M.active = pick.map(id => ({ uid: 'f' + (M.seq++), id, round: 1, note: '', pend: null }));
+    logIt('選擇固定任務：' + pick.map(id => CARD[id].zh).join('、'));
+    save(); refresh();
+  };
+  V.resetMissions = function (silent) {
+    M = fresh(); save(); refresh();
+    if (!silent) toast('任務卡與 VP 已重置');
+  };
+  V.setEventCap = function (on) { M.eventCap = !!on; save(); refresh(); };
+
+  // ---------- 抽牌 ----------
+  function drawOne() {
+    if (!M.deck.length) return null;
+    const id = M.deck.shift();
+    const c = { uid: 'c' + (M.seq++), id, round: round(), note: '', pend: null };
+    if (id === 'defend_stronghold' && round() === 1) c.pend = 'must_shuffle';
+    else if ((id === 'forward_position' || id === 'behind_enemy_lines') && round() === 1) c.pend = 'opt_shuffle';
+    else if (id === 'bring_it_down' || id === 'grievous_blow') c.pend = 'opt_discard';
+    else if (id === 'plunder' || id === 'cleanse') c.pend = 'pair';
+    M.active.push(c);
+    return c;
+  }
+  function resolveMust(c) {
+    // 固守要塞：第 1 輪抽到必須洗回並補抽
+    let guard = 0;
+    while (c && c.pend === 'must_shuffle' && guard++ < 20) {
+      M.active = M.active.filter(x => x.uid !== c.uid);
+      M.deck.push(c.id); shuffle(M.deck);
+      logIt('固守要塞於第 1 輪抽到，洗回牌庫並補抽');
+      c = drawOne();
+    }
+  }
+  V.needsDraw = () => M.mode === 'tactical' && M.drawnRound !== round() && phaseId() === 'command';
+  V.drawTwo = function () {
+    if (M.mode !== 'tactical') { toast('目前不是戰術任務'); return; }
+    if (M.drawnRound === round()) { toast('本輪已經抽過任務卡'); return; }
+    const got = [];
+    for (let i = 0; i < 2; i++) { const c = drawOne(); if (!c) break; got.push(c); resolveMust(c); }
+    M.drawnRound = round();
+    logIt('指揮階段抽 ' + got.length + ' 張');
+    save(); refresh();
+    if (!got.length) toast('牌庫已空，沒有可抽的任務卡');
+    else openModal();
+  };
+  function findActive(uid) { return M.active.find(c => c.uid === uid); }
+  function pairActive(c) { const other = c.id === 'plunder' ? 'cleanse' : 'plunder'; return M.active.some(x => x.uid !== c.uid && x.id === other); }
+  V.whenDrawn = function (uid, act) {
+    const c = findActive(uid); if (!c || !c.pend) return;
+    if (act === 'keep') { c.pend = null; save(); refresh(); return; }
+    if (c.pend === 'opt_discard') { M.discard.push(c.id); logIt(CARD[c.id].zh + '：沒有有效目標，棄掉並補抽'); }
+    else { M.deck.push(c.id); shuffle(M.deck); logIt(CARD[c.id].zh + '：洗回牌庫並補抽'); }
+    M.active = M.active.filter(x => x.uid !== uid);
+    const n = drawOne(); resolveMust(n);
+    save(); refresh();
+  };
+
+  // ---------- CP ----------
+  function gainExtraCp(n, why) {
+    const r = round();
+    const extra = Math.max(M.extraCp[r] || 0, (r === 1 && state.scR1) ? 1 : 0);
+    if (M.eventCap && extra >= 1) { logIt(why + '：賽事上限，本輪額外 CP 已達 1，不再增加'); return 0; }
+    state.cp += n; M.extraCp[r] = (M.extraCp[r] || 0) + n;
+    try { saveState(); } catch (_) {}
+    return n;
+  }
+  V.discardForCp = function (uids) {
+    if (M.mode !== 'tactical') { toast('固定任務不能棄掉'); return; }
+    const list = (uids || []).filter(uid => findActive(uid));
+    if (!list.length) { toast('請先勾選要棄掉的任務卡'); return; }
+    list.forEach(uid => { const c = findActive(uid); M.discard.push(c.id); });
+    M.active = M.active.filter(c => !list.includes(c.uid));
+    const got = gainExtraCp(1, '棄卡');
+    logIt('棄掉 ' + list.length + ' 張任務卡' + (got ? '，+1 CP' : '（賽事上限，未加 CP）'));
+    V.discardSel = [];
+    save(); refresh();
+    toast(got ? ('棄掉 ' + list.length + ' 張，指揮點 +1') : '已棄卡；賽事 CP 上限：本輪額外 CP 已達 1');
+  };
+
+  // 每場一次：指揮階段結束時花 1CP 棄 1 抽 1
+  V.newOrders = function (uid) {
+    if (M.mode !== 'tactical') return;
+    if (M.newOrdersUsed) { toast('每場只能使用一次'); return; }
+    if (state.cp < 1) { toast('指揮點不足'); return; }
+    const c = findActive(uid); if (!c) return;
+    state.cp -= 1; M.newOrdersUsed = true;
+    M.discard.push(c.id); M.active = M.active.filter(x => x.uid !== uid);
+    const n = drawOne(); resolveMust(n);
+    logIt('花 1 CP 棄掉 ' + CARD[c.id].zh + '，補抽 ' + (n ? CARD[n.id].zh : '（牌庫已空）'));
+    V.ordersPick = false;
+    try { saveState(); } catch (_) {}
+    save(); refresh();
+  };
+
+  // ---------- VP ----------
+  function addSec(c, vp) {
+    vp = Math.max(0, +vp || 0);
+    const r = round();
+    const roomRound = Math.max(0, 15 - (M.sec[r] || 0));
+    const roomGame = Math.max(0, 45 - secTotal());
+    let roomCard = Infinity;
+    if (M.mode === 'fixed') roomCard = Math.max(0, 20 - (M.fixedVp[c.id] || 0));
+    const got = Math.min(vp, roomRound, roomGame, roomCard);
+    M.sec[r] = (M.sec[r] || 0) + got;
+    if (M.mode === 'fixed') M.fixedVp[c.id] = (M.fixedVp[c.id] || 0) + got;
+    return got;
+  }
+  V.achieve = function (uid, vp) {
+    const c = findActive(uid); if (!c) return;
+    const got = addSec(c, vp);
+    if (M.mode === 'tactical') { M.discard.push(c.id); M.active = M.active.filter(x => x.uid !== uid); }
+    logIt(CARD[c.id].zh + ' 達成 +' + got + ' VP' + (got < vp ? ('（原 ' + vp + '，受上限限制）') : ''));
+    V.scorePick = null;
+    save(); refresh();
+    toast(CARD[c.id].zh + ' +' + got + ' VP' + (got < vp ? '（已達上限）' : ''));
+  };
+  V.addPrimary = function (d) {
+    d = +d || 0;
+    const r = round();
+    if (d > 0) {
+      const got = Math.min(d, Math.max(0, 15 - (M.pri[r] || 0)), Math.max(0, 45 - priTotal()));
+      M.pri[r] = (M.pri[r] || 0) + got;
+    } else if (d < 0) {
+      let left = -d;
+      for (let k = r; k >= 1 && left > 0; k--) { const have = M.pri[k] || 0; const t = Math.min(have, left); M.pri[k] = have - t; left -= t; }
+    }
+    save(); refresh();
+  };
+  V.addSecondaryManual = function (d) {
+    d = +d || 0; const r = round();
+    if (d > 0) { const got = Math.min(d, Math.max(0, 15 - (M.sec[r] || 0)), Math.max(0, 45 - secTotal())); M.sec[r] = (M.sec[r] || 0) + got; }
+    else if (d < 0) { let left = -d; for (let k = r; k >= 1 && left > 0; k--) { const have = M.sec[k] || 0; const t = Math.min(have, left); M.sec[k] = have - t; left -= t; } }
+    save(); refresh();
+  };
+  V.toggleBattleReady = function () { M.battleReady = !M.battleReady; save(); refresh(); };
+  V.setNote = function (uid, txt) { const c = findActive(uid); if (!c) return; c.note = String(txt || '').slice(0, 40); save(); };
+
+  // ---------- 畫面：任務／VP 視窗 ----------
+  function openModal() { const el = document.getElementById('v1223-mission'); if (el) el.classList.add('open'); renderModal(); }
+  V.open = openModal;
+  V.close = () => closeModal('v1223-mission');
+
+  function vpBar() {
+    const r = round();
+    return '<div class="v1223-score">'
+      + '<div class="v1223-score-row"><span>🏆 總 VP</span><strong id="v1223-total">' + totalVp() + '</strong><span class="v1223-muted">主任務 ' + priTotal() + '／45・次要 ' + secTotal() + '／45' + (M.battleReady ? '・塗裝 +10' : '') + '</span></div>'
+      + '<div class="v1223-score-row"><span>本輪（第 ' + r + ' 輪）</span><span class="v1223-muted">主任務 ' + (M.pri[r] || 0) + '／15・次要 ' + (M.sec[r] || 0) + '／15</span></div>'
+      + '<div class="v1223-btns"><span class="v1223-lbl">主任務</span>'
+      + '<button class="btn-chip" onclick="V1223.addPrimary(-1)">−1</button><button class="btn-chip" onclick="V1223.addPrimary(1)">+1</button>'
+      + '<button class="btn-chip accent" onclick="V1223.addPrimary(5)">+5</button><button class="btn-chip accent" onclick="V1223.addPrimary(10)">+10</button><button class="btn-chip accent" onclick="V1223.addPrimary(15)">+15</button></div>'
+      + '<div class="v1223-btns"><span class="v1223-lbl">次要（手動）</span>'
+      + '<button class="btn-chip" onclick="V1223.addSecondaryManual(-1)">−1</button><button class="btn-chip" onclick="V1223.addSecondaryManual(1)">+1</button></div>'
+      + '<div class="v1223-btns">'
+      + '<button class="btn-chip ' + (M.battleReady ? 'green' : '') + '" onclick="V1223.toggleBattleReady()">' + (M.battleReady ? '☑' : '☐') + ' 塗裝完成 +10 VP</button>'
+      + '<button class="btn-chip ' + (M.eventCap ? 'ochre' : '') + '" onclick="V1223.setEventCap(' + (M.eventCap ? 'false' : 'true') + ')">' + (M.eventCap ? '☑' : '☐') + ' 賽事 CP 上限（每輪額外 +1 CP）</button></div>'
+      + '</div>';
+  }
+  function setupHtml() {
+    const pick = M.fixedPick || [];
+    return '<div class="cfg-group"><div class="cfg-title"><span>🃏 選擇次要任務方式</span></div>'
+      + '<div class="cfg-opt-stat">開局秘密選擇，之後公開。戰術：每輪指揮階段抽 2 張；固定：選 2 張，全程有效。</div>'
+      + '<div class="v1223-btns"><button class="btn-chip green" id="v1223-tactical" onclick="V1223.setupTactical()">🎲 戰術任務（抽牌）</button></div>'
+      + '<div class="cfg-opt-stat" style="margin-top:8px;">固定任務：從下列 4 張選 2 張（已選 ' + pick.length + '／2）</div>'
+      + '<div class="v1223-btns">' + FIXED_IDS.map(id => '<button class="btn-chip ' + (pick.includes(id) ? 'ochre' : '') + '" data-fixed="' + id + '" onclick="V1223.toggleFixedPick(\'' + id + '\')">' + (pick.includes(id) ? '☑' : '☐') + ' ' + CARD[id].zh + '</button>').join('') + '</div>'
+      + '<div class="v1223-btns"><button class="btn-chip purple" id="v1223-fixed-ok" onclick="V1223.confirmFixed()"' + (pick.length === 2 ? '' : ' disabled') + '>📌 確認固定任務</button></div>'
+      + '</div>';
+  }
+  function whenDrawnHtml(c) {
+    if (!c.pend || M.mode !== 'tactical') return '';
+    const b = (act, t, cls) => '<button class="btn-chip ' + (cls || '') + '" onclick="V1223.whenDrawn(\'' + c.uid + '\',\'' + act + '\')">' + t + '</button>';
+    if (c.pend === 'opt_shuffle') return '<div class="v1223-wd">抽到時（第 1 輪）：可洗回牌庫並補抽 ' + b('shuffle', '🔀 洗回補抽', 'accent') + b('keep', '保留') + '</div>';
+    if (c.pend === 'opt_discard') return '<div class="v1223-wd">抽到時：若戰場上沒有符合的敵方目標，可棄掉並補抽 ' + b('discard', '棄掉補抽', 'accent') + b('keep', '保留') + '</div>';
+    if (c.pend === 'pair') { if (!pairActive(c)) return ''; const other = c.id === 'plunder' ? '淨化' : '掠奪'; return '<div class="v1223-wd">抽到時：「' + other + '」已在手上，可洗回並補抽 ' + b('shuffle', '🔀 洗回補抽', 'accent') + b('keep', '保留') + '</div>'; }
+    return '';
+  }
+  function cardHtml(c) {
+    const cd = CARD[c.id];
+    const tiers = cd.tiers(M.mode);
+    const picking = V.scorePick === c.uid;
+    const sel = (V.discardSel || []).includes(c.uid);
+    let acts = '';
+    if (V.ordersPick) {
+      acts = '<button class="btn-chip danger" onclick="V1223.newOrders(\'' + c.uid + '\')">棄這張並補抽（1 CP）</button>';
+    } else if (V.discardMode) {
+      if (M.mode === 'tactical') acts = '<button class="btn-chip ' + (sel ? 'ochre' : '') + '" onclick="V1223.toggleDiscardSel(\'' + c.uid + '\')">' + (sel ? '☑' : '☐') + ' 棄掉</button>';
+    } else if (picking) {
+      acts = tiers.map(v => '<button class="btn-chip green" data-vp="' + v + '" onclick="V1223.achieve(\'' + c.uid + '\',' + v + ')">+' + v + ' VP</button>').join('') + '<button class="btn-chip" onclick="V1223.pickScore(null)">取消</button>';
+    } else {
+      acts = '<button class="btn-chip green" onclick="V1223.pickScore(\'' + c.uid + '\')">✅ 達成得分</button>';
+    }
+    const fixedTag = cd.fixed ? '<span class="v1223-fixed">可固定</span>' : '';
+    const fv = M.mode === 'fixed' ? '<span class="v1223-muted">本張已得 ' + (M.fixedVp[c.id] || 0) + '／20</span>' : '';
+    const note = cd.note ? '<input class="v1223-note" placeholder="' + E(cd.note) + '" value="' + E(c.note) + '" onchange="V1223.setNote(\'' + c.uid + '\', this.value)">' : '';
+    return '<div class="v1223-card" data-card="' + cd.id + '" data-uid="' + c.uid + '">'
+      + '<div class="v1223-card-head"><strong>' + cd.zh + '</strong> <span class="v1223-en">' + E(cd.en) + '</span> ' + fixedTag + ' ' + fv + '</div>'
+      + '<div class="v1223-sum">' + E(cd.sum) + '</div>'
+      + whenDrawnHtml(c)
+      + '<div class="v1223-btns">' + acts + note + '</div>'
+      + '</div>';
+  }
+  V.pickScore = function (uid) { V.scorePick = uid; renderModal(); };
+  V.toggleDiscardSel = function (uid) { V.discardSel = V.discardSel || []; const i = V.discardSel.indexOf(uid); if (i >= 0) V.discardSel.splice(i, 1); else V.discardSel.push(uid); renderModal(); };
+  V.setDiscardMode = function (on) { V.discardMode = !!on; V.discardSel = []; V.ordersPick = false; renderModal(); };
+  V.setOrdersPick = function (on) { V.ordersPick = !!on; V.discardMode = false; renderModal(); };
+  V.confirmDiscardSel = function () { V.discardForCp(V.discardSel || []); V.discardMode = false; };
+
+  function modalHtml() {
+    let h = vpBar();
+    if (!M.mode) return h + setupHtml();
+    const tac = M.mode === 'tactical';
+    h += '<div class="v1223-mode">' + (tac ? '🎲 戰術任務' : '📌 固定任務') + '<span class="v1223-muted">' + (tac ? ('牌庫剩 ' + M.deck.length + '・棄牌 ' + M.discard.length + '・有效 ' + M.active.length) : '固定任務全程有效，不能棄掉') + '</span>'
+      + '<button class="btn-chip" onclick="if(confirm(\'重新選擇任務方式？任務卡與 VP 會清空。\')) V1223.resetMissions()">↺ 重新設定</button></div>';
+    if (tac) {
+      h += '<div class="v1223-btns">';
+      if (M.drawnRound !== round()) h += '<button class="btn-chip green" id="v1223-draw" onclick="V1223.drawTwo()">🃏 抽 2 張任務卡（第 ' + round() + ' 輪）</button>';
+      else h += '<span class="v1223-muted">第 ' + round() + ' 輪已抽牌</span>';
+      h += '</div>';
+    }
+    h += '<div class="cfg-title" style="margin-top:8px;"><span>有效任務卡（' + M.active.length + '）</span></div>';
+    h += M.active.length ? M.active.map(c => cardHtml(c)).join('') : '<div class="cfg-opt-stat">目前沒有有效的任務卡。</div>';
+    if (tac) {
+      h += '<div class="cfg-group" style="margin-top:8px;"><div class="cfg-title"><span>回合結束與換牌</span></div><div class="v1223-btns">';
+      if (!V.discardMode) h += '<button class="btn-chip ochre" id="v1223-discard-cp" onclick="V1223.setDiscardMode(true)">🗑 棄卡換 +1 CP（你的回合結束）</button>';
+      else h += '<button class="btn-chip green" onclick="V1223.confirmDiscardSel()">確認棄掉 ' + (V.discardSel || []).length + ' 張（+1 CP）</button><button class="btn-chip" onclick="V1223.setDiscardMode(false)">取消</button>';
+      if (!M.newOrdersUsed) {
+        if (!V.ordersPick) h += '<button class="btn-chip purple" id="v1223-orders" onclick="V1223.setOrdersPick(true)">🔁 花 1 CP 棄 1 抽 1（每場一次・指揮階段結束）</button>';
+        else h += '<span class="v1223-muted">點選要換掉的卡</span><button class="btn-chip" onclick="V1223.setOrdersPick(false)">取消</button>';
+      } else h += '<span class="v1223-muted">「花 1 CP 棄 1 抽 1」本場已使用</span>';
+      h += '</div></div>';
+    }
+    const opp = M.active.filter(c => CARD[c.id].opp);
+    h += '<div class="cfg-group" id="v1223-opp" style="margin-top:8px;"><div class="cfg-title"><span>⏳ 對手回合結束判定</span></div>'
+      + '<div class="cfg-opt-stat">固守要塞、信任之擔、信標、展示威力，以及「任一方回合結束」可判定的擊殺類任務，在對手回合結束時檢查。</div>'
+      + (opp.length ? '<div class="v1223-btns">' + opp.map(c => '<button class="btn-chip" onclick="V1223.pickScore(\'' + c.uid + '\')">' + CARD[c.id].zh + '</button>').join('') + '</div>' : '<div class="cfg-opt-stat">目前沒有可在對手回合結束判定的有效卡。</div>')
+      + '</div>';
+    if (M.log.length) h += '<details class="v1223-log"><summary>紀錄</summary>' + M.log.slice().reverse().map(x => '<div>' + E(x) + '</div>').join('') + '</details>';
+    h += '<div class="cfg-opt-stat" style="margin-top:8px;">上限：主任務與次要任務各 45 VP，各自每輪最多 15 VP；每張固定任務最多 20 VP。卡片說明為本工具摘要，以實體卡為準。</div>';
+    return h;
+  }
+  function renderModal() {
+    const b = document.getElementById('v1223-mission-body'); if (!b) return;
+    const st = b.scrollTop;
+    b.innerHTML = modalHtml();
+    b.scrollTop = st;
+  }
+  V.renderModal = renderModal;
+
+  function ensureDom() {
+    if (document.getElementById('v1223-mission')) return;
+    const m = document.createElement('div');
+    m.className = 'modal-backdrop'; m.id = 'v1223-mission';
+    m.setAttribute('onclick', "closeModalOnBackdrop(event, 'v1223-mission')");
+    m.innerHTML = '<div class="modal-card"><div class="modal-head"><div class="modal-title">🃏 任務卡與 VP</div><button class="btn-chip" onclick="closeModal(\'v1223-mission\')">關閉 ✕</button></div><div class="modal-body" id="v1223-mission-body"></div></div>';
+    document.body.appendChild(m);
+    const more = document.createElement('div');
+    more.className = 'modal-backdrop'; more.id = 'v1223-more';
+    more.setAttribute('onclick', "closeModalOnBackdrop(event, 'v1223-more')");
+    const item = (label, fn) => '<button class="btn-chip v1223-more-item" onclick="closeModal(\'v1223-more\'); ' + fn + '">' + label + '</button>';
+    more.innerHTML = '<div class="modal-card" style="max-width:420px;"><div class="modal-head"><div class="modal-title">⋯ 更多</div><button class="btn-chip" onclick="closeModal(\'v1223-more\')">關閉 ✕</button></div><div class="modal-body v1223-more-grid">'
+      + item('⇄ 切換陣營', 'openHome()')
+      + item('⚙️ 構築', 'openBuilderModal()')
+      + item('📂 軍表／分遣隊', 'openRosterModal()')
+      + item('➕ 新增單位', 'openAddUnitModal()')
+      + item('🤝 附屬', 'ATT.open()')
+      + item('📋 軍表', 'openExportModal()')
+      + item('📊 Meta', 'openMetaModal()')
+      + item('📖 詞典', 'openGlossaryList()')
+      + item('↺ 重置', 'openResetModal()')
+      + '</div></div>';
+    document.body.appendChild(more);
+  }
+
+  // ---------- 頂欄 ----------
+  function setupTopbar() {
+    const bar = document.querySelector('.top-actions'); if (!bar) return;
+    [...bar.querySelectorAll('button')].forEach(b => {
+      if (b.id === 'bv-back-btn' || b.id === 'v1223-mission-btn' || b.id === 'v1223-more-btn') return;
+      const oc = b.getAttribute('onclick') || '';
+      if (/openStratDrawer/.test(oc)) { b.classList.add('v1223-keep'); return; }
+      b.classList.add('v1223-moved');
+    });
+    if (!document.getElementById('v1223-mission-btn')) {
+      const b = document.createElement('button'); b.id = 'v1223-mission-btn'; b.className = 'btn-chip green'; b.textContent = '🃏 任務';
+      b.setAttribute('onclick', 'V1223.open()'); bar.appendChild(b);
+    }
+    if (!document.getElementById('v1223-more-btn')) {
+      const b = document.createElement('button'); b.id = 'v1223-more-btn'; b.className = 'btn-chip'; b.textContent = '⋯';
+      b.setAttribute('aria-label', '更多');
+      b.setAttribute('onclick', "document.getElementById('v1223-more').classList.add('open')"); bar.appendChild(b);
+    }
+  }
+  function updateHud() {
+    const hud = document.querySelector('.hud-strip'); if (!hud) return;
+    let pill = document.getElementById('v1223-vp-pill');
+    if (!pill) {
+      pill = document.createElement('button'); pill.id = 'v1223-vp-pill'; pill.className = 'v1223-vp-pill';
+      pill.setAttribute('onclick', 'V1223.open()');
+      const prog = document.getElementById('progress-summary');
+      hud.insertBefore(pill, prog || null);
+    }
+    const prog = document.getElementById('progress-summary');
+    const sc = document.querySelector('.hud-strip .v1219-sc');
+    const pt = (prog ? prog.textContent.trim() : '') + (sc && sc.textContent.trim() ? '・SC' : '');
+    const t = 'VP ' + totalVp() + '・任務 ' + M.active.length;
+    if (pill.dataset.t !== t + '|' + pt) { pill.dataset.t = t + '|' + pt; pill.innerHTML = '<span>' + t + '</span>' + (pt ? '<small class="v1223-prog">' + E(pt) + '</small>' : ''); }
+  }
+
+  // ---------- 抽牌提示 ----------
+  function updateOffer() {
+    let el = document.getElementById('v1223-offer');
+    const show = V.needsDraw() && document.body.classList.contains('mode-battle');
+    if (!show) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'v1223-offer';
+      const ck = document.getElementById('checklist');
+      ck.parentNode.insertBefore(el, ck);
+    }
+    el.innerHTML = '<span>🃏 第 ' + round() + ' 輪指揮階段：抽 2 張次要任務卡</span><button class="btn-chip green" id="v1223-offer-draw" onclick="V1223.drawTwo()">抽 2 張任務卡</button>';
+  }
+
+  // ---------- 提醒收合 ----------
+  let ckCollapsed = false;
+  try { ckCollapsed = localStorage.getItem('wh_v1223_ck') === '1'; } catch (_) {}
+  V.toggleChecklist = function () { ckCollapsed = !ckCollapsed; try { localStorage.setItem('wh_v1223_ck', ckCollapsed ? '1' : '0'); } catch (_) {} applyChecklist(); };
+  function applyChecklist() {
+    const ck = document.getElementById('checklist'); if (!ck) return;
+    const head = ck.querySelector('.checklist-head'); if (!head) return;
+    head.querySelectorAll('span').forEach(s => { if (/直接換武器/.test(s.textContent)) s.remove(); });
+    let btn = head.querySelector('.v1223-ck-toggle');
+    if (!btn) {
+      btn = document.createElement('button'); btn.className = 'btn-chip v1223-ck-toggle';
+      btn.setAttribute('onclick', 'V1223.toggleChecklist()');
+      head.appendChild(btn);
+    }
+    btn.textContent = ckCollapsed ? '展開 ▾' : '收合 ▴';
+    ck.classList.toggle('v1223-ck-collapsed', ckCollapsed);
+  }
+
+  // ---------- 分遣隊橫幅精簡 ----------
+  let bannerExpanded = false, bannerPhase = null;
+  V.toggleBanner = function (ev) { if (ev) ev.stopPropagation(); bannerExpanded = !bannerExpanded; applyBanner(); };
+  function applyBanner() {
+    const mb = document.getElementById('montka-banner'); if (!mb) return;
+    const ph = phaseId();
+    if (bannerPhase !== ph) { bannerPhase = ph; bannerExpanded = false; }
+    const compactable = !IS_TAU && ph !== 'command';
+    mb.classList.toggle('v1223-banner-compact', compactable && !bannerExpanded);
+    let btn = mb.querySelector('.v1223-banner-toggle');
+    if (compactable) {
+      if (!btn) {
+        btn = document.createElement('button'); btn.className = 'btn-chip v1223-banner-toggle';
+        btn.setAttribute('onclick', 'V1223.toggleBanner(event)');
+        mb.appendChild(btn);
+      }
+      btn.textContent = bannerExpanded ? '收合 ▴' : '展開 ▾';
+    } else if (btn) btn.remove();
+  }
+
+  // ---------- 傷害期望收合 ----------
+  let calcOpen = false;
+  V.toggleCalc = function () { calcOpen = !calcOpen; applyCalc(); };
+  function applyCalc() {
+    const calc = document.getElementById('v1219-calc'); if (!calc) return;
+    const list = document.getElementById('v1219-est-list'); if (!list) return;
+    let btn = document.getElementById('v1223-calc-toggle');
+    if (!btn) {
+      btn = document.createElement('button'); btn.id = 'v1223-calc-toggle'; btn.className = 'btn-chip v1223-calc-toggle';
+      btn.setAttribute('onclick', 'V1223.toggleCalc()');
+      list.parentNode.insertBefore(btn, list);
+    }
+    const rows = [...list.querySelectorAll('.v1219-est')];
+    let best = null;
+    rows.forEach(r => { const m = /傷害期望 ([\d.]+)/.exec(r.textContent); if (m) { const v = parseFloat(m[1]); if (!best || v > best.v) best = { v }; } });
+    btn.textContent = calcOpen ? '📊 傷害期望速算（收合 ▴）' : ('📊 傷害期望速算（展開 ▾・' + rows.length + ' 筆' + (best ? '・最高 ' + best.v.toFixed(2) : '') + '）');
+    calc.classList.toggle('v1223-calc-collapsed', !calcOpen);
+  }
+
+  function refresh() { renderModal(); updateHud(); updateOffer(); try { render(); } catch (_) {} }
+  function afterRender() {
+    try { setupTopbar(); updateHud(); updateOffer(); applyChecklist(); applyBanner(); applyCalc(); } catch (e) { console.warn('v12.23', e); }
+  }
+
+  // ---------- CSS ----------
+  const css = document.createElement('style');
+  css.id = 'v1223-css';
+  css.textContent = [
+    'body.mode-battle .top-actions .v1223-moved { display: none !important; }',
+    'body.mode-battle .top-actions { overflow: visible; flex-wrap: nowrap; justify-content: flex-end; }',
+    '.top-actions .btn-chip, #v1223-more-btn, #v1223-mission-btn { min-height: 36px; }',
+    '#v1223-more-btn { min-width: 40px; justify-content: center; font-size: 16px; }',
+    '.ability-btn { min-height: 36px; }',
+    '.hp-trigger { min-height: 36px; }',
+    '.hud-strip { flex-wrap: nowrap; gap: 5px; }',
+    '.hud-strip .counter-box { padding: 2px 4px; gap: 3px; white-space: nowrap; }',
+    '.hud-strip .counter-box > span { white-space: nowrap; }',
+    '.hud-strip #progress-summary { display: none; }',
+    '.hud-strip .v1219-sc { display: none; }',
+    'body.mode-battle .top-actions .v1219-sc { display: none; }',
+    '.v1223-vp-pill { min-height: 36px; padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(34,197,94,.55); background: rgba(34,197,94,.12); color: #bbf7d0; font-weight: 800; font-size: 12px; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; flex: 0 1 auto; min-width: 0; overflow: hidden; }',
+    '.v1223-vp-pill .v1223-prog, .v1223-vp-pill > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }',
+    '.v1223-vp-pill .v1223-prog { font-size: 9.5px; font-weight: 600; color: var(--muted); }',
+    '#v1223-offer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(34,197,94,.5); background: rgba(34,197,94,.08); font-size: 12.5px; font-weight: 700; }',
+    '#v1223-offer span { flex: 1 1 auto; }',
+    '.checklist.v1223-ck-collapsed ul { display: none; }',
+    '.checklist.v1223-ck-collapsed .checklist-head { margin-bottom: 0; }',
+    '.v1223-ck-toggle, .v1223-banner-toggle { font-size: 11px; }',
+    '.montka-banner.v1223-banner-compact { padding: 6px 10px; align-items: center; }',
+    '.montka-banner.v1223-banner-compact > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 22px; }',
+    '.montka-banner.v1223-banner-compact .montka-desc, .montka-banner.v1223-banner-compact button:not(.v1223-banner-toggle) { display: none !important; }',
+    '.montka-banner.v1223-banner-compact > span { display: none; }',
+    '.v1223-calc-toggle { width: 100%; justify-content: center; margin-top: 6px; }',
+    '.v1219-calc.v1223-calc-collapsed #v1219-est-list { display: none; }',
+    '.v1223-score { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: var(--panel-2); }',
+    '.v1223-score-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 4px; }',
+    '.v1223-score-row strong { font-size: 20px; color: var(--ochre); }',
+    '.v1223-muted { color: var(--muted); font-size: 11.5px; font-weight: 600; }',
+    '.v1223-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }',
+    '.v1223-btns .btn-chip, .v1223-more-item { min-height: 36px; }',
+    '.v1223-lbl { font-size: 12px; font-weight: 700; min-width: 64px; }',
+    '.v1223-mode { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; margin: 6px 0; }',
+    '.v1223-mode .btn-chip { margin-left: auto; }',
+    '.v1223-card { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-top: 6px; background: var(--panel); }',
+    '.v1223-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }',
+    '.v1223-en { color: var(--muted); font-size: 11px; }',
+    '.v1223-fixed { font-size: 10px; border: 1px solid rgba(245,158,11,.55); color: #fde68a; border-radius: 999px; padding: 0 5px; }',
+    '.v1223-sum { font-size: 12px; line-height: 1.5; margin-top: 3px; }',
+    '.v1223-wd { font-size: 11.5px; margin-top: 5px; padding: 5px 7px; border-radius: 8px; background: rgba(56,189,248,.08); border: 1px dashed rgba(56,189,248,.45); display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }',
+    '.v1223-note { min-height: 36px; flex: 1 1 120px; min-width: 100px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 4px 8px; }',
+    '.v1223-more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
+    '.v1223-more-item { justify-content: flex-start; font-size: 13px; padding: 8px 12px; }',
+    '.v1223-log { font-size: 11.5px; color: var(--muted); margin-top: 8px; }'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  // ---------- 掛鉤 ----------
+  load();
+  ensureDom();
+  const _render = render;
+  render = function () { const r = _render.apply(this, arguments); afterRender(); return r; };
+  if (typeof confirmReset === 'function') {
+    const _reset = confirmReset;
+    confirmReset = function () { const r = _reset.apply(this, arguments); M = fresh(); save(); afterRender(); return r; };
+  }
+  // 賽事 CP 上限：記錄戰略指揮官在戰鬥輪開始給的額外 CP
+  const _np = nextPhase;
+  nextPhase = function () {
+    const r0 = state.round;
+    const r = _np.apply(this, arguments);
+    try {
+      if (state.round > r0 && typeof v1214WarlordSC === 'function' && v1214WarlordSC()) { M.extraCp[state.round] = (M.extraCp[state.round] || 0) + 1; save(); }
+    } catch (_) {}
+    return r;
+  };
+  if (window.V1219 && typeof V1219.grantRound1 === 'function') {
+    const _g = V1219.grantRound1;
+    V1219.grantRound1 = function () { const r = _g.apply(this, arguments); if (r) { M.extraCp[1] = (M.extraCp[1] || 0) + 1; save(); } return r; };
+  }
+  // 備份：加入任務卡資料；舊備份沒有 missions 時清掉目前的任務資料，避免混到別場
+  try {
+    if (window.V1219 && Array.isArray(V1219.backupKeys)) {
+      MKEYS.forEach(k => { if (!V1219.backupKeys.includes(k)) V1219.backupKeys.push(k); });
+      const _apply = V1219.applyBackup;
+      V1219.applyBackup = function (obj) {
+        const v = _apply.apply(this, arguments);
+        if (v && v.ok) {
+          MKEYS.forEach(k => { if (!(k in obj.data)) { try { localStorage.removeItem(k); } catch (_) {} } });
+        }
+        return v;
+      };
+    }
+  } catch (e) { console.warn('v12.23 backup', e); }
+  try { render(); } catch (e) { console.warn('v12.23 render', e); }
+})();
+
 </script>
 
 <script>

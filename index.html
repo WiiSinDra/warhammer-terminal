@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.18・更新 2026-12-27<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.19・更新 2026-12-27<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.18・更新 2026-12-27<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.19・更新 2026-12-27<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -4319,6 +4319,7 @@ function loadState() {
     base.detOpt = { r12: false, r8: false, ...(p.detOpt || {}) };
     base.rosters = Array.isArray(p.rosters) ? p.rosters : [];
     base.tgt = { ...base.tgt, ...(p.tgt || {}) };
+    if (p.scR1) base.scR1 = true; // v12.19：第 1 戰鬥輪戰略指揮官已加過 +1CP
     base.unitState = {};
     UNITS_DEF.forEach(u => {
       const defUs = defaultUnitState(u);
@@ -9992,6 +9993,514 @@ function v1214SetSize(k, n) {
   if (typeof BV !== 'undefined') ['render', 'sheet', 'rUnits', 'rGloss', 'confirm', 'mount', 'setMode', 'go', 'drawer'].forEach(n => wrapFn(BV, n, 'BV.' + n));
   if (typeof BV128 !== 'undefined') ['comboSheet'].forEach(n => wrapFn(BV128, n, 'BV128.' + n));
   D.decorate();
+})();
+
+// ==========================================
+// v12.19：分級點數顯示、第 1 戰鬥輪戰略指揮官、分遣隊任務標籤、目標模型數與敵方防禦、備份還原
+// ==========================================
+(() => {
+  const V = window.V1219 = { version: 'v12.19' };
+
+  // ---------- ① 鈦帝國資料卡點數：顯示官方 MFM v1.7 的模型數選項與第 3 隊起價格 ----------
+  // 來源：build1214/points_compare.json（官方 MFM v1.7）
+  const TAU_PTS = {
+    pathfinders: '85（前 2 隊）／100',
+    stealth: '100（前 2 隊）／110',
+    broadside: '1名 75/95・2名 150/170・3名 255/275',
+    piranha: '1名 65/75・2名 110/120・3名 165/175'
+  };
+  V.tauPts = TAU_PTS;
+  if (typeof BV !== 'undefined' && typeof BV.sheets === 'function') {
+    const _sheets = BV.sheets;
+    BV.sheets = function () {
+      const list = _sheets.apply(this, arguments);
+      if (!IS_TAU) return list;
+      list.forEach(s => { if (s && TAU_PTS[s.key]) s.pts = TAU_PTS[s.key]; });
+      return list;
+    };
+  }
+
+  // ---------- ② 戰略指揮官：第 1 戰鬥輪開始時 +1CP（只加一次） ----------
+  function grantRound1() {
+    try {
+      if (state.scR1 || state.round !== 1) return false;
+      const wl = (typeof v1214WarlordSC === 'function') ? v1214WarlordSC() : null;
+      if (!wl) return false;
+      state.cp += 1;
+      state.scR1 = true;
+      saveState();
+      return true;
+    } catch (e) { console.warn('v12.19 sc', e); return false; }
+  }
+  V.grantRound1 = grantRound1;
+  if (typeof BV !== 'undefined' && typeof BV.start === 'function') {
+    const _start = BV.start;
+    BV.start = function (fresh) {
+      const r = _start.apply(this, arguments);
+      if (fresh !== false && grantRound1()) {
+        try { render(); } catch (_) {}
+        showToast('⚔ 戰鬥開始：第 1 回合・含戰略指揮官 +1 CP');
+      }
+      return r;
+    };
+  }
+  if (typeof confirmReset === 'function') {
+    const _reset = confirmReset;
+    confirmReset = function () {
+      const r = _reset.apply(this, arguments);
+      if (grantRound1()) { try { render(); } catch (_) {} showToast('戰局已重置（保留目前配裝）・含戰略指揮官 +1 CP'); }
+      return r;
+    };
+  }
+  function paintSC() {
+    const on = !!(state && state.scR1);
+    ['cp-val', 'cp-btn-val'].forEach(id => {
+      const el = document.getElementById(id);
+      const box = el && el.parentElement;
+      if (!box) return;
+      let b = box.querySelector('.v1219-sc');
+      if (!on) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'v1219-sc'; box.appendChild(b); }
+      b.textContent = '含戰略指揮官 +1 CP';
+    });
+  }
+
+  // ---------- ③ 分遣隊任務標籤（官方規則站分遣隊資料，build1214/official_*.json） ----------
+  const TAG_ZH = {
+    'TAKE AND HOLD': '佔領與堅守',
+    'PRIORITY ASSETS': '重要資產',
+    'PURGE THE FOE': '肅清敵人',
+    'RECONNAISSANCE': '偵察',
+    'DISRUPTION': '干擾'
+  };
+  const MISSION = {
+    tau: {
+      pathfinder: ['RECONNAISSANCE'],
+      aux_cadre: ['DISRUPTION'],
+      experimental: ['PRIORITY ASSETS'],
+      kauyon: ['RECONNAISSANCE'],
+      kroot_hunt: ['TAKE AND HOLD'],
+      montka: ['TAKE AND HOLD', 'PRIORITY ASSETS'],
+      retaliation: ['PURGE THE FOE', 'RECONNAISSANCE']
+    },
+    dg: {
+      champions: ['TAKE AND HOLD'],
+      engines: ['RECONNAISSANCE'],
+      deathlord: ['PRIORITY ASSETS'],
+      flyblown: ['RECONNAISSANCE'],
+      hammer: ['PURGE THE FOE'],
+      paragons: ['PRIORITY ASSETS'],
+      shamblerot: ['DISRUPTION'],
+      tallyband: ['DISRUPTION'],
+      virulent: ['TAKE AND HOLD', 'PURGE THE FOE']
+    },
+    orks: {
+      blitz: ['TAKE AND HOLD'],
+      brute_bosses: ['PURGE THE FOE'],
+      bully_boyz: ['PURGE THE FOE'],
+      big_hunt: ['PURGE THE FOE'],
+      dread_mob: ['PURGE THE FOE'],
+      flyboyz: ['RECONNAISSANCE'],
+      green_tide: ['TAKE AND HOLD'],
+      kult_speed: ['RECONNAISSANCE'],
+      madcap: ['DISRUPTION'],
+      runt_swarm: ['PRIORITY ASSETS'],
+      shoota_boyz: ['PURGE THE FOE'],
+      taktikal: ['TAKE AND HOLD'],
+      war_horde: ['TAKE AND HOLD', 'PURGE THE FOE'],
+      wreckas: ['PRIORITY ASSETS'],
+      wurrband: ['DISRUPTION']
+    }
+  };
+  V.mission = MISSION;
+  V.tagZh = TAG_ZH;
+  function missionBadges(id) {
+    const tags = (MISSION[FID] || {})[id] || [];
+    if (!tags.length) return '';
+    return tags.map(t => `<span class="v1219-mtag" data-tag="${t}">${TAG_ZH[t] || t} <small>${t}</small></span>`).join('');
+  }
+  V.missionBadges = missionBadges;
+  function paintMission() {
+    document.querySelectorAll('.bv-acc[data-det]').forEach(acc => {
+      const id = acc.getAttribute('data-det');
+      const head = acc.querySelector('.bv-acc-h .t') || acc.querySelector('.bv-acc-h');
+      if (!head || head.querySelector('.v1219-mtag')) return;
+      const html = missionBadges(id);
+      if (html) head.insertAdjacentHTML('beforeend', html);
+    });
+    document.querySelectorAll('#roster-body button[onclick^="setDetachment"]').forEach(btn => {
+      const m = /setDetachment\('([^']+)'\)/.exec(btn.getAttribute('onclick') || '');
+      if (!m || btn.querySelector('.v1219-mtag')) return;
+      const html = missionBadges(m[1]);
+      if (html) btn.insertAdjacentHTML('beforeend', ' ' + html);
+    });
+  }
+
+  // ---------- ④ 目標模型數：爆破／劈砍加入攻擊次數 ----------
+  function targetModels() {
+    const n = Number(state.tgt && state.tgt.models);
+    return Number.isFinite(n) && n >= 1 ? Math.min(60, Math.floor(n)) : 1;
+  }
+  V.targetModels = targetModels;
+  function groupsOf5() { return Math.floor(targetModels() / 5); }
+  function blastValue(w) {
+    if (w && w.blastX != null && /^\d+$/.test(String(w.blastX))) return Number(w.blastX);
+    const b = Number(w && w.blast);
+    return Number.isFinite(b) && b > 0 ? b : 1;
+  }
+  function bonusFor(w, qty) {
+    const g = groupsOf5();
+    if (!g || !w) return { n: 0, notes: [] };
+    const kws = w.kws || [];
+    const notes = [];
+    let per = 0;
+    if (kws.includes('blast')) {
+      const x = blastValue(w);
+      per += x;
+      notes.push(`爆破${w.blastX ? ' ' + w.blastX : ''}：目標 ${targetModels()} 名模型，每把 +${x * g}`);
+    }
+    if (kws.includes('cleave')) {
+      const x = Number(w.cleave) > 0 ? Number(w.cleave) : 1;
+      per += x;
+      notes.push(`劈砍 ${x}：目標 ${targetModels()} 名模型，每把 +${x * g}（所有攻擊指定同一目標時）`);
+    }
+    return { n: per * g * (qty || 1), notes };
+  }
+  function addFlat(a, n) {
+    if (!n) return a;
+    if (typeof a === 'number') return a + n;
+    const s = String(a);
+    const m = /^(.*?)(?:\+(\d+))?$/.exec(s);
+    if (!m) return s + '+' + n;
+    const base = m[1];
+    const plus = Number(m[2] || 0) + n;
+    return plus ? `${base}+${plus}` : base;
+  }
+  V.bonusFor = bonusFor;
+  V.addFlat = addFlat;
+  const _calc = calcRangedWeapon;
+  calcRangedWeapon = function (u, w) {
+    const c = _calc.apply(this, arguments);
+    if (!c || c.hidden) return c;
+    const b = bonusFor(w, c.qty || 1);
+    if (b.n) {
+      c.attacks = addFlat(c.attacks, b.n);
+      c.detNotes = c.detNotes || [];
+      c.detNotes.push(...b.notes);
+    }
+    c.v1219Bonus = b.n;
+    return c;
+  };
+  function meleeAttacks(u, w, shown) {
+    const qty = typeof w.getQty === 'function' ? w.getQty(u) : 1;
+    const b = bonusFor(w, qty || 1);
+    return b.n ? addFlat(shown, b.n) : shown;
+  }
+
+  // 近戰卡的攻擊次數在繪製時寫入，繪製後依目標模型數補上劈砍／爆破
+  function paintMelee() {
+    if (groupsOf5() <= 0) return;
+    const phase = PHASES[state.phaseIdx];
+    if (!phase || phase.id !== 'fight') return;
+    const cards = [...document.querySelectorAll('#units-container .weapon-card')];
+    // 以單位順序對應：只處理近戰區段
+    document.querySelectorAll('#units-container .weapon-section').forEach(sec => {
+      const label = sec.querySelector('.section-label');
+      if (!label || !/近戰/.test(label.textContent)) return;
+      const unitEl = sec.closest('[data-unit], .unit-card') ;
+      // 從卡片 onclick 取得單位與武器
+      sec.querySelectorAll('.weapon-card').forEach(card => {
+        const oc = card.getAttribute('onclick') || '';
+        const m = /toggleWeaponFired\('([^']+)','([^']+)'/.exec(oc);
+        if (!m) return;
+        const uDef = UNITS_DEF.find(u => u.id === m[1]);
+        if (!uDef) return;
+        const w = (uDef.melee || []).find(x => x.id === m[2]);
+        if (!w) return;
+        const qtyEl = card.querySelector('.weapon-qty');
+        if (!qtyEl || qtyEl.dataset.v1219) return;
+        let u;
+        try { u = getHydratedUnit(uDef); } catch (_) { return; }
+        const shownTxt = qtyEl.textContent.replace(/\s*次\s*$/, '');
+        const shown = /^\d+$/.test(shownTxt) ? Number(shownTxt) : shownTxt;
+        const next = meleeAttacks(u, w, shown);
+        if (String(next) !== String(shown)) {
+          qtyEl.textContent = next + ' 次';
+          qtyEl.dataset.v1219 = '1';
+        }
+      });
+    });
+    void cards;
+  }
+
+  window.setTgtModels = function (n) {
+    state.tgt = state.tgt || {};
+    state.tgt.models = Math.max(1, Math.min(60, Math.floor(Number(n) || 1)));
+    saveState(); render();
+  };
+  window.setEnemyDef = function (k, v) {
+    state.tgt = state.tgt || {};
+    if (k === 'T') state.tgt.enemyT = Math.max(1, Math.min(20, Math.floor(Number(v) || 4)));
+    if (k === 'Sv') state.tgt.enemySv = Math.max(2, Math.min(7, Math.floor(Number(v) || 3)));
+    if (k === 'Inv') {
+      const n = Number(v);
+      state.tgt.enemyInv = (!v || v === 'none' || !Number.isFinite(n) || n <= 0) ? 0 : Math.max(2, Math.min(6, Math.floor(n)));
+    }
+    saveState(); render();
+  };
+  window.setEnemyPreset = function (name) {
+    const p = { inf: [4, 3, 0], term: [5, 2, 4], veh: [10, 3, 0] }[name];
+    if (!p) return;
+    state.tgt = state.tgt || {};
+    state.tgt.enemyT = p[0]; state.tgt.enemySv = p[1]; state.tgt.enemyInv = p[2];
+    saveState(); render();
+  };
+
+  function woundNeed(s, t) {
+    s = Number(s); t = Number(t);
+    if (!(s > 0) || !(t > 0)) return 4;
+    if (s >= t * 2) return 2;
+    if (s > t) return 3;
+    if (s === t) return 4;
+    if (s * 2 <= t) return 6;
+    return 5;
+  }
+  function avgAttacks(a) {
+    if (typeof a === 'number') return a;
+    const s = String(a);
+    let total = 0, ok = false;
+    s.split(/[＋+]/).forEach((part, i) => {
+      const m = /^(\d*)D(\d+)$/i.exec(part.trim());
+      if (m) { total += Number(m[1] || 1) * (Number(m[2]) + 1) / 2; ok = true; }
+      else if (/^\d+$/.test(part.trim())) { total += Number(part.trim()); ok = true; }
+    });
+    return ok ? total : 0;
+  }
+  function avgDmg(d) {
+    if (typeof d === 'number') return d;
+    const s = String(d);
+    const m = /^(\d*)D(\d+)(?:\+(\d+))?$/i.exec(s);
+    if (m) return Number(m[1] || 1) * (Number(m[2]) + 1) / 2 + Number(m[3] || 0);
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function saveNeed(sv, ap, inv) {
+    let need = Number(sv) || 7;
+    const pen = Math.abs(Number(ap) || 0);
+    need += pen;
+    if (inv) need = Math.min(need, Number(inv));
+    return need;
+  }
+  function pNeed(n) { // 需要 n+ 的成功機率；7+ 表示不可能（仍有未修正？簡化為 0，6+ 為 1/6）
+    if (n <= 2) return 5 / 6;
+    if (n >= 7) return 0;
+    return (7 - n) / 6;
+  }
+  V.woundNeed = woundNeed;
+  V.estimate = function (u, w, melee) {
+    const T = state.tgt || {};
+    const t = Number(T.enemyT) || 4;
+    const sv = Number(T.enemySv) || 3;
+    const inv = Number(T.enemyInv) || 0;
+    let attacks, hit, s, ap, d, torrent = false;
+    if (melee) {
+      const qty = w.getQty(u);
+      attacks = meleeAttacks(u, w, w.getAttacks(u));
+      hit = w.ws;
+      s = w.s; ap = w.ap; d = w.d;
+    } else {
+      const c = calcRangedWeapon(u, w);
+      if (!c || c.hidden) return null;
+      attacks = c.attacks; hit = c.isTorrent ? 0 : c.effHit; torrent = !!c.isTorrent;
+      s = c.s; ap = c.ap; d = c.d;
+    }
+    const nA = avgAttacks(attacks);
+    const pH = torrent ? 1 : pNeed(Number(hit) || 4);
+    const pW = pNeed(woundNeed(s, t));
+    const needSv = saveNeed(sv, ap, inv);
+    const pFail = 1 - pNeed(needSv);
+    const unsaved = nA * pH * pW * pFail;
+    const dmg = unsaved * avgDmg(d);
+    return { attacks, nA, hit: torrent ? '自動' : hit + '+', wound: woundNeed(s, t) + '+', save: needSv >= 7 ? '—' : needSv + '+', unsaved, dmg, s, ap };
+  };
+
+  function calcPanelHtml() {
+    const T = state.tgt || {};
+    const models = targetModels();
+    const t = Number(T.enemyT) || 4;
+    const sv = Number(T.enemySv) || 3;
+    const inv = Number(T.enemyInv) || 0;
+    const preset = (a, b, c, id, label) => `<button class="seg-btn ${t === a && sv === b && inv === c ? 'active-amber' : ''}" onclick="setEnemyPreset('${id}')">${label}</button>`;
+    let rows = '';
+    const phase = PHASES[state.phaseIdx];
+    const melee = phase && phase.id === 'fight';
+    if (phase && (phase.id === 'shooting' || phase.id === 'fight')) {
+      UNITS_DEF.forEach(u => {
+        if (isDestroyed(u)) return;
+        const hyd = getHydratedUnit(u);
+        const ws = melee ? (u.melee || []) : (u.ranged || []);
+        ws.forEach(w => {
+          try {
+            if (melee ? w.getQty(hyd) <= 0 : false) return;
+            const est = V.estimate(hyd, w, melee);
+            if (!est) return;
+            rows += `<div class="v1219-est"><b>${esc(u.name)}</b> · ${esc(w.name)}：攻擊 ${esc(String(est.attacks))}・命中 ${est.hit}・造傷 ${est.wound}・豁免 ${est.save}・未保存期望 ${est.unsaved.toFixed(2)}・傷害期望 ${est.dmg.toFixed(2)}</div>`;
+          } catch (_) {}
+        });
+      });
+    }
+    return `<div class="cfg-group v1219-calc" id="v1219-calc" style="margin:8px 0;">
+      <div class="cfg-title"><span>🎯 目標模型數與敵方防禦</span></div>
+      <div class="v1219-row"><span>目標模型數</span>
+        <button class="mini-btn" onclick="setTgtModels(${models - 1})">-</button>
+        <strong id="v1219-models">${models}</strong>
+        <button class="mini-btn" onclick="setTgtModels(${models + 1})">+</button>
+        ${[1, 5, 10, 20].map(n => `<button class="seg-btn ${models === n ? 'active-amber' : ''}" onclick="setTgtModels(${n})">${n}</button>`).join('')}
+      </div>
+      <div class="cfg-opt-stat">爆破／劈砍：目標每滿 5 名模型，每把武器額外加上該關鍵字的數值（官方核心規則 §24.05、§24.06）。預設 1 名，不改變原本的攻擊次數。</div>
+      <div class="v1219-row"><span>敵方防禦</span>
+        ${preset(4, 3, 0, 'inf', '步兵 T4／3+')}
+        ${preset(5, 2, 4, 'term', '終結者 T5／2+／4++')}
+        ${preset(10, 3, 0, 'veh', '載具 T10／3+')}
+      </div>
+      <div class="v1219-row">
+        <label>韌性 T <input id="v1219-T" type="number" min="1" max="20" value="${t}" onchange="setEnemyDef('T', this.value)"></label>
+        <label>護甲 Sv <input id="v1219-Sv" type="number" min="2" max="7" value="${sv}" onchange="setEnemyDef('Sv', this.value)"></label>
+        <label>特保 <select id="v1219-Inv" onchange="setEnemyDef('Inv', this.value)">${[['0', '無'], ['2', '2++'], ['3', '3++'], ['4', '4++'], ['5', '5++'], ['6', '6++']].map(([v, l]) => `<option value="${v}" ${String(inv) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      </div>
+      <div class="cfg-opt-stat">期望值為簡化估算：未計入致命打擊、持續命中、重骰與忽略痛苦。護甲會被穿甲修正，特保取較佳者。</div>
+      <div id="v1219-est-list">${rows || '<div class="cfg-opt-stat">在射擊或近戰階段顯示各武器的期望。</div>'}</div>
+    </div>`;
+  }
+
+  const _tgt = renderTgtPanel;
+  renderTgtPanel = function () {
+    const r = _tgt.apply(this, arguments);
+    const el = document.getElementById('tgt-panel');
+    if (el && el.innerHTML && !document.getElementById('v1219-calc')) el.insertAdjacentHTML('beforeend', calcPanelHtml());
+    return r;
+  };
+
+  // ---------- ⑤ 備份與還原 ----------
+  const BACKUP_KEYS = ['tau_hud_v10', 'wh_dg_v12', 'wh_orks_v12', 'wh_terminal_faction',
+    'tau_hud_v10_mode_v127', 'wh_dg_v12_mode_v127', 'wh_orks_v12_mode_v127',
+    'tau_hud_v10_backup_v10', 'tau_1000_montka_hud_v9'];
+  V.backupKeys = BACKUP_KEYS;
+  V.exportBackup = function () {
+    const data = {};
+    BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) data[k] = v; });
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+    const payload = { app: 'warhammer-terminal', version: 'v12.19', exportedAt: now.toISOString(), data };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `warhammer-terminal-backup-${stamp}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    V.lastExport = payload;
+    return payload;
+  };
+  V.validateBackup = function (obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, error: '檔案不是備份物件' };
+    if (obj.app !== 'warhammer-terminal') return { ok: false, error: '不是戰鎚終端的備份（缺少 app 標記）' };
+    if (!obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) return { ok: false, error: '備份缺少 data' };
+    const keys = Object.keys(obj.data);
+    if (!keys.length) return { ok: false, error: '備份裡沒有任何資料' };
+    const bad = keys.filter(k => !BACKUP_KEYS.includes(k));
+    if (bad.length) return { ok: false, error: '含有不認得的項目：' + bad.join('、') };
+    const badVal = keys.filter(k => typeof obj.data[k] !== 'string');
+    if (badVal.length) return { ok: false, error: '項目內容格式不正確：' + badVal.join('、') };
+    for (const k of keys) {
+      if (k === 'wh_terminal_faction' || /_mode_v127$/.test(k)) continue;
+      try { const p = JSON.parse(obj.data[k]); if (!p || typeof p !== 'object') return { ok: false, error: k + ' 不是有效的存檔' }; }
+      catch (e) { return { ok: false, error: k + ' 無法解析' }; }
+    }
+    return { ok: true, keys, version: obj.version || '', exportedAt: obj.exportedAt || '' };
+  };
+  V.applyBackup = function (obj) {
+    const v = V.validateBackup(obj);
+    if (!v.ok) return v;
+    v.keys.forEach(k => localStorage.setItem(k, obj.data[k]));
+    return v;
+  };
+  function backupHtml() {
+    return `<div class="cfg-group" id="v1219-backup"><div class="cfg-title"><span>🧳 軍表與設定備份</span></div>
+      <div class="cfg-opt-stat">匯出三個陣營的軍表、戰鬥進度與畫面模式成一個 JSON 檔；匯入前會先檢查內容。</div>
+      <div class="ctrl-row" style="flex-wrap:wrap;gap:6px;margin-top:6px;">
+        <button class="btn-chip green" id="v1219-export" onclick="V1219.exportBackup()">匯出備份</button>
+        <button class="btn-chip purple" id="v1219-import" onclick="document.getElementById('v1219-file').click()">匯入還原</button>
+        <input id="v1219-file" type="file" accept="application/json,.json" style="display:none" onchange="V1219.onFile(this)">
+      </div>
+      <div id="v1219-backup-msg" class="cfg-opt-stat" style="margin-top:6px;"></div>
+    </div>`;
+  }
+  V.onFile = function (input) {
+    const f = input.files && input.files[0];
+    input.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let obj;
+      try { obj = JSON.parse(String(reader.result)); }
+      catch (e) { showBackupMsg('無法讀取：不是有效的 JSON'); return; }
+      const v = V.validateBackup(obj);
+      if (!v.ok) { showBackupMsg('無法還原：' + v.error); return; }
+      const summary = `備份版本 ${v.version || '未知'}，時間 ${v.exportedAt || '未知'}。將還原：${v.keys.join('、')}。這會覆蓋目前的存檔。`;
+      if (!confirm('匯入還原？\n' + summary)) { showBackupMsg('已取消匯入'); return; }
+      V.applyBackup(obj);
+      location.reload();
+    };
+    reader.readAsText(f);
+  };
+  function showBackupMsg(t) {
+    const el = document.getElementById('v1219-backup-msg');
+    if (el) el.textContent = t;
+    try { showToast(t); } catch (_) {}
+  }
+  const _roster = renderRosterModal;
+  renderRosterModal = function () {
+    const r = _roster.apply(this, arguments);
+    const el = document.getElementById('roster-body');
+    if (el && !document.getElementById('v1219-backup')) el.insertAdjacentHTML('beforeend', backupHtml());
+    paintMission();
+    return r;
+  };
+
+  const css = document.createElement('style');
+  css.id = 'v1219-css';
+  css.textContent = `
+    .v1219-sc { display:inline-block; margin-left:4px; font-size:10px; color:#fde68a; border:1px solid rgba(245,158,11,.55); border-radius:999px; padding:0 5px; white-space:nowrap; }
+    .v1219-mtag { display:inline-block; margin:2px 0 2px 4px; font-size:10px; font-weight:700; color:#dbeafe; border:1px solid rgba(96,165,250,.55); border-radius:999px; padding:0 6px; white-space:nowrap; }
+    .v1219-mtag small { font-weight:600; opacity:.8; }
+    .v1219-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px; font-size:12.5px; }
+    .v1219-row input, .v1219-row select { width:64px; padding:4px 6px; }
+    .v1219-est { font-size:12px; margin-top:4px; line-height:1.45; }
+  `;
+  document.head.appendChild(css);
+
+  const _render = render;
+  render = function () {
+    const r = _render.apply(this, arguments);
+    try { paintSC(); paintMelee(); paintMission(); } catch (e) { console.warn('v12.19 paint', e); }
+    return r;
+  };
+  if (typeof BV !== 'undefined' && typeof BV.render === 'function') {
+    const _bv = BV.render;
+    BV.render = function () {
+      const r = _bv.apply(this, arguments);
+      try { paintMission(); } catch (e) { console.warn('v12.19 mission', e); }
+      return r;
+    };
+  }
+  try { render(); } catch (e) { console.warn('v12.19', e); }
+
+  // 更新詞條提示：第 1 戰鬥輪改為自動加入
+  try {
+    const g = GLOSSARY.strategic_commander;
+    if (g && g.tip) g.tip = g.tip.replace('第 1 戰鬥輪開始時請自行 +1CP', '開始戰鬥或重置戰局時，若仍在第 1 戰鬥輪，會自動 +1CP');
+  } catch (_) {}
 })();
 
 </script>

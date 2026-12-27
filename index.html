@@ -522,7 +522,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.24・更新 2026-12-27<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.25・更新 2026-12-28<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -765,7 +765,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.24・更新 2026-12-27<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.25・更新 2026-12-28<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -11835,6 +11835,132 @@ window.V1222 = { version: 'v12.22' };
     });
     run();
   }
+})();
+
+// ==========================================
+// v12.25：陣營首頁直接顯示各陣營 Meta 摘要，並可從首頁開啟任一陣營的完整 Meta 報告
+// ==========================================
+(() => {
+  const V = window.V1225 = { version: 'v12.25', shown: null, fromHome: false };
+  const KEYS = ['tau', 'dg', 'orks'];
+  const NAMES = { tau: '鈦帝國', dg: '死亡守衛', orks: '歐克' };
+  const E = s => esc(s == null ? '' : s);
+  const metaOf = k => { try { return (typeof META_BY_FACTION === 'object' && META_BY_FACTION && META_BY_FACTION[k]) || null; } catch (_) { return null; } };
+  const homeOpen = () => { const h = document.getElementById('home-overlay'); return !!(h && h.classList.contains('open')); };
+  const css = document.createElement('style');
+  css.id = 'v1225-css';
+  css.textContent = [
+    '#meta-modal { z-index: 260; } /* v12.25：高於陣營首頁（z-index 200） */',
+    '.home-fac { display: flex; flex-direction: column; gap: 6px; }',
+    '.home-meta-row { display: flex; align-items: stretch; gap: 8px; padding: 0 2px; }',
+    '.home-meta-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; font-size: 12px; line-height: 1.45; color: #fde68a; overflow-wrap: anywhere; padding: 2px 4px; }',
+    '.home-meta-sum .home-meta-sub { color: var(--muted); font-size: 11px; }',
+    '.home-meta-btn { flex: 0 0 auto; min-height: 40px; min-width: 112px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(245,158,11,.55); background: var(--panel); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }',
+    '.home-meta-btn:active { transform: scale(0.98); }',
+    '.v1225-meta-tabs { display: flex; gap: 6px; margin: 0 0 10px; }',
+    '.v1225-meta-tab { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 6px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }',
+    '.v1225-meta-tab.on { border-color: var(--ochre); background: rgba(245,158,11,.22); color: #fde68a; box-shadow: 0 0 0 1px var(--ochre) inset; }',
+    '.v1225-preset-note { margin-top: 8px; }'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  // ---- 首頁：每張陣營卡下方加上即時 Meta 摘要與「📊 查看 Meta」 ----
+  function summaryHtml(k) {
+    const M = metaOf(k);
+    if (!M) return '<span class="home-meta-sub">尚無 Meta 資料</span>';
+    const F = M.factionStanding || {};
+    const a = [];
+    if (F.winRate != null) a.push('勝率 ' + E(F.winRate) + '%');
+    if (F.rank != null) a.push('全陣營第 ' + E(F.rank) + (F.ofFactions != null ? '／' + E(F.ofFactions) : ''));
+    const b = [];
+    if (F.games != null) b.push(E(F.games) + ' 場');
+    if (M.updatedAt) b.push('更新 ' + E(M.updatedAt));
+    return '📊 ' + (a.join('・') || 'Meta') + (b.length ? '<span class="home-meta-sub">' + E('') + '<br/>' + b.join('・') + '</span>' : '');
+  }
+  function decorateHome() {
+    const grid = document.getElementById('home-grid'); if (!grid) return;
+    [...grid.children].forEach(card => {
+      if (!card.classList || !card.classList.contains('home-card')) return;
+      const k = KEYS.find(x => card.classList.contains('fac-' + x)); if (!k) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'home-fac fac-' + k;
+      wrap.dataset.fac = k;
+      card.parentNode.insertBefore(wrap, card);
+      wrap.appendChild(card);
+      const row = document.createElement('div');
+      row.className = 'home-meta-row';
+      row.innerHTML = '<div class="home-meta-sum" data-fac="' + k + '">' + summaryHtml(k) + '</div>'
+        + '<button type="button" class="home-meta-btn" data-fac="' + k + '" aria-label="查看' + NAMES[k] + ' Meta">📊 查看 Meta</button>';
+      wrap.appendChild(row);
+      row.querySelector('.home-meta-btn').addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        openMetaModal(k);
+      });
+    });
+  }
+  const _renderHome = window.renderHome;
+  window.renderHome = function () {
+    const r = _renderHome.apply(this, arguments);
+    try { decorateHome(); } catch (e) { console.warn('v12.25 home', e); }
+    return r;
+  };
+
+  // ---- Meta 視窗：可指定陣營，頂部三陣營分頁 ----
+  function ensureTabs() {
+    let t = document.getElementById('v1225-meta-tabs');
+    if (t) return t;
+    const body = document.getElementById('meta-body'); if (!body) return null;
+    t = document.createElement('div');
+    t.id = 'v1225-meta-tabs';
+    t.className = 'v1225-meta-tabs';
+    t.setAttribute('role', 'tablist');
+    t.innerHTML = KEYS.map(k => '<button type="button" class="v1225-meta-tab" role="tab" data-fac="' + k + '">' + NAMES[k] + '</button>').join('');
+    body.parentNode.insertBefore(t, body);
+    t.addEventListener('click', ev => {
+      const b = ev.target.closest('.v1225-meta-tab'); if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      V.shown = b.dataset.fac;
+      renderMetaBody();
+      const card = b.closest('.modal-card'); if (card) card.scrollTop = 0;
+    });
+    return t;
+  }
+  function afterRender(k) {
+    const t = ensureTabs();
+    if (t) [...t.querySelectorAll('.v1225-meta-tab')].forEach(b => { const on = b.dataset.fac === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    const body = document.getElementById('meta-body'); if (!body) return;
+    body.dataset.fac = k;
+    // 範本屬於目前載入的陣營：從首頁開啟、或檢視其他陣營時不提供「一鍵套用範本」，避免套到錯誤的軍表
+    if (homeOpen() || k !== FID) {
+      let removed = false;
+      [...body.querySelectorAll('.cfg-group')].forEach(g => { if (/一鍵套用範本/.test((g.querySelector('.cfg-title') || {}).textContent || '')) { g.remove(); removed = true; } });
+      if (removed || k !== FID) {
+        const n = document.createElement('div');
+        n.className = 'cfg-opt-stat v1225-preset-note';
+        n.textContent = k !== FID ? 'ℹ️ 一鍵套用範本只在進入該陣營後提供。' : 'ℹ️ 選擇陣營進入後，可在 Meta 面板一鍵套用範本。';
+        body.appendChild(n);
+      }
+    }
+  }
+  const _renderMetaBody = window.renderMetaBody;
+  window.renderMetaBody = function () {
+    const k = KEYS.includes(V.shown) ? V.shown : FID;
+    const M = metaOf(k);
+    const prev = META_DATA;
+    if (M) META_DATA = M;
+    let r;
+    try { r = _renderMetaBody.apply(this, arguments); } finally { META_DATA = prev; }
+    try { afterRender(k); } catch (e) { console.warn('v12.25 meta', e); }
+    return r;
+  };
+  const _openMetaModal = window.openMetaModal;
+  window.openMetaModal = function (factionKey) {
+    V.shown = KEYS.includes(factionKey) ? factionKey : (ACTIVE_FACTION || FID || 'tau');
+    V.fromHome = homeOpen();
+    return _openMetaModal.apply(this, []);
+  };
+
+  try { renderHome(); } catch (e) { console.warn('v12.25 init', e); }
 })();
 
 </script>

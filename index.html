@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.19・更新 2026-12-27<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.20・更新 2026-12-27<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.19・更新 2026-12-27<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.20・更新 2026-12-27<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1059,6 +1059,85 @@ const U = {
       m: c => [c.arm1 === 'sword' && M('Knight-Despoiler', 'Reaper chainsword – strike', '收割者鏈鋸劍（重擊）'), c.arm1 === 'sword' && M('Knight-Despoiler', 'Reaper chainsword – sweep', '收割者鏈鋸劍（橫掃）'),
         c.arm2 === 'claw' && M('Knight-Despoiler', 'Warpstrike claw – strike', '躍遷打擊爪（重擊）'), c.arm2 === 'claw' && M('Knight-Despoiler', 'Warpstrike claw – sweep', '躍遷打擊爪（橫掃）'), M('Knight-Despoiler', 'Titanic feet', '泰坦之足')].filter(Boolean) } }
 };
+  // v12.20：官方 MFM v1.7 死亡守衛 15 個單位（Wahapedia 11 版資料表；點數取自 build1214/points_compare.json）
+  const kwDG = suf => packKw(String(suf || '').toLowerCase());
+  const RDG = (zh, rng, a, bs, s, ap, d, suf, ex) => { const p = kwDG(suf); return [zh, rng, a, bs, s, ap, d, p.k, Object.assign({ en: zh }, p.ex, ex || {})]; };
+  const MDG = (zh, a, ws, s, ap, d, suf, ex) => { const p = kwDG(suf); return [zh, a, ws, s, ap, d, p.k, Object.assign({ en: zh }, p.ex, ex || {})]; };
+  Object.assign(U, {
+    land_raider: { n: '混沌蘭德掠奪者', en: 'Chaos Land Raider', role: '載具・運輸', t: 'vehicle', dt: false, dd: 'D6', dmg: 5, tags: ['vehicle', 'transport'],
+      st: { M: '10"', T: 12, Sv: '2+', W: 16, Ld: '6+', OC: 5 }, cost: { first: 220, later: 240, after: 2 },
+      ab: ['致命毀滅 D6', '受損 1–5 血：命中 -1', '突擊坡道：本模型一般移動後下車的單位，該次下車視為突擊下車', '運輸：14 個死亡守衛步兵模型，終結者佔 2 個位置', '裝備選項：可裝 1 組合爆矢槍或 1 組合武器，並可裝 1 浩劫發射器'],
+      r: [RDG('碎魂雷射砲 ×2', '48"', 2, 3, 12, -3, 'D6+1', '', { mul: 2 }), RDG('雙聯重型爆矢槍', '36"', 3, 3, 5, -1, 2, 'lethal hits sustained hits 1 twin-linked')],
+      m: [MDG('裝甲履帶', 6, 4, 8, 0, 1, '')] },
+    pred_annihilator: { n: '混沌掠食者殲滅型', en: 'Chaos Predator Annihilator', role: '載具', t: 'vehicle', dd: 'D3', dmg: 4, tags: ['vehicle'],
+      st: { M: '10"', T: 10, Sv: '3+', W: 11, Ld: '6+', OC: 3 }, cost: { first: 130, later: 140, after: 2 },
+      ab: ['致命毀滅 D3', '受損 1–4 血：命中 -1', '噬金屬感染：你的射擊階段，本模型射擊後選 1 個被命中的敵方怪獸或載具，擲 D6（若該單位受折磨則 +1），5+ 造成 D3 致命傷', '裝備選項：可裝 2 雷射砲或 2 重型爆矢槍；可裝 1 組合武器或 1 組合爆矢槍；可裝 1 浩劫發射器'],
+      r: [RDG('掠食者雙聯雷射砲', '48"', 1, 3, 14, -3, 'D6+1', 'twin-linked')],
+      m: [MDG('裝甲履帶', 3, 4, 6, 0, 1, '')] },
+    pred_destructor: { n: '混沌掠食者破壞型', en: 'Chaos Predator Destructor', role: '載具', t: 'vehicle', dd: 'D3', dmg: 4, tags: ['vehicle'],
+      st: { M: '10"', T: 10, Sv: '3+', W: 11, Ld: '6+', OC: 3 }, cost: { first: 140, later: 150, after: 2 },
+      ab: ['致命毀滅 D3', '受損 1–4 血：命中 -1', '腐蝕疾病彈幕：你的射擊階段，本模型射擊後選 1 個被命中的敵單位（怪獸與載具除外）；直到階段結束，友軍死亡守衛單位對其遠程攻擊的穿甲改善 1', '裝備選項：可裝 2 重型爆矢槍或 2 雷射砲；可裝 1 組合爆矢槍或 1 組合武器；可裝 1 浩劫發射器'],
+      r: [RDG('掠食者自動砲', '48"', 4, 3, 9, -1, 3, 'lethal hits rapid fire 2')],
+      m: [MDG('裝甲履帶', 3, 4, 6, 0, 1, '')] },
+    daemon_prince_wings: { n: '有翼納垢惡魔親王', en: 'Daemon Prince of Nurgle with Wings', role: '怪獸・角色・惡魔・飛行', t: 'monster', char: true, fly: true, dd: 'D3', tags: ['daemon'],
+      st: { M: '12"', T: 11, Sv: '2+', W: 10, Ld: '6+', OC: 3, inv: '4+' }, cost: { first: 160 },
+      ab: ['戰略指揮官：戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）', '致命毀滅 D3', '深度打擊', '駭人面容：本模型結束衝鋒移動時，選 1 個交戰中的敵單位，該單位須做戰震檢定，且該檢定 -1', '衰弱瘴氣（光環）：6" 內敵單位（怪獸與載具除外）被選為撤退時，其模型須做絕望逃脫檢定；若該單位戰震，這些檢定 -1'],
+      r: [RDG('地獄砲', '24"', 3, 2, 7, -1, 2, 'lethal hits')],
+      m: [MDG('地獄鍛造武器（重擊）', 7, 2, 8, -2, 3, 'lethal hits'), MDG('地獄鍛造武器（橫掃）', 14, 2, 6, -1, 1, 'lethal hits')] },
+    helbrute: { n: '地獄獸', en: 'Helbrute', role: '載具・步行者', t: 'vehicle', dd: 1, tags: ['vehicle', 'walker'],
+      st: { M: '7"', T: 9, Sv: '2+', W: 8, Ld: '6+', OC: 3 }, cost: { first: 105 },
+      ab: ['致命毀滅 1', '病惡：本模型攻擊受折磨單位時，造傷 +1', '口沫狂亂：若本模型除近戰武器外還裝備兩把近戰武器，那兩把武器的攻擊次數 +2', '裝備選項：多管熔融砲可換成電漿砲、雙聯自動砲、雙聯雷射砲、雙聯重型爆矢槍或額外地獄獸拳；地獄獸拳可換成飛彈發射器、地獄獸錘或動力鞭'],
+      r: [RDG('多管熔融砲', '18"', 2, 3, 9, -4, 'D6', 'melta 2 lethal hits')],
+      m: [MDG('地獄獸拳', 5, 3, 12, -2, 3, ''), MDG('近戰武器', 5, 3, 6, 0, 1, '')] },
+    icon_bearer: { n: '聖像持有者', en: 'Icon Bearer', role: '角色', t: 'infantry', char: true, tags: [],
+      st: { M: '5"', T: 6, Sv: '3+', W: 4, Ld: '5+', OC: 1 }, cost: { first: 45 }, leads: '瘟疫戰士（可與另一名領袖同隊）',
+      ab: ['領袖', '不潔聖像：帶領單位時，該單位模型的目標控制 +1', '疾病祝福聖像：每場 1 次，任何階段開始時，可選 12" 內 1 個處於戰震的友軍死亡守衛單位，使其不再戰震'],
+      r: [RDG('爆矢槍', '24"', 2, 3, 5, -1, 1, 'lethal hits')],
+      m: [MDG('瘟疫小刀', 4, 3, 5, -1, 1, 'lethal hits')] },
+    miasmic_malignifier: { n: '瘴毒機', en: 'Miasmic Malignifier', role: '工事', t: 'vehicle', dd: 'D3', tags: ['fortification'],
+      st: { M: '-', T: 10, Sv: '3+', W: 12, Ld: '6+', OC: 0 }, cost: { first: 105 },
+      ab: ['致命毀滅 D3', '腐臭霧（光環）：以增援方式部署的敵單位不能部署在本模型 12" 內', '疾病掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1'],
+      r: [RDG('瘴氣噴湧', '9"', '2D6', 0, 3, 0, 1, 'ignores cover torrent')],
+      m: [] },
+    plague_surgeon: { n: '瘟疫軍醫', en: 'Plague Surgeon', role: '角色', t: 'infantry', char: true, tags: [],
+      st: { M: '5"', T: 6, Sv: '3+', W: 4, Ld: '6+', OC: 1 }, cost: { first: 50 }, leads: '瘟疫戰士（可與另一名領袖同隊）',
+      ab: ['領袖', '污染醫療器：帶領單位時，你的指揮階段可讓該單位 1 名被摧毀的護衛模型歸隊', '發炎感染：肉搏階段開始時選 1 個交戰中的敵單位；直到階段結束，本模型攻擊該單位時未修正命中 5+ 即暴擊，若該單位低於半數兵力則改為 4+'],
+      r: [RDG('爆矢手槍', '12"', 1, 3, 5, -1, 1, 'lethal hits pistol')],
+      m: [MDG('禍劍', 4, 3, 5, -2, 2, 'lethal hits')] },
+    tallyman: { n: '記帳人', en: 'Tallyman', role: '角色', t: 'infantry', char: true, tags: [],
+      st: { M: '5"', T: 6, Sv: '3+', W: 4, Ld: '6+', OC: 1 }, cost: { first: 60 }, leads: '瘟疫戰士（可與另一名領袖同隊）',
+      ab: ['領袖', '惡意計算：帶領單位時，該單位模型攻擊時可忽略對彈道技術、武器技術或命中擲骰的任何修正', '七重詠唱：你的指揮階段，若本模型在戰場上，擲 2D6，7+ 獲得 1CP'],
+      r: [RDG('電漿手槍（標準）', '12"', 1, 3, 7, -2, 1, 'pistol', { oc: { s: 8, ap: -3, d: '2', kws: ['hazardous'] } })],
+      m: [MDG('近戰武器', 4, 3, 5, 0, 1, '')] },
+    beasts_nurgle: { n: '納垢獸', en: 'Beasts of Nurgle', role: '野獸・惡魔・瘟疫軍團', t: 'beast', dd: 1, tags: ['daemon', 'plague_legions'],
+      st: { M: '6"', T: 9, Sv: '6+', W: 7, Ld: '7+', OC: 3, inv: '5+' }, sizes: [[1, 70], [2, 140]],
+      ab: ['致命毀滅 1', '深度打擊', '斥候 6"', '怪誕再生：每個階段結束時，若本單位中的納垢獸失去傷口但未被摧毀，該模型回復所有失去的傷口'],
+      m: [MDG('腐敗附肢', 6, 4, 6, -1, 2, 'devastating wounds')] },
+    great_unclean_one: { n: '大不潔者', en: 'Great Unclean One', role: '怪獸・角色・靈能者・惡魔・瘟疫軍團', t: 'monster', char: true, dd: 'D6', dmg: 7, tags: ['psyker', 'daemon', 'plague_legions'],
+      st: { M: '7"', T: 12, Sv: '5+', W: 20, Ld: '6+', OC: 5, inv: '4+', fnp: '6+' }, cost: { first: 255, later: 270, after: 2 },
+      ab: ['致命毀滅 D6', '深度打擊', '忽略痛苦 6+', '受損 1–7 血：命中 -1', '納垢惡魔領主（光環）：6" 內友軍瘟疫軍團單位的韌性 +1', '納垢之腐（靈能）：你的移動階段結束時，可選 12" 內 1 個敵單位，直到你下個移動階段開始，該單位韌性 -1', '裝備選項：瘟疫連枷可換成膽汁刃；膽汁劍可換成末日鐘'],
+      r: [RDG('瘟疫連枷', '6"', 'D6+1', 3, 7, -2, 2, ''), RDG('腐敗嘔吐', '12"', 'D6+3', 0, 5, -2, 1, 'ignores cover torrent')],
+      m: [MDG('膽汁劍（重擊）', 6, 2, 10, -2, 'D6+1', 'lethal hits'), MDG('膽汁劍（橫掃）', 12, 2, 7, -1, 1, 'lethal hits')] },
+    nurglings: { n: '納垢靈', en: 'Nurglings', role: '蟲群・惡魔・瘟疫軍團', t: 'infantry', tags: ['daemon', 'plague_legions'],
+      st: { M: '5"', T: 3, Sv: '7+', W: 4, Ld: '8+', OC: 0, inv: '5+' }, sizes: [[3, 40], [6, 90]],
+      ab: ['深度打擊', '滲透', '惡作劇：與具此能力單位交戰的敵單位（巨型除外）被選為肉搏時，直到階段結束，該敵單位模型的近戰攻擊命中 -1'],
+      m: [MDG('病爪與牙', 4, 5, 2, 0, 1, 'lethal hits')] },
+    plaguebearers: { n: '瘟疫使者', en: 'Plaguebearers', role: '戰線・惡魔・瘟疫軍團', t: 'infantry', bl: true, tags: ['daemon', 'plague_legions'],
+      st: { M: '5"', T: 5, Sv: '7+', W: 2, Ld: '7+', OC: 2, inv: '5+' }, sizes: [[10, 105]],
+      ab: ['深度打擊', '感染爆發：你的指揮階段結束時，若本單位在你控制的目標標記範圍內，該標記維持由你控制，直到對手在某階段結束時的控制等級高於你', '惡魔聖像：持有者單位的領導力為 6+', '混沌樂器：持有者單位的衝鋒擲骰 +1'],
+      m: [MDG('瘟疫劍', 2, 3, 4, -1, 1, 'lethal hits')] },
+    plague_drones: { n: '瘟疫蜂騎', en: 'Plague Drones', role: '騎乘・飛行・惡魔・瘟疫軍團', t: 'mounted', fly: true, tags: ['daemon', 'plague_legions'],
+      st: { M: '10"', T: 8, Sv: '6+', W: 5, Ld: '7+', OC: 2, inv: '5+' }, sizes: [[3, 100], [6, 200]],
+      ab: ['深度打擊', '死亡之首：你的射擊階段，本單位射擊後選 1 個被命中的敵單位；直到回合結束，友軍瘟疫軍團單位攻擊該單位時可重擲造傷', '惡魔聖像：持有者單位的領導力為 6+', '混沌樂器：持有者單位的衝鋒擲骰 +1'],
+      r: [RDG('死亡之首', '12"', 'D3', 4, 4, 0, 1, 'blast lethal hits')],
+      m: [MDG('腐臭口器', 2, 4, 5, -1, 2, 'extra attacks lethal hits'), MDG('瘟疫劍', 2, 3, 4, -1, 1, 'lethal hits')] },
+    rotigus: { n: '羅提格斯', en: 'Rotigus', role: '史詩英雄・怪獸・角色・靈能者・惡魔・瘟疫軍團', t: 'monster', char: true, lg: true, dd: 'D6', dmg: 7, tags: ['psyker', 'daemon', 'plague_legions'],
+      st: { M: '7"', T: 12, Sv: '5+', W: 22, Ld: '6+', OC: 5, inv: '4+', fnp: '6+' }, cost: { first: 270 },
+      ab: ['致命毀滅 D6', '深度打擊', '忽略痛苦 6+', '受損 1–7 血：命中 -1', '惡毒祝福（靈能）：肉搏階段開始時，可選 24" 內可見的 1 個敵單位；直到階段結束，瘟疫軍團模型對該單位的攻擊傷害 +1', '納垢洪流（光環）：6" 內敵單位的移動 -2"，目標控制 -1'],
+      r: [RDG('鹹澀污穢之流', '12"', '2D6', 0, 8, -2, 1, 'devastating wounds ignores cover torrent')],
+      m: [MDG('瘤杖（重擊）', 7, 2, 10, -3, 3, 'lethal hits psychic'), MDG('瘤杖（橫掃）', 14, 2, 8, -1, 1, 'lethal hits psychic')] }
+  });
+
 U.blight_hauler.cnt = 1;
 
 const DETS = {
@@ -1069,7 +1148,7 @@ const DETS = {
   champions: { name: '傳染勇士', en: 'Champions of Contagion', dp: 2, desc: '多重疾病：每輪開始時可改選 1 種瘟疫作為全軍選定瘟疫', short: 'CoC' },
   hammer: { name: '莫塔里安之錘', en: 'Mortarion’s Hammer', dp: 2, desc: '瘴氣轟炸：每輪開始選距我方所有模型 >12" 的敵單位受折磨至輪結束（Incursion 1 隊／Strike Force 2 隊／Onslaught 3 隊）', short: 'MH' },
   deathlord: { name: '死亡領主之選', en: 'Death Lord’s Chosen', dp: 2, desc: '致命媒介：對手指揮階段，每個受折磨敵單位擲 2D6（半損 -1），≤6 受 D3 致命傷', short: 'DLC' },
-  tallyband: { name: '計數群召喚者', en: 'Tallyband Summoners', dp: 2, desc: '迴響腐臭：可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7" 內互相增益（DG 傳染範圍 +3"）；惡魔軍團總點數上限 500／1000／1500（Incursion／Strike Force／Onslaught），且不能擔任戰帥。本工具未收錄惡魔單位', short: 'TS' },
+  tallyband: { name: '計數群召喚者', en: 'Tallyband Summoners', dp: 2, desc: '迴響腐臭：可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7" 內互相增益（DG 傳染範圍 +3"）；惡魔軍團總點數上限 500／1000／1500（Incursion／Strike Force／Onslaught），且不能擔任戰帥。納垢惡魔單位已收錄於資料卡與構築器', short: 'TS' },
   flyblown: { name: '蠅群大軍', en: 'Flyblown Host', dp: 1, tag: 'FLYBLOWN', desc: '害蟲迷霧：宣告戰鬥編組時選至多 2 隊瘟疫戰士獲【滲透】', short: 'FH' }
 };
 const E = (det, id, name, en, pts, desc, req, unitOnly) => ({ det, id, name: `${name}（${pts} 分${unitOnly ? '・單位升級' : ''}）`, en, pts, desc, req, unitOnly: !!unitOnly });
@@ -1089,7 +1168,7 @@ const ENH = [
   E('virulent', 'revolting_regen', '噁心再生', 'Revolting Regeneration', 30, '持有者獲忽略痛苦 5+', isChar),
   E('champions', 'final_ingredient', '最後原料', 'Final Ingredient', 20, '僅限腐化生物學家：每場 1 次，戰鬥後若擊殺角色，選 1 種瘟疫，受折磨敵單位額外承受', c => c.en === 'Biologus Putrifier'),
   E('champions', 'visions_virulence', '毒疫幻象', 'Visions of Virulence', 15, '僅限瘟疫術士：被瘟疫落塵削弱的敵單位同時受折磨', tagIs('plaguecaster')),
-  E('champions', 'needle_nurgle', '納垢之針', 'Needle of Nurgle', 25, '僅限瘟疫軍醫（本工具未收錄該單位）：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個）', () => false),
+  E('champions', 'needle_nurgle', '納垢之針', 'Needle of Nurgle', 25, '僅限瘟疫軍醫：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個）', c => c.en === 'Plague Surgeon'),
   E('champions', 'cornucophagus', '豐饒吞噬器', 'Cornucophagus', 20, '僅限膿瘡領主：宣告編組時選 1 種瘟疫，其傳染範圍內敵單位額外承受', c => c.en === 'Lord of Poxes'),
   E('hammer', 'eye_affliction', '折磨之眼', 'Eye of Affliction', 20, '所屬單位遠程攻擊受折磨敵單位時獲【忽略掩體】', isChar),
   E('hammer', 'bilemaw', '膽汁之口枯萎', 'Bilemaw Blight', 10, '僅限瘟疫術士：射擊階段開始時，瘟疫之風射程 +12"', tagIs('plaguecaster')),
@@ -1099,9 +1178,9 @@ const ENH = [
   E('deathlord', 'vile_vigour', '邪惡活力', 'Vile Vigour', 15, '僅限終結者：帶領時單位 M +1"，可重擲衝刺', c => isChar(c) && tagIs('terminator')(c)),
   E('deathlord', 'warprot', '亞空間腐爛護符', 'Warprot Talisman', 30, '僅限終結者：每場 1 次，對手回合結束時若未交戰，可回到戰略預備隊', c => isChar(c) && tagIs('terminator')(c)),
   E('deathlord', 'helm_fly_king', '蒼蠅王頭盔', 'Helm of the Fly King', 20, '僅限終結者：帶領時，只有 18" 內的攻擊模型能以遠程攻擊選此單位', c => isChar(c) && tagIs('terminator')(c)),
-  E('tallyband', 'beckoning_blight', '召喚枯萎', 'Beckoning Blight', 20, '僅限 DG 模型：惡魔軍團單位在持有者 12" 內以深度打擊進場時，可距所有敵模型水平 6" 以上（取代 8"）；本工具未收錄惡魔單位', isChar),
+  E('tallyband', 'beckoning_blight', '召喚枯萎', 'Beckoning Blight', 20, '僅限 DG 模型：惡魔軍團單位在持有者 12" 內以深度打擊進場時，可距所有敵模型水平 6" 以上（取代 8"）', isChar),
   E('tallyband', 'fell_harvester', '邪惡收割者', 'Fell Harvester', 10, '持有者近戰武器 A +2', isChar),
-  E('tallyband', 'entropic_knell', '熵之喪鐘', 'Entropic Knell', 15, '僅限大不潔者（本工具未收錄）：對手指揮階段的戰震步驟，其 6" 內低於起始兵力的敵單位做戰震檢定 -1', () => false),
+  E('tallyband', 'entropic_knell', '熵之喪鐘', 'Entropic Knell', 15, '僅限大不潔者：對手指揮階段的戰震步驟，其 6" 內低於起始兵力的敵單位做戰震檢定 -1', c => c.en === 'Great Unclean One'),
   E('tallyband', 'tome_blessings', '豐饒祝福之書', 'Tome of Bounteous Blessings', 20, '僅限瘟疫術士：12" 內惡魔軍團戰震檢定 +1，成功時回復 D3 血（戰線單位可改為歸還至多 D3 個被摧毀模型）', tagIs('plaguecaster')),
   E('flyblown', 'murmuration', '昆蟲群舞', 'Insectile Murmuration', 15, '僅限瘟疫戰士單位：攻擊位於友軍傳染範圍內的單位時，造傷擲 1 可重擲', tagIs('plague_marines'), true),
   E('flyblown', 'plagueveil', '瘟疫面紗', 'Plagueveil', 15, '僅限瘟疫戰士單位：偵測範圍 -3"', tagIs('plague_marines'), true)
@@ -1179,7 +1258,13 @@ const PRESETS = {
     lo: lo => { lo.extras = ['mortarion', 'typhus', 'blightbringer', 'poxwalkers', 'poxwalkers', 'poxwalkers', 'plaguecaster', 'plaguecaster', 'rhino', 'defiler', 'bloat_drone', 'blight_hauler', 'blight_hauler', 'knight_despoiler'];
       lo.xcfg = { poxwalkers_1: { size: 20 }, poxwalkers_2: { size: 10 }, poxwalkers_3: { size: 10 }, rhino_1: { extra: 'cb', havoc: 'add' }, defiler_1: { flamer: 'hra', hml: 'hra' }, bloat_drone_1: { arm: 'mower' }, knight_despoiler_1: { melta: 'stubber', arm1: 'bc', arm2: 'bc', shoulder: 'ruinspear' } };
       lo.warlord = 'x_mortarion_1'; lo.upg = [{ id: 'sorrowsyphon', unit: 'x_plaguecaster_1' }, { id: 'rejuv_swarm', unit: 'x_blightbringer_1' }];
-      lo.att = { x_typhus_1: 'x_poxwalkers_1', x_blightbringer_1: 'x_poxwalkers_1', x_plaguecaster_1: 'x_poxwalkers_2' }; } }
+      lo.att = { x_typhus_1: 'x_poxwalkers_1', x_blightbringer_1: 'x_poxwalkers_1', x_plaguecaster_1: 'x_poxwalkers_2' }; } },
+  meta_terra_1000: { name: '【真實賽事・1000 分】Terra 巢穴：Anduril53（莫塔里安之錘）', det: 'hammer', size: 1000,
+    desc: '來源：MiniHeadQuarters「Terra, Nid de Cultiste」（Incursion 1000 分，3 輪，2026-08-23，法國 Mordelles），選手 Anduril53，第 5 名／11 人，戰績 W／L／W（2-1），積分 38。莫塔里安之錘（2 DP）・Purge the Foe・賽事當時名單合計 1000 分。編組：納垢惡魔親王（步行，非有翼）、泰風斯（戰帥）、瘟疫戰士 5×2、混沌犀牛、死亡裹屍布×3（絕望聖像）、腐臭膨脹無人機（重型枯萎發射器）、惡臭枯萎運輸者、行屍 10。名單未寫領袖附屬，故不指定附屬。⚠️ 以現行官方 MFM v1.7 重算為 1005 分（惡魔親王 195→170、泰風斯 100→105、瘟疫戰士 5 人 90→100×2、犀牛 75→85、死亡裹屍布 160→150、枯萎運輸者 100→105），超出 1000 分上限 5 分；這是真實賽事名單，但不是目前點數下的合法 1000 分軍表。連結：https://miniheadquarters.com/tournaments/individual/results/terra-nid-de-cultiste-2026-08-23/87657',
+    lo: lo => { lo.extras = ['daemon_prince', 'typhus', 'plague_marines', 'plague_marines', 'rhino', 'deathshroud', 'bloat_drone_hbl', 'blight_hauler', 'poxwalkers'];
+      const pm = { size: 5, champR: 'plasma', champM: 'fist', blight: 1, spewer: 1, melta: 1, icon: true };
+      lo.xcfg = { plague_marines_1: { ...pm }, plague_marines_2: { ...pm }, rhino_1: { extra: 'cb', havoc: 'add' }, deathshroud_1: { icon: true }, blight_hauler_1: { size: 1 }, poxwalkers_1: { size: 10 } };
+      lo.warlord = 'x_typhus_1'; lo.upg = []; lo.att = {}; } }
 };
 
 FACTION_PACKS.dg = {
@@ -1358,6 +1443,186 @@ const U = {
       r: c => [c.gun === 'bubble' ? W('Mek-Gunz', 'Bubblechukka', '泡泡炮') : c.gun === 'kannon' ? W('Mek-Gunz', 'Kustom Mega-kannon', '客製超級加農砲') : c.gun === 'traktor' ? W('Mek-Gunz', 'Traktor Kannon', '牽引炮') : W('Mek-Gunz', 'Smasha Gun', '粉碎炮')],
       m: () => [M('Mek-Gunz', 'Scavenged Shivs', '撿來的小刀')] } }
 };
+  // v12.20：官方 MFM v1.7 歐克 34 個單位（Wahapedia 11 版資料表；點數取自 build1214/points_compare.json）
+  const kwOK = suf => packKw(String(suf || '').toLowerCase());
+  const ROK = (zh, rng, a, bs, s, ap, d, suf, ex) => { const p = kwOK(suf); const e = Object.assign({ en: zh }, p.ex, ex || {}); const kws = [...p.k, ...((e.k) || [])]; delete e.k; return [zh, rng, a, bs, s, ap, d, kws, e]; };
+  const MOK = (zh, a, ws, s, ap, d, suf, ex) => { const p = kwOK(suf); const e = Object.assign({ en: zh }, p.ex, ex || {}); const kws = [...p.k, ...((e.k) || [])]; delete e.k; return [zh, a, ws, s, ap, d, kws, e]; };
+  const HOK = { k: ['hunter_mv'] };
+  Object.assign(U, {
+    bannernob: { n: '旗幟頭目', en: 'Bannernob', role: '角色（支援）', t: 'infantry', char: true, tags: ['infantry_char'],
+      st: { M: '6"', T: 5, Sv: '4+', W: 4, Ld: '7+', OC: 3, inv: '5+' }, cost: { first: 25 }, leads: '支援：小子／頭目',
+      ab: ['支援', 'Waaagh! 旗幟：本單位衝鋒擲骰 +1'],
+      r: [ROK('射手槍', '18"', 2, 5, 4, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 1')],
+      m: [MOK('客製砍刀', 4, 3, 5, -2, 2, '')] },
+    beastboss_squig: { n: '騎鬆鼠龍的野獸老大', en: 'Beastboss on Squigosaur', role: '怪獸・角色・大佬・野獸獵手', t: 'monster', char: true, tags: ['warboss', 'beast_snagga'],
+      st: { M: '10"', T: 9, Sv: '3+', W: 10, Ld: '6+', OC: 3, inv: '5+', fnp: '5+' }, cost: { first: 140, later: 155, after: 2 },
+      ab: ['忽略痛苦 5+', '老大', '雷鳴踐踏（光環）：6" 內友軍野獸獵手單位衝鋒擲骰 +1', '繼續獵！（每戰鬥輪全軍 1 次）：移動階段開始或結束時，可選 6" 內 1 個友軍野獸獵手單位，使其不再戰震，並激昂至你下回合開始', '狩獵老大：3" 內有友軍野獸獵手單位（怪獸角色除外）時獲孤狼', '裝備選項：可裝 1 重擊槍'],
+      r: [ROK('手炮', '12"', 1, 5, 4, 0, 1, 'close-quarters lethal hits: non-monster/vehicle')],
+      m: [MOK('野獸砍刀（標準）', 6, 2, 6, -2, 2, 'cleave 1'), MOK('野獸砍刀（獵殺：僅限怪獸／載具）', 6, 2, 12, -2, 'D6', '', HOK), MOK('鬆鼠龍利顎', 3, 3, 7, -2, 3, 'anti-monster/vehicle 3+ extra attacks')] },
+    bigboss: { n: '大頭目', en: 'Bigboss', role: '角色（支援）', t: 'infantry', char: true, tags: ['infantry_char'],
+      st: { M: '6"', T: 5, Sv: '4+', W: 5, Ld: '7+', OC: 1 }, cost: { first: 50 }, leads: '支援：小子／突擊小子／頭目',
+      ab: ['支援', '有待證明：本單位近戰命中 +1'],
+      r: [ROK('手炮', '12"', 1, 5, 4, 0, 1, 'close-quarters lethal hits: non-monster/vehicle')],
+      m: [MOK('大砍刀', 5, 3, 7, -2, 2, 'precision')] },
+    bossbunka: { n: '大頭老大碉堡', en: 'Big’ed Bossbunka', role: '工事・運輸', t: 'vehicle', dd: 'D3', tags: ['fortification', 'transport', 'vehicle'],
+      st: { M: '-', T: 10, Sv: '3+', W: 12, Ld: '7+', OC: 0 }, cost: { first: 135 },
+      ab: ['致命毀滅 D3', '射擊甲板 11', '喧鬧乘客：本模型在己方本陣目標範圍內時，將搭載模型的目標控制加到本模型', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非近距離攻擊命中 -1', '簡陋掩體：因本工事而未被完全看見的單位，對該遠程攻擊獲掩體效益', '運輸：11 個歐克步兵模型，不可載加茲古爾；超重裝甲／噴射背包佔 2 個位置', '裝備選項：可裝至多 3 把大射手槍'],
+      r: [ROK('大射手槍', '36"', 3, 5, 5, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 2'), ROK('戈克凝視（瞪視）', '24"', 3, 5, 5, 0, 1, 'blast 1'), ROK('戈克凝視（瞇眼）', '18"', 1, 5, 12, -3, 3, '')],
+      m: [] },
+    big_mek: { n: '大機械師', en: 'Big Mek', role: '角色・大機械師', t: 'infantry', char: true, tags: ['bigmek', 'infantry_char'],
+      st: { M: '6"', T: 5, Sv: '3+', W: 6, Ld: '7+', OC: 1 }, cost: { first: 100, later: 115, after: 2 }, leads: '小子／突擊小子／閃亮佬／掠奪者／機械砲／頭目／坦克殺手',
+      ab: ['領袖', '更多火力：本單位遠程獲【忽略掩體】；激昂時再獲【持續命中 1】', '震擊推進器：衝刺時可將衝刺擲骰改為 6，並可穿過所有模型；結束該衝刺時，本單位每個模型做危險擲骰', '裝備選項：動力爪可換成鑽頭；客製超級爆破槍可換成牽引爆破槍'],
+      r: [ROK('客製超級爆破槍', '24"', 3, 4, 9, -2, 3, 'hazardous')],
+      m: [MOK('動力爪', 5, 3, 10, -2, 2, '')] },
+    big_mek_dakkarig: { n: '大機械師達卡機甲', en: 'Big Mek Dakkarig', role: '載具・角色・大機械師・步行者', t: 'vehicle', char: true, dd: 1, tags: ['bigmek', 'walker', 'vehicle'],
+      st: { M: '8"', T: 8, Sv: '3+', W: 11, Ld: '7+', OC: 3, inv: '5+' }, cost: { first: 165, later: 190, after: 2 },
+      ab: ['致命毀滅 1', '更多更多火力：激昂時，本單位遠程獲【持續命中 1】', '轟掉那些傢伙！：射擊階段，若閃電砲以非怪獸／載具為目標，該武器 A +6'],
+      r: [ROK('閃電砲', '24"', 8, 4, 7, -2, 2, 'ignores cover lethal hits: non-monster/vehicle'), ROK('多重破甲發射器', '24"', 6, 5, 10, -2, 3, 'ignores cover lethal hits')],
+      m: [MOK('踐踏腳', 4, 3, 6, -1, 1, '')] },
+    big_mek_shokk: { n: '帶震擊攻擊砲的大機械師', en: 'Big Mek with Shokk Attack Gun', role: '角色・大機械師', t: 'infantry', char: true, tags: ['bigmek', 'infantry_char'],
+      st: { M: '6"', T: 5, Sv: '4+', W: 5, Ld: '7+', OC: 1 }, cost: { first: 110, later: 125, after: 1 }, leads: '小子／掠奪者／機械砲／頭目／坦克殺手',
+      ab: ['領袖', '更多火力：本單位遠程獲【忽略掩體】；激昂時再獲【持續命中 1】', '支援震擊手：3" 內有友軍歐克步兵（帶震擊攻擊砲的大機械師除外）時獲孤狼'],
+      r: [ROK('震擊攻擊砲', '60"', 'D3+3', 5, 12, -4, 'D6+1', 'blast 1 heavy')],
+      m: [MOK('大機械師工具', 4, 3, 5, 0, 1, '')] },
+    blitza_bommer: { n: '閃電轟炸機', en: 'Blitza-bommer', role: '載具・飛行器・飛行・速度狂徒', t: 'vehicle', fly: true, dd: 'D3', dmg: 4, tags: ['vehicle', 'aircraft', 'speed_freeks'],
+      st: { M: '-', T: 9, Sv: '3+', W: 12, Ld: '7+', OC: '-', inv: '6+' }, cost: { first: 115 },
+      ab: ['受損 1–4 血：命中 -1', '致命毀滅 D3', '轟隆炸彈：對手肉搏階段結束時，選 24" 內 1 個可見敵單位（孤狼除外）擲 D6：1–3 受 D3 致命傷；4–5 受 3 致命傷；6 受 D3+3 致命傷'],
+      r: [ROK('大射手槍', '36"', 3, 5, 5, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 2'), ROK('雙聯超級射手槍', '36"', 8, 5, 6, -1, 1, 'lethal hits: non-monster/vehicle rapid fire 4')],
+      m: [MOK('裝甲撞擊', 3, 4, 6, 0, 1, '')] },
+    snikrot: { n: '史尼克羅特老大', en: 'Boss Snikrot', role: '史詩英雄・角色', t: 'infantry', char: true, lg: true, tags: ['infantry_char'],
+      st: { M: '6"', T: 5, Sv: '5+', W: 6, Ld: '6+', OC: 1, inv: '5+' }, cost: { first: 80 }, leads: '突擊隊',
+      ab: ['滲透・領袖・孤狼・潛行', '狡猾滲透者：對手肉搏階段結束時，若本單位每個模型都隱藏且未交戰，可將本單位放入戰略預備隊', '暗影殺機（第 1 戰鬥輪起）：對手移動階段結束時，若本單位在戰略預備隊，可做進場移動'],
+      r: [ROK('手炮', '12"', 1, 5, 4, 0, 1, 'close-quarters lethal hits: non-monster/vehicle precision')],
+      m: [MOK('莫克之牙', 6, 2, 6, -2, 2, 'anti-infantry 2+ precision')] },
+    breaka_boyz: { n: '突擊小子', en: 'Breaka Boyz', role: '步兵', t: 'infantry', tags: ['breaka'],
+      st: { M: '6"', T: 5, Sv: '4+', W: 2, Ld: '7+', OC: 1 }, sizes: [[6, 110, 120]], cost: { first: 110, later: 120, after: 2 },
+      ab: ['炸彈鬆鼠（每回合 1 次、每場 2 次）：一般移動結束時，選 12" 內 1 個可見敵單位擲 D6，3+ 受 D3 致命傷', '戰利品獵手：本單位衝鋒擲骰 +1', '裝備選項：頭目的粉碎錘可換成火箭手槍；1 名突擊小子的粉碎錘可換成指節爆破器；1 名可換成坦克錘'],
+      r: [ROK('頭目火箭手槍', '12"', 1, 5, 10, -2, 3, 'close-quarters', { qty: 1 })],
+      m: [MOK('粉碎錘（標準）', 3, 3, 7, -2, 2, ''), MOK('粉碎錘（獵殺：僅限怪獸／載具）', 3, 3, 12, -2, 3, '', HOK), MOK('頭目砍刀', 4, 3, 5, -1, 1, '', { qty: 1 })] },
+    burna_bommer: { n: '燃燒轟炸機', en: 'Burna-bommer', role: '載具・飛行器・飛行・速度狂徒', t: 'vehicle', fly: true, dd: 'D3', dmg: 4, tags: ['vehicle', 'aircraft', 'speed_freeks'],
+      st: { M: '-', T: 9, Sv: '3+', W: 12, Ld: '7+', OC: '-', inv: '6+' }, cost: { first: 125 },
+      ab: ['受損 1–4 血：命中 -1', '致命毀滅 D3', '燃燒彈：對手肉搏階段結束時，選 36" 內 1 個可見敵單位（孤狼與怪獸／載具除外）擲 D6，2+ 受 D3 致命傷，且直到你下回合結束不能隱藏，對其遠程攻擊獲【忽略掩體】', '裝備選項：可裝 1 火焰飛彈架'],
+      r: [ROK('雙聯大射手槍', '36"', 6, 5, 5, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 4'), ROK('雙聯超級射手槍', '36"', 8, 5, 6, -1, 1, 'lethal hits: non-monster/vehicle rapid fire 4 sustained hits 1')],
+      m: [MOK('裝甲撞擊', 3, 4, 6, 0, 1, '')] },
+    dakkajet: { n: '達卡噴射機', en: 'Dakkajet', role: '載具・飛行器・飛行・速度狂徒', t: 'vehicle', fly: true, dd: 'D3', dmg: 4, tags: ['vehicle', 'aircraft', 'speed_freeks'],
+      st: { M: '-', T: 9, Sv: '3+', W: 12, Ld: '7+', OC: '-', inv: '6+' }, cost: { first: 125 },
+      ab: ['受損 1–4 血：命中 -1', '致命毀滅 D3', '掃射：射擊階段，本單位以不能飛行的單位為目標的遠程攻擊命中 +1', '裝備選項：可再裝 1 雙聯超級射手槍'],
+      r: [ROK('雙聯超級射手槍 ×2', '36"', 8, 5, 6, -1, 1, 'lethal hits: non-monster/vehicle rapid fire 4', { mul: 2 })],
+      m: [MOK('裝甲撞擊', 3, 4, 6, 0, 1, '')] },
+    deffkilla: { n: '死亡殺手三輪車', en: 'Deffkilla Wartrike', role: '騎乘・角色・速度狂徒・大佬', t: 'mounted', char: true, dd: 1, tags: ['warboss', 'speed_freeks'],
+      st: { M: '12"', T: 6, Sv: '4+', W: 9, Ld: '6+', OC: 3, inv: '5+' }, cost: { first: 80 }, leads: '戰鬥摩托',
+      ab: ['致命毀滅 1', '領袖', '老大', '回到賽道！（每戰鬥輪全軍 1 次）：移動階段開始或結束時，可選 6" 內 1 個友軍速度狂徒單位，使其（及搭載單位）不再戰震，並激昂至你下回合開始', '燃料混合小鬼：本單位衝刺擲骰 +1'],
+      r: [ROK('轟隆槍', '12"', 6, 5, 5, 0, 1, 'assault lethal hits: non-monster/vehicle'), ROK('捕捉爪', '12"', 1, 5, 7, -2, 2, 'assault precision')],
+      m: [MOK('殺戮噴射（燃燒）', 3, 3, 5, -1, 1, 'cleave 1 extra attacks'), MOK('殺戮噴射（切割）', 1, 3, 10, -3, 'D6+2', 'extra attacks'), MOK('捕捉爪', 5, 2, 7, -2, 2, 'cleave 2')] },
+    deffkoptas: { n: '死亡直升機', en: 'Deffkoptas', role: '騎乘・飛行・速度狂徒', t: 'mounted', fly: true, tags: ['deffkoptas', 'speed_freeks'],
+      st: { M: '12"', T: 6, Sv: '4+', W: 4, Ld: '7+', OC: 2, inv: '6+' }, sizes: [[3, 85, 95], [6, 170, 180]], cost: { first: 85, later: 95, after: 2 },
+      ab: ['深度打擊', '從天而降：射擊階段，若本單位本回合做過進場移動，遠程命中 +1', '空中機動：對手肉搏階段結束時，若本單位未交戰，可放入戰略預備隊', '裝備選項：每 3 個模型中 1 個可將火箭發射器換成客製超級爆破槍'],
+      r: [ROK('火箭發射器（爆破）', '24"', 2, 5, 4, 0, 1, 'blast 2'), ROK('火箭發射器（破甲）', '24"', 2, 5, 10, -2, 3, 'lethal hits'), ROK('手炮', '12"', 1, 5, 4, 0, 1, 'close-quarters lethal hits: non-monster/vehicle')],
+      m: [MOK('砍刀', 3, 4, 5, -1, 1, ''), MOK('旋轉刀刃', 4, 3, 5, -1, 1, 'cleave 1 hazardous')] },
+    flash_gitz: { n: '閃亮佬', en: 'Flash Gitz', role: '步兵', t: 'infantry', tags: ['flash_gitz'],
+      st: { M: '6"', T: 5, Sv: '4+', W: 3, Ld: '7+', OC: 1 }, sizes: [[5, 110, 150], [10, 220, 260]], cost: { first: 110, later: 150, after: 2 },
+      ab: ['誰找到就是誰的：射擊階段，若本單位在目標範圍內，或該次攻擊的目標在目標範圍內，本單位遠程穿甲改善 1'],
+      r: [ROK('華麗槍（達卡）', '24"', 3, 4, 6, -1, 2, 'lethal hits: non-monster/vehicle sustained hits 1'), ROK('華麗槍（切割）', '12"', 1, 4, 9, -3, 'D3+2', 'hazardous melta 2'), ROK('華麗槍（狙殺）', '36"', 2, 4, 8, -2, 2, 'hazardous')],
+      m: [MOK('砍刀', 4, 3, 5, -1, 1, '')] },
+    gargantuan_squiggoth: { n: '巨型鬆鼠獸', en: 'Gargantuan Squiggoth', role: '怪獸・巨型・運輸', t: 'monster', dd: '2D6', dmg: 10, tags: ['transport'],
+      st: { M: '10"', T: 13, Sv: '3+', W: 30, Ld: '7+', OC: 12 }, cost: { first: 500, later: 600, after: 1 },
+      ab: ['致命毀滅 2D6', '射擊甲板 11', '受損 1–10 血：命中 -1', '超重步行者', '行走堡壘：本單位攻擊可忽略對彈道技術／武器技術與命中擲骰的修正', '運輸：22 個歐克步兵；超重裝甲／噴射背包佔 2；加茲古爾佔 4', '裝備選項：加農砲可換成超級加農砲，並可再裝 1 加農砲或超級加農砲'],
+      r: [ROK('加農砲（砲彈）', '36"', 2, 5, 10, -2, 'D6+1', 'rapid fire 2'), ROK('加農砲（破片）', '36"', 6, 5, 5, 0, 1, 'rapid fire 6 blast 1')],
+      m: [MOK('巨牙', 6, 3, 14, -3, 12, 'cleave 2')] },
+    gorkanaut: { n: '哥剛諾特', en: 'Gorkanaut', role: '載具・巨型・步行者・運輸', t: 'vehicle', dd: 'D6', dmg: 7, tags: ['vehicle', 'walker', 'transport'],
+      st: { M: '9"', T: 12, Sv: '2+', W: 20, Ld: '7+', OC: 8, inv: '6+' }, cost: { first: 305, later: 335, after: 2 },
+      ab: ['受損 1–7 血：命中 -1', '致命毀滅 D6', '超重步行者', '腸艙門：移動階段，本單位結束一般移動時，搭載單位可做突擊下車', '又大又跺：本單位近戰可重擲命中 1', '運輸：12 個歐克步兵，不可載加茲古爾；超重裝甲／噴射背包佔 2'],
+      r: [ROK('死亡風暴超級射手槍（瞄準）', '36"', 20, 5, 6, -1, 1, 'lethal hits: non-monster/vehicle'), ROK('死亡風暴超級射手槍（近距離）', '12"', '3D6', 0, 6, -1, 1, 'torrent'), ROK('雙聯大射手槍 ×2', '36"', 6, 5, 5, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 4', { mul: 2 }), ROK('火箭發射器（爆破）×2', '24"', 2, 5, 5, 0, 1, 'blast 2', { mul: 2 }), ROK('火箭發射器（破甲）×2', '24"', 2, 5, 10, -2, 3, '', { mul: 2 }), ROK('火焰', '12"', 3, 0, 5, 0, 1, 'blast 1 torrent')],
+      m: [MOK('戈克之爪', 6, 3, 18, -3, 6, 'cleave 3')] },
+    gunwagon: { n: '砲車', en: 'Gunwagon', role: '載具・運輸', t: 'vehicle', dd: 'D6', dmg: 6, tags: ['wagon', 'vehicle', 'transport'],
+      st: { M: '10"', T: 12, Sv: '3+', W: 16, Ld: '7+', OC: 5, inv: '6+' }, cost: { first: 150, later: 160, after: 2 },
+      ab: ['受損 1–6 血：命中 -1', '致命毀滅 D6', '移動軍火庫：射擊階段，本單位遠程可重擲命中 1', '運輸：12 個歐克步兵；超重裝甲／噴射背包佔 2；加茲古爾佔 4', '裝備選項：可裝破壞球、抓取爪、投擲砲、至多 4 把大射手槍；加農砲可換成殺戮加農砲或震擊砲（震擊砲 +10 分）'],
+      cfg: { def: { gun: 'kannon' }, opts: [{ k: 'gun', t: 'radio', label: '🔫 主砲', ch: [{ v: 'kannon', l: '加農砲', s: '預設' }, { v: 'kill', l: '殺戮加農砲', s: '' }, { v: 'zzap', l: '震擊砲', s: '+10 分' }] }],
+        extraPts: c => c.gun === 'zzap' ? 10 : 0,
+        r: c => c.gun === 'zzap' ? [ROK('震擊砲', '36"', 2, 4, 8, -2, 4, 'anti-monster/vehicle 4+ devastating wounds: monster/vehicle rapid fire 2 sustained hits 2')]
+          : c.gun === 'kill' ? [ROK('殺戮加農砲', '24"', 4, 4, 6, -3, 2, 'anti-infantry 3+ blast 1 rapid fire 4')]
+          : [ROK('加農砲（砲彈）', '36"', 2, 4, 10, -2, 'D6+1', 'rapid fire 2'), ROK('加農砲（破片）', '36"', 4, 4, 5, 0, 1, 'blast 3 rapid fire 4')],
+        m: () => [MOK('碾壓車體', 6, 3, 8, -2, 2, 'cleave 2')] } },
+    hunta_rig: { n: '狩獵戰車', en: 'Hunta Rig', role: '怪獸・野獸獵手・運輸', t: 'monster', dd: 'D6', dmg: 6, tags: ['beast_snagga', 'wagon', 'transport'],
+      st: { M: '10"', T: 10, Sv: '3+', W: 16, Ld: '7+', OC: 5, inv: '6+', fnp: '5+' }, cost: { first: 165, later: 185, after: 2 },
+      ab: ['受損 1–6 血：命中 -1', '致命毀滅 D6', '忽略痛苦 5+', '射擊甲板 11', '滿載屠宰：搭載的每個模型使屠夫小子武器 A +2（最多 +22）', '踐踏鬆鼠衝鋒：以碾壓衝擊計謀指定本單位時，該次使用 -1CP', '運輸：22 個野獸獵手步兵'],
+      r: [ROK('重型投擲砲', '48"', 3, 5, 6, 0, 2, 'blast 2 indirect fire'), ROK('刺矛加農砲', '12"', 1, 5, 12, -2, 3, 'anti-monster/vehicle 2+')],
+      m: [MOK('屠夫小子', 4, 3, 5, -1, 1, 'anti-monster/vehicle 4+'), MOK('野性角與蹄', 4, 4, 8, -1, 3, 'extra attacks lance'), MOK('鋸刃', 6, 3, 10, -2, 2, 'cleave 1 extra attacks')] },
+    killa_kans: { n: '殺戮鐵罐', en: 'Killa Kans', role: '載具・小鬼・步行者', t: 'vehicle', dd: 1, tags: ['vehicle', 'walker', 'grots'],
+      st: { M: '8"', T: 7, Sv: '3+', W: 5, Ld: '8+', OC: 2, inv: '6+' }, sizes: [[3, 130, 170], [6, 285, 325]], cost: { first: 130, later: 170, after: 2 },
+      ab: ['致命毀滅 1', '惡毒得勢：本單位攻擊沒有任何 T7+ 模型的單位時，命中 +1'],
+      r: [ROK('鐵罐爆破槍（達卡）', '24"', 4, 4, 6, -1, 1, 'blast 1 ignores cover sustained hits 1'), ROK('鐵罐爆破槍（狙殺）', '24"', 2, 4, 10, -2, 3, ''), ROK('鐵罐爆破槍（近距離）', '12"', 3, 0, 5, -1, 1, 'blast 2 torrent')],
+      m: [MOK('鐵罐爪', 3, 4, 8, -2, 3, '')] },
+    kill_rig: { n: '殺戮戰車', en: 'Kill Rig', role: '怪獸・野獸獵手・靈能者・運輸', t: 'monster', dd: 'D6', dmg: 6, tags: ['beast_snagga', 'psyker', 'wagon', 'transport'],
+      st: { M: '10"', T: 10, Sv: '3+', W: 16, Ld: '7+', OC: 5, inv: '6+', fnp: '5+' }, cost: { first: 185, later: 205, after: 2 },
+      ab: ['受損 1–6 血：命中 -1', '致命毀滅 D6', '忽略痛苦 5+', '巫小子（靈能等級 1）：本模型具靈能能力', '運輸：12 個野獸獵手步兵'],
+      r: [ROK('重型投擲砲', '48"', 3, 5, 6, 0, 2, 'blast 2 indirect fire'), ROK('刺矛加農砲', '12"', 1, 5, 12, -2, 3, 'anti-monster/vehicle 2+'), ROK('巫塔', '24"', 1, 0, 12, -3, 6, 'hazardous psychic torrent')],
+      m: [MOK('屠夫小子', 4, 3, 5, -1, 1, 'anti-monster/vehicle 4+ extra attacks'), MOK('野性角與蹄', 4, 4, 8, -1, 3, 'extra attacks lance'), MOK('鋸刃', 6, 3, 10, -2, 2, 'cleave 1 extra attacks')] },
+    morkanaut: { n: '莫卡納特', en: 'Morkanaut', role: '載具・巨型・步行者・運輸', t: 'vehicle', dd: 'D6', dmg: 7, tags: ['vehicle', 'walker', 'transport'],
+      st: { M: '9"', T: 12, Sv: '2+', W: 20, Ld: '7+', OC: 8, inv: '5+' }, cost: { first: 325, later: 355, after: 2 },
+      ab: ['受損 1–7 血：命中 -1', '致命毀滅 D6', '超重步行者', '腸艙門：移動階段，本單位結束一般移動時，搭載單位可做突擊下車', '又大又射：射擊階段，本單位遠程可重擲命中 1', '運輸：12 個歐克步兵，不可載加茲古爾；超重裝甲／噴射背包佔 2'],
+      r: [ROK('雙聯大射手槍 ×2', '36"', 6, 4, 5, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 4', { mul: 2 }), ROK('客製超級爆破槍', '24"', 3, 4, 9, -2, 3, 'hazardous'), ROK('客製超級震擊砲', '36"', 3, 4, 12, -2, 4, 'blast 1 hazardous'), ROK('火箭發射器（爆破）×2', '24"', 2, 4, 5, 0, 1, 'blast 2', { mul: 2 }), ROK('火箭發射器（破甲）×2', '24"', 2, 4, 10, -2, 3, '', { mul: 2 })],
+      m: [MOK('莫克之爪', 5, 3, 18, -3, 6, 'cleave 2')] },
+    mozrog: { n: '莫茲羅格・史克拉格巴德', en: 'Mozrog Skragbad', role: '史詩英雄・怪獸・角色・野獸獵手', t: 'monster', char: true, lg: true, tags: ['beast_snagga'],
+      st: { M: '10"', T: 9, Sv: '3+', W: 10, Ld: '6+', OC: 3, inv: '4+', fnp: '5+' }, cost: { first: 170 },
+      ab: ['忽略痛苦 5+', '最後一殺：肉搏階段本模型被摧毀時，若本單位本階段尚未被選為戰鬥，擲 D6，2+ 則暫不移除；戰鬥後或階段結束時移除', '越大越好…：本單位以怪獸／載具為目標的近戰可重擲造傷', '野獸獵手追隨者：3" 內有友軍野獸獵手單位（怪獸角色除外）時獲孤狼'],
+      r: [ROK('重擊槍', '18"', 3, 5, 6, 0, 2, 'anti-monster/vehicle 4+')],
+      m: [MOK('大嚼牙利顎', 3, 3, 7, -2, 4, 'anti-monster/vehicle 3+ extra attacks'), MOK('開膛者（標準）', 6, 2, 9, -2, 2, 'cleave 1'), MOK('開膛者（獵殺：僅限怪獸／載具）', 6, 2, 12, -2, 'D6+1', 'lethal hits', HOK)] },
+    nazdreg: { n: '納茲德雷格', en: 'Nazdreg', role: '史詩英雄・角色・超重裝甲・大佬', t: 'infantry', char: true, lg: true, tags: ['warboss', 'mega'],
+      st: { M: '5"', T: 7, Sv: '2+', W: 8, Ld: '6+', OC: 1, inv: '5+' }, cost: { first: 175 }, leads: '超重裝甲頭目',
+      ab: ['深度打擊', '領袖', '老大', '威嚇激勵（每戰鬥輪全軍 1 次）：移動階段開始或結束時，可選 6" 內 1 個友軍歐克單位，使其不再戰震並激昂至你下回合開始', '納茲德雷格的訣竅：本單位具深度打擊，遠程獲【忽略掩體】', '至高狡猾（每階段全軍 1 次）：對手移動階段，敵單位在本單位 8" 內結束移動且本單位未交戰時，可一般移動至多 D6"；若激昂則改為至多 5"', '客製爆破 X 有三個遠程剖面，每次攻擊可選其一'],
+      r: [ROK('客製爆破 X（加特林）', '24"', 6, 4, 9, -2, 3, 'hazardous'), ROK('客製爆破 X（射手槍）', '18"', 4, 4, 5, -1, 1, 'lethal hits: non-monster/vehicle rapid fire 2'), ROK('客製爆破 X（火焰）', '12"', 3, 0, 5, -1, 1, 'blast 1 torrent')],
+      m: [MOK('客製爆破 X', 6, 2, 5, -1, 1, 'cleave 1 extra attacks'), MOK('月嚼者', 5, 2, 12, -2, 3, 'cleave 1 twin-linked')] },
+    painboss: { n: '痛苦老大', en: 'Painboss', role: '角色（支援）・野獸獵手', t: 'infantry', char: true, tags: ['beast_snagga', 'infantry_char'],
+      st: { M: '6"', T: 5, Sv: '4+', W: 4, Ld: '7+', OC: 1, inv: '6+' }, cost: { first: 60, later: 70, after: 2 }, leads: '支援：野獸獵手小子／鬆鼠豬小子',
+      ab: ['支援', '把那塊塞回去（每場每單位 1 次）：指揮階段選 6" 內 1 個友軍野獸獵手單位，回復 3 傷口', '堅韌仿生：S 大於本單位 T 的攻擊，造傷 -1', '與獸群同行：附屬於騎乘單位時，本模型不再是步兵，改為機動與騎乘，且 M +4"'],
+      m: [MOK('野獸獵手爪', 3, 3, 10, -2, 2, 'anti-monster/vehicle 4+')] },
+    squigbuggies: { n: '鬆鼠越野車', en: 'Rukkatrukk Squigbuggies', role: '載具・速度狂徒', t: 'vehicle', dd: 1, tags: ['vehicle', 'speed_freeks'],
+      st: { M: '12"', T: 7, Sv: '4+', W: 9, Ld: '7+', OC: 3, inv: '6+' }, sizes: [[1, 85], [2, 160]],
+      ab: ['致命毀滅 1', '鬆鼠彈幕：射擊後，選 1 個被鬆鼠發射器命中的敵單位（怪獸／載具除外）；直到你下回合開始，該單位被鬆鼠覆蓋，其攻擊命中 -1'],
+      r: [ROK('短管霰彈槍', '12"', 2, 5, 4, 0, 1, 'assault lethal hits: non-monster/vehicle'), ROK('鬆鼠發射器', '24"', 'D6+6', 4, 5, -1, 2, 'ignores cover')],
+      m: [MOK('鋸刃', 4, 3, 7, -1, 2, 'cleave 1')] },
+    runtherd: { n: '格雷欽監工', en: 'Runtherd', role: '角色（支援）', t: 'infantry', char: true, tags: ['infantry_char'],
+      st: { M: '6"', T: 5, Sv: '5+', W: 3, Ld: '7+', OC: 1 }, cost: { first: 10 }, leads: '支援：格雷欽',
+      ab: ['支援', '這就教訓你（每戰鬥輪每單位 1 次）：本單位戰震時，若含 4 名以上格雷欽，擲 D3，摧毀該數量的格雷欽，本單位不再戰震'],
+      r: [ROK('手炮', '12"', 1, 5, 4, 0, 1, 'close-quarters lethal hits: non-monster/vehicle')],
+      m: [MOK('監工工具', 3, 3, 5, 0, 1, '')] },
+    stompa: { n: '斯通帕', en: 'Stompa', role: '載具・巨型・步行者・運輸', t: 'vehicle', dd: '2D6', dmg: 10, tags: ['vehicle', 'walker', 'transport'],
+      st: { M: '10"', T: 14, Sv: '2+', W: 30, Ld: '6+', OC: 12, inv: '5+' }, cost: { first: 700, later: 800, after: 1 },
+      ab: ['受損 1–10 血：命中 -1', '致命毀滅 2D6', '超重步行者', '好戰偶像：移動階段，搭載單位被選為下車時，該單位激昂至你下回合開始', 'Waaagh! 雕像：本單位激昂', '運輸：22 個歐克步兵；超重裝甲／噴射背包佔 2；加茲古爾佔 4'],
+      r: [ROK('大射手槍 ×5', '36"', 3, 5, 5, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 2', { mul: 5 }), ROK('死亡加農砲與超級火箭', '72"', 12, 5, 14, -3, 'D6+2', 'blast 2'), ROK('火焰', '12"', 3, 0, 5, -1, 1, 'blast 2 torrent'), ROK('超級加特林（瞄準）', '24"', 30, 5, 7, -2, 2, 'lethal hits: non-monster/vehicle sustained hits 1'), ROK('超級加特林（近距離）', '12"', '3D6+3', 0, 7, -2, 2, 'torrent')],
+      m: [MOK('超級砍刀', 6, 3, 24, -4, 10, 'cleave 4')] },
+    warbikers: { n: '戰鬥摩托', en: 'Warbikers', role: '騎乘・速度狂徒', t: 'mounted', tags: ['speed_freeks', 'warbikers'],
+      st: { M: '12"', T: 6, Sv: '4+', W: 3, Ld: '7+', OC: 2, inv: '6+' }, sizes: [[3, 75], [6, 140]],
+      ab: ['高速屠殺：若本單位本回合做過衝鋒移動，近戰 S 與 D +1'],
+      r: [ROK('雙聯組合火箭（達卡槍）', '18"', 6, 5, 5, 0, 1, 'assault lethal hits: non-monster/vehicle', { qty: 1 }), ROK('雙聯組合火箭（破甲火箭）', '24"', 2, 5, 10, -2, 3, 'assault', { qty: 1 }), ROK('雙聯達卡槍', '18"', 6, 5, 5, 0, 1, 'assault lethal hits: non-monster/vehicle', { restOf: 1 })],
+      m: [MOK('頭目客製砍刀', 4, 3, 5, -2, 2, '', { qty: 1 }), MOK('砍刀', 3, 3, 5, -1, 1, '', { restOf: 1 })] },
+    warbuggies: { n: '戰爭越野車', en: 'Warbuggies', role: '載具・速度狂徒', t: 'vehicle', dd: 1, tags: ['vehicle', 'speed_freeks'],
+      st: { M: '12"', T: 7, Sv: '4+', W: 9, Ld: '7+', OC: 3, inv: '6+' }, sizes: [[1, 70], [2, 130]],
+      ab: ['致命毀滅 1', '駛過灼燒：移動階段可選 6" 內 1 個可見敵單位（怪獸／載具除外）；直到回合結束，該單位不能成為警戒射擊計謀的目標', '裝備選項：任意數量模型可將機械特製換成鉚釘加農砲'],
+      r: [ROK('額外火力', '12"', 4, 5, 5, -1, 1, 'assault lethal hits: non-monster/vehicle sustained hits 1'), ROK('機械特製（瞄準）', '24"', 14, 4, 5, -1, 1, 'assault lethal hits: non-monster/vehicle sustained hits 1'), ROK('機械特製（近距離）', '6"', '2D6+2', 0, 5, -1, 1, 'assault torrent')],
+      m: [MOK('尖刺衝角', 4, 3, 7, -1, 2, 'cleave 1')] },
+    wartrakks: { n: '戰爭履帶車', en: 'Wartrakks', role: '騎乘・速度狂徒', t: 'mounted', tags: ['speed_freeks'],
+      st: { M: '12"', T: 6, Sv: '4+', W: 7, Ld: '7+', OC: 3, inv: '6+' }, sizes: [[1, 70], [2, 130]],
+      ab: ['速度頭目支援：本單位每個模型都在友軍速度狂徒單位（戰爭履帶車除外）3" 內時獲孤狼', '轟掉他們：射擊後選 1 個被命中的敵單位，直到回合結束該單位被轟擊；友軍速度狂徒攻擊被轟擊單位時獲【致命打擊】'],
+      r: [ROK('客製射手槍', '18"', 4, 5, 4, 0, 1, 'lethal hits: non-monster/vehicle rapid fire 2'), ROK('多重破甲發射器', '24"', 'D3+3', 5, 10, -2, 3, '')],
+      m: [MOK('客製砍刀', 4, 3, 5, -2, 2, '')] },
+    wazbom: { n: '瓦茲邦噴射機', en: 'Wazbom Blastajet', role: '載具・飛行器・飛行・速度狂徒', t: 'vehicle', fly: true, dd: 'D3', dmg: 4, tags: ['vehicle', 'aircraft', 'speed_freeks'],
+      st: { M: '-', T: 9, Sv: '3+', W: 12, Ld: '7+', OC: '-', inv: '6+' }, cost: { first: 215, later: 235, after: 2 },
+      ab: ['受損 1–4 血：命中 -1', '致命毀滅 D3', '找弱點：射擊階段，本單位以怪獸／載具為目標的遠程造傷 +1', '爆破噴射機力場：模型具 5+ 特保，且不具煙霧', '裝備選項：雙聯瓦茲邦超級加農砲可換成雙聯傳送超級爆破槍；可裝爆破噴射機力場；可裝雙聯超級射手槍'],
+      r: [ROK('粉碎砲', '48"', 4, 4, 6, -3, 3, 'ignores cover'), ROK('雙聯瓦茲邦超級加農砲', '36"', 4, 4, 12, -2, 4, 'hazardous ignores cover')],
+      m: [MOK('裝甲撞擊', 3, 4, 6, 0, 1, '')] },
+    wazdakka: { n: '瓦茲達卡・加茲梅克', en: 'Wazdakka Gutsmek', role: '史詩英雄・騎乘・載具・角色・速度狂徒', t: 'mounted', char: true, lg: true, dd: 'D3', tags: ['speed_freeks'],
+      st: { M: '14"', T: 8, Sv: '3+', W: 10, Ld: '6+', OC: 3, inv: '4+' }, cost: { first: 200 },
+      ab: ['致命毀滅 D3', '深度打擊', '孤狼', '全速前進：指揮階段選擇一項油門火箭震擊引擎能力，直到你下個指揮階段開始'],
+      r: [ROK('抓拖器', '12"', 1, 2, 10, -2, 3, 'assault precision'), ROK('精神加特林', '24"', 12, 4, 6, -2, 2, 'assault lethal hits: non-monster/vehicle sustained hits 1')],
+      m: [MOK('疾馳車體與火焰排氣', 3, 2, 5, -1, 1, 'cleave 1 extra attacks'), MOK('修理扳手', 1, 4, 3, 0, 1, 'extra attacks'), MOK('抓拖器', 6, 2, 10, -2, 3, 'cleave 2 lance')] },
+    zodgrod: { n: '佐德格羅德・沃特史納加', en: 'Zodgrod Wortsnagga', role: '史詩英雄・角色・格雷欽監工', t: 'infantry', char: true, lg: true, tags: ['infantry_char'],
+      st: { M: '6"', T: 5, Sv: '5+', W: 5, Ld: '7+', OC: 1, inv: '6+' }, cost: { first: 50 }, leads: '格雷欽',
+      ab: ['領袖', '超級小鬼：本單位激昂；本單位撿來的小刀 A、WS 與 S +1'],
+      r: [ROK('鬆鼠制止器', '12"', 1, 5, 4, -1, 1, 'anti-monster/vehicle 4+ close-quarters devastating wounds: monster/vehicle')],
+      m: [MOK('大抓鉗', 5, 2, 7, -2, 2, '')] }
+  });
 const DETS = {
   war_horde: { name: '戰爭部落', en: 'War Horde', dp: 3, desc: '衝進去打：友軍歐克近戰攻擊獲【持續命中 1】', short: 'WH' },
   green_tide: { name: '綠色狂潮', en: 'Green Tide', dp: 1, desc: '群毆暴行：小子近戰獲【持續命中 1】；有衝鋒的歐克步兵近戰獲【致命打擊：非怪獸／載具】', short: 'GT' },
@@ -1370,8 +1635,8 @@ const DETS = {
   madcap: { name: '瘋狂機械師', en: 'Madcap Meks', dp: 1, desc: '不可預測的天才：大機械師／機械砲等射擊單一目標時擲 D6：1 目標 4+ 特保；2–3 附近敵 D3 致命傷；4 命中 +1；5 目標獲飛行且無掩體；6 目標 T -1', short: 'MM' },
   dread_mob: { name: '無畏暴徒', en: 'Dread Mob', dp: 1, desc: '試試那個按鈕！：步行者攻擊時擲 1 或 2 顆 D6：1–2 A+1；3–4 S+2；5–6 AP+1（擲 2 顆需做危險擲骰）', short: 'DM' },
   blitz: { name: '閃擊旅', en: 'Blitz Brigade', dp: 1, desc: '勢不可擋：戰鬥馬車類（WAGON）可重擲衝鋒；衝刺可直接改為 6', short: 'BZ' },
-  kult_speed: { name: '速度教派', en: 'Kult of Speed', dp: 1, desc: '腎上腺素成癮：戰鬥摩托獲【戰線】；速度狂徒衝刺／撤退後遠程獲【突擊】且仍可衝鋒（本工具未收錄載具速度單位）', short: 'KoS' },
-  flyboyz: { name: '飛行小子', en: 'Flyboyz', dp: 1, desc: '空中瘋子：歐克飛機不計入戰略預備隊分數；飛機／戰鬥直升機激昂時遠程命中 +1（本工具未收錄飛機）', short: 'FB' },
+  kult_speed: { name: '速度教派', en: 'Kult of Speed', dp: 1, desc: '腎上腺素成癮：戰鬥摩托獲【戰線】；速度狂徒衝刺／撤退後遠程獲【突擊】且仍可衝鋒', short: 'KoS' },
+  flyboyz: { name: '飛行小子', en: 'Flyboyz', dp: 1, desc: '空中瘋子：歐克飛機不計入戰略預備隊分數；飛機／戰鬥直升機激昂時遠程命中 +1', short: 'FB' },
   brute_bosses: { name: '蠻橫老大', en: 'Brute Bosses', dp: 1, desc: '硬如鐵釘：大佬被摧毀時若尚未戰鬥，擲 D6（激昂 +1），3+ 可先戰鬥再移除', short: 'BrB' },
   wurrband: { name: '靈能幫', en: 'Wurrband', dp: 1, desc: '大 Waaagh! 之力：歐克靈能者的靈能攻擊 S +1（本單位每 5 模型再 +1）；獲「莫克之吼」與「暴力幻象」兩項靈能', short: 'WB' }
 };
@@ -1392,21 +1657,21 @@ const ENH = [
   E('shoota_boyz', 'targetin_squigs', '瞄準鬆鼠', "Targetin' Squigs", 20, '僅限大機械師／大佬：本單位遠程（洪流除外）射程 +3"', c => isChar(c) && (tg('warboss')(c) || tg('bigmek')(c))),
   E('taktikal', 'kill_kommanda', '殺戮指揮官', 'Kill Kommanda', 20, '僅限大機械師／大佬步兵：可帶領突擊隊；在附屬單位中時獲滲透與潛行', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
   E('taktikal', 'throat_slittas', '割喉者', 'Throat-slittas', 15, '僅限突擊隊／風暴小子單位：近戰獲【致命打擊：非怪獸／載具】', c => tg('kommandos')(c) || tg('stormboyz')(c), true),
-  E('wreckas', 'kaptins_hat', '船長帽', "Kaptin's Hat", 35, '僅限大機械師／大佬步兵：可帶領閃亮佬（本工具未收錄）；雙方部署後可重新部署至多 3 個歐克步兵單位（可進戰略預備隊）', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
-  E('wreckas', 'supa_snazz', '超時髦火力', 'Supa-snazz Dakka', 25, '僅限閃亮佬單位（本工具未收錄）：其噴射槍（Snazzgun）獲【速射 1】', () => false, true),
+  E('wreckas', 'kaptins_hat', '船長帽', "Kaptin's Hat", 35, '僅限大機械師／大佬步兵：可帶領閃亮佬；雙方部署後可重新部署至多 3 個歐克步兵單位（可進戰略預備隊）', c => isChar(c) && c.t === 'infantry' && (tg('warboss')(c) || tg('bigmek')(c))),
+  E('wreckas', 'supa_snazz', '超時髦火力', 'Supa-snazz Dakka', 25, '僅限閃亮佬單位：其噴射槍（Snazzgun）獲【速射 1】', c => c.en === 'Flash Gitz', true),
   E('big_hunt', 'glory_hog', '搶功豬', 'Glory Hog', 25, '僅限野獸獵手模型：撤退後仍可宣告衝鋒', c => isChar(c) && tg('beast_snagga')(c)),
-  E('big_hunt', 'came_from_drops', '從空投艙來的', 'It Came from da Drops', 20, '僅限騎 Squigosaur 的野獸老大（本工具未收錄該配置）：T +1', () => false),
+  E('big_hunt', 'came_from_drops', '從空投艙來的', 'It Came from da Drops', 20, '僅限騎鬆鼠龍的野獸老大：T +1', c => c.en === 'Beastboss on Squigosaur'),
   E('madcap', 'mekwaaagh', '機械 Waaagh! 主腦', 'Mekwaaagh! Mastermind', 30, '僅限大機械師：本單位持續激昂', tg('bigmek')),
-  E('madcap', 'temperamental_shokka', '喜怒無常震擊砲', 'Temperamental Shokka', 20, '僅限帶震擊攻擊砲的大機械師（本工具未收錄）：射擊階段被選為射擊時擲 D6：1＝震擊攻擊砲獲【洪流】，且本單位射擊後該模型被摧毀；2–5＝該武器 A +1；6＝該武器獲【持續命中 2】', () => false, true),
-  E('madcap', 'runt_maw', '強化小鬼嘴', 'Enhanced Runt-maw', 10, '僅限帶震擊攻擊砲的大機械師（本工具未收錄）：射擊後，選 1 個被命中的敵單位被小鬼寄生至你下回合開始，該單位 Ld -1', () => false, true),
+  E('madcap', 'temperamental_shokka', '喜怒無常震擊砲', 'Temperamental Shokka', 20, '僅限帶震擊攻擊砲的大機械師：射擊階段被選為射擊時擲 D6：1＝震擊攻擊砲獲【洪流】，且本單位射擊後該模型被摧毀；2–5＝該武器 A +1；6＝該武器獲【持續命中 2】', c => c.en === 'Big Mek with Shokk Attack Gun', true),
+  E('madcap', 'runt_maw', '強化小鬼嘴', 'Enhanced Runt-maw', 10, '僅限帶震擊攻擊砲的大機械師：射擊後，選 1 個被命中的敵單位被小鬼寄生至你下回合開始，該單位 Ld -1', c => c.en === 'Big Mek with Shokk Attack Gun', true),
   E('dread_mob', 'cybork_boosta', '機械加速器', 'Cybork Boosta', 10, '僅限大機械師／機械師：本模型 M +2"', c => isChar(c) && (tg('bigmek')(c) || tg('mek')(c))),
   E('dread_mob', 'dreadherder', '無畏牧者', 'Dreadherder', 30, '僅限大機械師：3" 內有友軍步行者時獲孤狼；射擊階段可讓 3" 內 1 個步行者命中擲 1 重擲至回合結束', tg('bigmek')),
   E('blitz', 'targetin_gizmos', '瞄準小玩意', "Targetin' Gizmos", 35, '僅限戰鬥馬車類：搭載大機械師時遠程獲【忽略掩體】，激昂時再獲【持續命中 1】', tg('wagon'), true),
   E('blitz', 'boss_boomer', '老大轟轟車', 'Boss Boomer', 10, '僅限戰鬥馬車類：搭載大佬時本車獲得其「威嚇激勵／繼續獵！」能力', tg('wagon'), true),
   E('kult_speed', 'smoky_gubbinz', '煙霧零件', 'Smoky Gubbinz', 10, '僅限速度狂徒單位（非飛機）：被本單位遮擋視線的目標獲掩體', tg('speed_freeks'), true),
-  E('kult_speed', 'competitive_streak', '好勝心', 'Competitive Streak', 15, '僅限死亡殺手三輪車（本工具未收錄）：可重擲衝鋒擲骰', () => false),
-  E('flyboyz', 'flyboss', '飛行老大', 'Flyboss', 20, '僅限歐克飛機（本工具未收錄）：該單位成為角色；每次結束 Ingress 移動時，6" 內的友軍歐克飛機與戰鬥直升機激昂至你下回合開始', () => false, true),
-  E('flyboyz', 'impulsive_recon', '衝動偵察', 'Impulsive Recon', 15, '僅限歐克飛機（本工具未收錄）：在你的第 1 個移動階段可做 Ingress 移動', () => false, true),
+  E('kult_speed', 'competitive_streak', '好勝心', 'Competitive Streak', 15, '僅限死亡殺手三輪車：可重擲衝鋒擲骰', c => c.en === 'Deffkilla Wartrike'),
+  E('flyboyz', 'flyboss', '飛行老大', 'Flyboss', 20, '僅限歐克飛機：該單位成為角色；每次結束 Ingress 移動時，6" 內的友軍歐克飛機與戰鬥直升機激昂至你下回合開始', c => (c.tags || []).includes('aircraft'), true),
+  E('flyboyz', 'impulsive_recon', '衝動偵察', 'Impulsive Recon', 15, '僅限歐克飛機：在你的第 1 個移動階段可做 Ingress 移動', c => (c.tags || []).includes('aircraft'), true),
   E('brute_bosses', 'surly_squiggoth', '像鬆鼠象一樣暴躁', 'Surly as a Squiggoth', 25, '僅限步兵大佬：每場全軍 1 次，被摧毀的階段結束時擲 D6，2+ 以 3 血復活', c => isChar(c) && tg('warboss')(c) && c.t === 'infantry'),
   E('brute_bosses', 'brutal_kunnin', '殘暴但狡猾', "Brutal But Kunnin'", 30, '僅限大佬：近戰 D +1', c => isChar(c) && tg('warboss')(c)),
   E('brute_bosses', 'blitzboss', '閃擊老大', 'Blitzboss', 20, '僅限大佬：所搭載的運輸載具（非步行者）M +2" 並有 5+ 特保', c => isChar(c) && tg('warboss')(c)),
@@ -1454,7 +1719,7 @@ const STR = [
   S('blitz', 'keep_runnin', '繼續跑（Keep It Runnin\'）', 1, ['fight'], '肉搏階段結束。目標：本階段可戰鬥、未交戰且完全在可搭乘運輸 6" 內的歐克步兵。效果：直接上車。'),
   S('blitz', 'readied_brawlers', '準備好的打手（Readied Brawlers）', 1, ['movement'], '你的移動階段，戰鬥馬車類結束一般移動時。效果：搭載單位可做突擊下車移動。'),
   S('blitz', 'impending_krunch', '迫近碾壓（Impending Krunch）', 1, ['charge'], '你的衝鋒階段，戰鬥馬車類結束衝鋒時。效果：每個交戰敵單位做戰震擲骰 -1。'),
-  S('kult_speed', 'eating_squigs', '美味鬆鼠（Delicious Eating Squigs）', 1, ['movement'], '你的移動階段。目標：鬆鼠越野車（本工具未收錄）。效果：3" 內任意歐克步兵各回 3 血。'),
+  S('kult_speed', 'eating_squigs', '美味鬆鼠（Delicious Eating Squigs）', 1, ['movement'], '你的移動階段。目標：鬆鼠越野車。效果：3" 內任意歐克步兵各回 3 血。'),
   S('kult_speed', 'dakkastorm', '火力風暴（Dakkastorm）', 1, ['shooting'], '你的射擊階段，速度狂徒被選為射擊時。效果：遠程獲【持續命中 1】。'),
   S('kult_speed', 'speediest', '最快的狂徒（Speediest Freeks）', 1, ['shooting'], '對手射擊階段，敵單位以速度狂徒為目標時。效果：遠程攻擊命中原始擲骰 1–3 直接失敗。'),
   S('flyboyz', 'flyin_headbutt', '飛行頭槌（Flyin\' Headbutt）', 1, ALL, '任何階段，歐克飛機被摧毀（擲致命毀滅前）。效果：取消致命毀滅，選 12" 內敵單位擲 8D6，每個 4+ 造成 1 致命傷。'),
@@ -3013,17 +3278,17 @@ let DETS = {
 if (IS_TAU) {
   Object.assign(DETS, {
     aux_cadre: { name: '輔助核心隊', short: '輔助核心隊（Auxiliary Cadre・1 DP）', en: 'Auxiliary Cadre', dp: 1, tag: 'auxiliary', v1214: true,
-      desc: '整合指揮結構（v1.7 勘誤版）：友軍克魯特／維斯皮德刺翼單位獲「駕馭異族本能」——你的射擊階段可選 24" 內 1 個可見敵單位，使其成為「獵物標記」（偵測範圍 +3"）。友軍鬼魅戰鬥服／尋路者小隊／隱形戰鬥服獲「局部隱形投影器（光環）」——其 9" 內的友軍克魯特／維斯皮德刺翼單位射擊後，該次攻擊不會使其失去隱藏。具 AUXILIARIES 標籤，不可與其他 AUXILIARIES 分遣隊（如先攻搶佔核心隊）同時攜帶。⚠️ 本工具未收錄克魯特單位，相關效果僅作參考。' },
+      desc: '整合指揮結構（v1.7 勘誤版）：友軍克魯特／維斯皮德刺翼單位獲「駕馭異族本能」——你的射擊階段可選 24" 內 1 個可見敵單位，使其成為「獵物標記」（偵測範圍 +3"）。友軍鬼魅戰鬥服／尋路者小隊／隱形戰鬥服獲「局部隱形投影器（光環）」——其 9" 內的友軍克魯特／維斯皮德刺翼單位射擊後，該次攻擊不會使其失去隱藏。具 AUXILIARIES 標籤，不可與其他 AUXILIARIES 分遣隊（如先攻搶佔核心隊）同時攜帶。克魯特單位已收錄於資料卡與構築器。' },
     kroot_hunt: { name: '克魯特獵群', short: '克魯特獵群（Kroot Hunting Pack・2 DP）', en: 'Kroot Hunting Pack', dp: 2, v1214: true,
-      desc: '獵手本能：克魯特模型攻擊時，若目標低於起始兵力，命中 +1；若目標低於半數兵力，造傷也 +1。散兵戰士：克魯特模型對近戰攻擊有 6+ 不受傷害保護、對遠程攻擊有 5+ 不受傷害保護。選擇本分遣隊時，克魯特食肉者單位獲【戰線】關鍵字。⚠️ 本工具未收錄克魯特單位；規則文字來源為 Wahapedia 11 版（待確認，以官方原文為準）。' }
+      desc: '獵手本能：克魯特模型攻擊時，若目標低於起始兵力，命中 +1；若目標低於半數兵力，造傷也 +1。散兵戰士：克魯特模型對近戰攻擊有 6+ 不受傷害保護、對遠程攻擊有 5+ 不受傷害保護。選擇本分遣隊時，克魯特食肉者單位獲【戰線】關鍵字。克魯特單位已收錄於資料卡與構築器。規則文字來源為 Wahapedia 11 版（待確認，以官方原文為準）。' }
   });
   ENHANCEMENTS.push(
-    { det: 'aux_cadre', id: 'aux_student', name: '考勇的學徒（20 分）', en: 'Student of Kauyon', pts: 20, desc: '僅限克魯特塑形師：宣告戰鬥編成步驟時，可選至多 3 個友軍克魯特食肉者／遠行獵手單位，使其獲得【深度打擊】。（本工具未收錄克魯特單位，無法指定）' },
+    { det: 'aux_cadre', id: 'aux_student', name: '考勇的學徒（20 分）', en: 'Student of Kauyon', pts: 20, desc: '僅限克魯特塑形師：宣告戰鬥編成步驟時，可選至多 3 個友軍克魯特食肉者／遠行獵手單位，使其獲得【深度打擊】。（可指定克魯特塑形師）' },
     { det: 'aux_cadre', id: 'aux_admired', name: '受敬仰的領袖（20 分）', en: 'Admired Leader', pts: 20, desc: '僅限鈦帝國模型（克魯特除外）：你的指揮階段，可選此模型 12" 內 1 個克魯特／維斯皮德刺翼單位，其領導力與目標控制 +1，直到你下一個指揮階段開始。' },
-    { det: 'kroot_hunt', id: 'kh_borthrod', name: '波斯羅德腺體（15 分）', en: 'Borthrod Gland', pts: 15, desc: '僅限克魯特血肉塑形師：裝備者帶領單位時，該單位模型近戰攻擊未修正命中骰 5+ 即為致命命中。（待確認・本工具未收錄克魯特單位）' },
-    { det: 'kroot_hunt', id: 'kh_kroothawk', name: '克魯特鷹群（10 分）', en: 'Kroothawk Flock', pts: 10, desc: '僅限克魯特模型：裝備者單位的遠程武器獲【無視掩體】；敵方以增援方式部署的單位不能部署在裝備者水平 12" 內。（待確認・本工具未收錄克魯特單位）' },
-    { det: 'kroot_hunt', id: 'kh_nomadic', name: '遊牧獵手（20 分）', en: 'Nomadic Hunter', pts: 20, desc: '僅限克魯特追蹤塑形師：裝備者帶領單位時，該單位模型移動力 +3"，遠程武器獲【突擊】。（待確認・本工具未收錄克魯特單位）' },
-    { det: 'kroot_hunt', id: 'kh_rootcarved', name: '根雕武器（10 分）', en: 'Root-carved Weapons', pts: 10, desc: '僅限克魯特戰爭塑形師：裝備者所有武器獲【精準】與【毀滅性創傷】。（待確認・本工具未收錄克魯特單位）' }
+    { det: 'kroot_hunt', id: 'kh_borthrod', name: '波斯羅德腺體（15 分）', en: 'Borthrod Gland', pts: 15, desc: '僅限克魯特血肉塑形師：裝備者帶領單位時，該單位模型近戰攻擊未修正命中骰 5+ 即為致命命中。（待確認）' },
+    { det: 'kroot_hunt', id: 'kh_kroothawk', name: '克魯特鷹群（10 分）', en: 'Kroothawk Flock', pts: 10, desc: '僅限克魯特模型：裝備者單位的遠程武器獲【無視掩體】；敵方以增援方式部署的單位不能部署在裝備者水平 12" 內。（待確認）' },
+    { det: 'kroot_hunt', id: 'kh_nomadic', name: '遊牧獵手（20 分）', en: 'Nomadic Hunter', pts: 20, desc: '僅限克魯特追蹤塑形師：裝備者帶領單位時，該單位模型移動力 +3"，遠程武器獲【突擊】。（待確認）' },
+    { det: 'kroot_hunt', id: 'kh_rootcarved', name: '根雕武器（10 分）', en: 'Root-carved Weapons', pts: 10, desc: '僅限克魯特戰爭塑形師：裝備者所有武器獲【精準】與【毀滅性創傷】。（待確認）' }
   );
   ['aux_student', 'kh_borthrod', 'kh_kroothawk', 'kh_nomadic', 'kh_rootcarved'].forEach(id => { ENH_SCOPE[id] = 'kroot'; });
   DET_STRATS.push(
@@ -3040,7 +3305,21 @@ if (IS_TAU) {
     { id: 'kh_hidden', det: 'kroot_hunt', name: '隱匿獵手（Hidden Hunters）', cp: 1, phases: ['shooting'], desc: '對手射擊階段，敵單位剛選定目標後。目標：被選為目標的 1 個克魯特單位。效果：直到本階段結束，只有 18" 內的攻擊模型才能以遠程攻擊選擇該單位為目標。FAQ：若因此使敵方攻擊失去合法目標，附近的克魯特獸騎兵不能以「克魯特群伴」對該攻擊單位射擊。（待確認）' }
   );
   const _enhTargets1214 = enhTargets;
-  enhTargets = function (e, lo) { if (IS_TAU && ENH_SCOPE[e.id] === 'kroot') return []; return _enhTargets1214(e, lo); };
+  enhTargets = function (e, lo) {
+    if (IS_TAU && ENH_SCOPE[e.id] === 'kroot') {
+      const allow = {
+        aux_student: ['kroot_flesh_shaper', 'kroot_trail_shaper', 'kroot_war_shaper'],
+        kh_borthrod: ['kroot_flesh_shaper'],
+        kh_kroothawk: ['kroot_flesh_shaper', 'kroot_trail_shaper', 'kroot_war_shaper', 'kroot_lone_spear'],
+        kh_nomadic: ['kroot_trail_shaper'],
+        kh_rootcarved: ['kroot_war_shaper']
+      }[e.id] || [];
+      const seen = {}, t = [];
+      (lo.extras || []).forEach(k => { seen[k] = (seen[k] || 0) + 1; if (allow.includes(k)) t.push('x_' + k + '_' + seen[k]); });
+      return t;
+    }
+    return _enhTargets1214(e, lo);
+  };
 }
 
 const PF_UPGRADES = [
@@ -4401,7 +4680,7 @@ const DET_DETAIL_V123 = {
     champions: '規則「多重疾病」（Manifold Maladies）：每輪開始時可從「納垢之禮」選 1 種瘟疫，取代原本的選定瘟疫至戰鬥結束。',
     hammer: '規則「瘴氣轟炸」（Miasmic Bombardment）：每輪開始時，選距我方所有在場模型 12" 以外的敵單位，至該輪結束受折磨；可選數量依規模：Incursion 1 隊／Strike Force 2 隊／Onslaught 3 隊（本工具只提供前兩種規模）。',
     deathlord: '規則「致命媒介」（Deadly Vectors）：對手指揮階段，每個受折磨敵單位擲 2D6（半損以下 -1），結果 ≤6 受 D3 致命傷。',
-    tallyband: '規則「迴響腐臭」（Reverberant Rancidity）：你的 PLAGUE LEGIONS 單位在友軍 DG 單位 7" 內時獲「納垢之禮」；友軍 DG 單位在 PLAGUE LEGIONS 單位 7" 內時傳染範圍 +3"。PLAGUE LEGIONS 單位總點數上限：Incursion 500／Strike Force 1000／Onslaught 1500，且不能擔任戰帥。本工具未收錄納垢惡魔單位，因此軍表中沒有這些單位。',
+    tallyband: '規則「迴響腐臭」（Reverberant Rancidity）：你的 PLAGUE LEGIONS 單位在友軍 DG 單位 7" 內時獲「納垢之禮」；友軍 DG 單位在 PLAGUE LEGIONS 單位 7" 內時傳染範圍 +3"。PLAGUE LEGIONS 單位總點數上限：Incursion 500／Strike Force 1000／Onslaught 1500，且不能擔任戰帥。納垢惡魔單位已收錄於資料卡與構築器。',
     flyblown: '規則「害蟲迷霧」（Verminous Haze）：宣告戰鬥編組步驟時，選至多 2 個友軍瘟疫戰士單位獲【滲透】。'
   },
   orks: {
@@ -4416,8 +4695,8 @@ const DET_DETAIL_V123 = {
     madcap: '規則「不可預測的天才」（Unpredictable Genius）：大機械師／機械砲／莫卡納特／瓦茲邦噴射機的遠程全打同一目標時擲 D6：1＝目標 4+ 特保；2–3＝目標 3" 內另一敵單位受 D3 致命傷；4＝命中 +1；5＝目標獲 FLY 且無掩體；6＝目標 T -1（效果持續到本單位射擊完）。',
     dread_mob: '規則「試試那個按鈕！」（Try Dat Button!）：歐克步行者（泰坦級除外）被選為攻擊時，擲 1 或 2 顆 D6（重複結果重擲）：1–2＝A +1；3–4＝S +2；5–6＝AP +1。擲 2 顆時攻擊後做 1 次危險擲骰。',
     blitz: '規則「勢不可擋」（Unstoppable Momentum）：友軍 WAGON 單位可重擲衝鋒；衝刺時可把衝刺擲骰改為 6。',
-    kult_speed: '規則「腎上腺素成癮」（Adrenaline Junkies）：戰鬥摩托獲 BATTLELINE；速度狂徒衝刺／撤退後遠程獲【突擊】至回合結束，且仍可宣告衝鋒。本工具未收錄速度狂徒單位。',
-    flyboyz: '規則「空中瘋子」（Skyborne Loons）：歐克飛機不計入戰略預備隊分數上限；飛機／戰鬥直升機激昂時遠程命中 +1。本工具未收錄飛機。',
+    kult_speed: '規則「腎上腺素成癮」（Adrenaline Junkies）：戰鬥摩托獲 BATTLELINE；速度狂徒衝刺／撤退後遠程獲【突擊】至回合結束，且仍可宣告衝鋒。速度狂徒單位已收錄於資料卡與構築器。',
+    flyboyz: '規則「空中瘋子」（Skyborne Loons）：歐克飛機不計入戰略預備隊分數上限；飛機／戰鬥直升機激昂時遠程命中 +1。飛機已收錄於資料卡與構築器。',
     brute_bosses: '規則「硬如鐵釘」（’Ard as Nails）：友軍大佬模型被摧毀時，若本階段尚未戰鬥，擲 D6（激昂 +1），3+ 則先不移除，戰鬥後或階段結束時才移除。',
     wurrband: '規則「大 Waaagh! 之力」（Powers of da Waaagh!）：友軍歐克靈能者的【靈能】攻擊 S +1，本單位（或搭載其中）每 5 名模型再 +1。並獲兩項靈能（各為靈能等級 1，擲 D6，擲 1 則本單位戰震）：莫克之吼（移動階段：12" 內 1 個非怪獸／載具敵單位做戰震擲骰，本單位每 10 名模型 -1）；暴力幻象（肉搏階段開始：本單位獲先攻）。'
   }
@@ -4605,7 +4884,7 @@ const TIPS_V124 = {
   "det_champions": "2 DP。每輪開始時可改選一種瘟疫作為全軍選定瘟疫；適合想在戰鬥中針對不同對手切換「-1 保護」與其他效果。2026-08 更新後不再帶 FLYBLOWN 標籤，可以與蠅群大軍同時使用。",
   "enh_final_ingredient": "腐化生物學家專用：每場 1 次，擊殺角色後選 1 種瘟疫，受折磨敵單位額外承受。需要有機會擊殺敵角色時才有價值。",
   "enh_visions_virulence": "瘟疫術士專用：被其「瘟疫落塵」削弱的敵單位同時視為受折磨，可讓傳染範圍外的目標也承受瘟疫效果。",
-  "enh_needle_nurgle": "瘟疫軍醫專用（本工具未收錄該單位）：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個），讓帶領的單位更耐耗。",
+  "enh_needle_nurgle": "瘟疫軍醫專用：每次使用 Tainted Narthecium 能力時，可歸還至多 D3 個被摧毀模型（取代 1 個），讓帶領的單位更耐耗。",
   "enh_cornucophagus": "膿瘡領主專用：宣告編組時選 1 種瘟疫，其傳染範圍內敵單位額外承受。可與腐敗典範的「混種瘟疫宿主」疊加，共有三種效果。",
   "strat_blessings_filth": "射擊或肉搏階段，尚未行動的 DG 附屬單位命中擲 5+ 即暴擊。適合已有【致命打擊】或【持續命中】的單位。",
   "strat_malig_magnified": "2CP，攻擊低於起始兵力的目標時可重擲命中與造傷。針對已受損的敵單位收割。",
@@ -4635,11 +4914,11 @@ const TIPS_V124 = {
   "strat_signal_pox": "指揮階段，毒疫領主選 30\" 內可見據點，範圍內敵單位受折磨至你下回合開始。適合遠距標記敵人持有的據點。",
   "strat_mortarion_teach": "射擊階段，尚未射擊的終結者遠程武器獲【突擊】與【重型】；重型的效果依第 11 版核心規則。",
   "strat_sickening_impact": "衝鋒階段，終結者結束衝鋒後，選交戰的敵單位，每名交戰模型擲 D6，2+ 造成 1 致命傷（最多 6 顆骰）。人數夠多的單位才能用滿。",
-  "det_tallyband": "2 DP。可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7\" 內互相增益（DG 傳染範圍 +3\"）。本工具未收錄惡魔單位。",
-  "enh_beckoning_blight": "惡魔軍團在持有者 12\" 內深度打擊時，可距敵 6\"（取代 8\"）。給納垢惡魔進場更貼近的落點；需要惡魔單位，本工具未收錄。",
+  "det_tallyband": "2 DP。可帶納垢惡魔軍團（PLAGUE LEGIONS）；彼此 7\" 內互相增益（DG 傳染範圍 +3\"）。惡魔單位已收錄於資料卡與構築器。",
+  "enh_beckoning_blight": "惡魔軍團在持有者 12\" 內深度打擊時，可距敵 6\"（取代 8\"）。給納垢惡魔進場更貼近的落點；需要惡魔單位。",
   "enh_fell_harvester": "持有者近戰武器 A +2，10 分很便宜。放在有大量近戰攻擊的 DG 角色身上。",
-  "enh_entropic_knell": "大不潔者專用（本工具未收錄）：對手指揮階段的戰震步驟，6\" 內低於起始兵力的敵單位做戰震檢定 -1，可壓低對手的搶分與計謀使用。",
-  "enh_tome_blessings": "瘟疫術士專用：12\" 內惡魔軍團單位戰震檢定 +1；通過時回 D3 血（戰線單位則可改為歸還至多 D3 個被摧毀模型）。需要惡魔單位，本工具未收錄。",
+  "enh_entropic_knell": "大不潔者專用：對手指揮階段的戰震步驟，6\" 內低於起始兵力的敵單位做戰震檢定 -1，可壓低對手的搶分與計謀使用。",
+  "enh_tome_blessings": "瘟疫術士專用：12\" 內惡魔軍團單位戰震檢定 +1；通過時回 D3 血（戰線單位則可改為歸還至多 D3 個被摧毀模型）。需要惡魔單位。",
   "strat_persistent_pests": "納垢小魔單位被摧毀時，以完整兵力重新加入戰略預備隊（每場 1 次）。需要惡魔單位。",
   "strat_clutching_corr": "肉搏階段，尚未戰鬥的 DG 單位攻擊與惡魔軍團交戰中的敵單位時可重擲命中。",
   "strat_all_is_rot": "射擊階段，交戰的惡魔軍團單位可讓敵方不被視為交戰；敵模型失血時擲 D6，5+ 本單位受 1 致命傷。需要惡魔單位。",
@@ -4697,7 +4976,7 @@ const TIPS_V124 = {
   "strat_gun_crazy": "被敵人射擊命中後，坦克殺手或閃亮佬可立刻對該敵單位做一次一般射擊。只要 1CP，讓對手不敢慢慢磨閃亮佬，評論稱極強。",
   "det_big_hunt": "以野獸獵手為核心：攻擊怪獸／載具 AP +1（含射擊，別忘了獵手戰車與殺手戰車也是野獸獵手）。與 Green Tide、Blitz Brigade 搭配，後者的「準備好的打手」可讓戰車下車後衝鋒。",
   "enh_glory_hog": "野獸獵手撤退後仍可宣告衝鋒；適合放在隨時要脫離再進場的單位上。",
-  "enh_came_from_drops": "野獸老大（騎 Squigosaur）專用，T +1 變 T10，讓他更耐打。（本工具未收錄此單位）",
+  "enh_came_from_drops": "野獸老大（騎鬆鼠龍）專用，T +1 變 T10，讓他更耐打。",
   "strat_where_ya_going": "敵人從野獸獵手單位撤退時用：必須走絕望逃脫；若是怪獸／載具，每個交戰的野獸獵手單位額外造成 3 次危險擲骰（戰震時 -1）。對付被你黏住且已受傷的大目標特別嚇人。",
   "strat_goaded": "對手射擊後，一個失去血量且未交戰的野獸獵手單位可突進 D6\"（激昂可重擲）。任何野獸獵手單位都能用，包括殺手戰車。",
   "strat_instinctive_hunters": "對手戰鬥階段結束時，在戰場邊緣 6\" 內、未交戰的野獸獵手單位可放回戰略預備隊，之後再空降；任何野獸獵手單位皆可。",
@@ -4720,13 +4999,13 @@ const TIPS_V124 = {
   "strat_impending_krunch": "戰鬥馬車衝鋒結束時，交戰的敵單位做戰震擲骰 -1。可與坦克殺手、靈能幫「莫克之吼」等戰震效果疊加，壓住對手搶分。",
   "det_kult_speed": "給戰鬥摩托與速度狂徒：戰鬥摩托成為戰線，速度狂徒衝刺或撤退後遠程獲【突擊】且仍可衝鋒。卡車現在也屬於速度狂徒，從卡車射擊甲板開火的單位也吃得到相關計謀。常與 Flyboyz、Wreckas 搭配。",
   "enh_smoky_gubbinz": "速度狂徒單位（飛機除外）升級：被本單位遮住視線的目標享有掩體，效果類似煙霧彈。",
-  "enh_competitive_streak": "死亡殺手三輪車專用，可重擲衝鋒。（本工具未收錄此單位）",
-  "strat_eating_squigs": "移動階段，選 1 個鬆鼠越野車單位，3\" 內的歐克步兵各回 3 血。若與步兵為主的分遣隊同用，可成為強力補血。（本工具未收錄鬆鼠越野車）",
+  "enh_competitive_streak": "死亡殺手三輪車專用，可重擲衝鋒。",
+  "strat_eating_squigs": "移動階段，選 1 個鬆鼠越野車單位，3\" 內的歐克步兵各回 3 血。若與步兵為主的分遣隊同用，可成為強力補血。",
   "strat_dakkastorm": "速度狂徒射擊時遠程獲【持續命中 1】。卡車也算速度狂徒，所以從卡車射擊甲板開火的單位也能用。",
   "strat_speediest": "對手射擊你的速度狂徒時，命中擲 1–3 一律失敗。在對手大量【忽略掩體】的環境下特別有價值。",
   "det_flyboyz": "給歐克飛機與戰鬥直升機的底盤：飛機不佔戰略預備隊點數上限，激昂時遠程命中 +1。評論認為搭配瓦茲邦噴射機（Wazbom Blastajet）「好得驚人」；與 Kult of Speed 同用，這幾種單位都能吃到速度狂徒計謀（含「最快的狂徒」）。",
-  "enh_flyboss": "歐克飛機升級：該飛機成為角色，每次結束 Ingress 移動時，所有 6\" 內的飛機與戰鬥直升機激昂。評論建議至少帶一架，可作為第一輪大規模突襲的引信。（本工具未收錄飛機）",
-  "enh_impulsive_recon": "歐克飛機升級：第 1 個移動階段即可做 Ingress 移動。只在對手沒辦法反擊擊落時使用，適合挑一架當偶爾的獎勵。（本工具未收錄飛機）",
+  "enh_flyboss": "歐克飛機升級：該飛機成為角色，每次結束 Ingress 移動時，所有 6\" 內的飛機與戰鬥直升機激昂。評論建議至少帶一架，可作為第一輪大規模突襲的引信。",
+  "enh_impulsive_recon": "歐克飛機升級：第 1 個移動階段即可做 Ingress 移動。只在對手沒辦法反擊擊落時使用，適合挑一架當偶爾的獎勵。",
   "strat_flyin_headbutt": "飛機被摧毀後使用：改為取消致命毀滅，選 12\" 內敵單位擲 8D6，每個 4+ 造成 1 致命傷。階段中途造成傷害時，可以打斷對手尚未行動的單位。",
   "strat_long_bursts": "飛機或戰鬥直升機射擊飛行單位時可全重擲命中；戰鬥直升機一整群或瓦茲邦噴射機打飛行目標時殺傷極高。",
   "strat_whirligig": "對手移動結束後，8\" 內未交戰的戰鬥直升機可反應移動 D6\"（激昂則固定 6\"），可靠 Flyboss 的激昂提升；脫離接觸後才能再回到預備隊。",
@@ -7209,16 +7488,29 @@ const ATT_LEADERS = {
     plaguecaster: { r: 'leader', to: ['plague_marines', 'poxwalkers'] },
     putrifier: { r: 'leader', to: ['plague_marines'], m: 1 },
     blightspawn: { r: 'leader', to: ['plague_marines'], m: 1 },
-    blightbringer: { r: 'leader', to: ['plague_marines', 'poxwalkers'], m: 1 }
+    blightbringer: { r: 'leader', to: ['plague_marines', 'poxwalkers'], m: 1 },
+    tallyman: { r: 'leader', to: ['plague_marines'], m: 1 },
+    icon_bearer: { r: 'leader', to: ['plague_marines'], m: 1 },
+    plague_surgeon: { r: 'leader', to: ['plague_marines'], m: 1 }
   },
   orks: {
-    warboss: { r: 'leader', to: ['boyz', 'nobz'], x: '突擊小子（Breaka Boyz，工具未收錄）' },
+    warboss: { r: 'leader', to: ['boyz', 'nobz', 'breaka_boyz'] },
     warboss_mega: { r: 'leader', to: ['meganobz'] },
     beastboss: { r: 'leader', to: ['beast_snagga'] },
     bigmek_mega: { r: 'leader', to: ['meganobz', 'mek_gunz'] },
-    mek: { r: 'support', to: ['boyz', 'nobz', 'tankbustas', 'mek_gunz'], x: '閃亮佬（Flash Gitz，工具未收錄）' },
-    painboy: { r: 'support', to: ['boyz', 'nobz', 'tankbustas'], x: '突擊小子、閃亮佬（工具未收錄）' },
-    weirdboy: { r: 'support', to: ['boyz', 'beast_snagga'] }
+    mek: { r: 'support', to: ['boyz', 'nobz', 'tankbustas', 'mek_gunz', 'flash_gitz'] },
+    painboy: { r: 'support', to: ['boyz', 'nobz', 'tankbustas', 'breaka_boyz', 'flash_gitz'] },
+    weirdboy: { r: 'support', to: ['boyz', 'beast_snagga'] },
+    bannernob: { r: 'support', to: ['boyz', 'nobz'] },
+    bigboss: { r: 'support', to: ['boyz', 'breaka_boyz', 'nobz'] },
+    big_mek: { r: 'leader', to: ['boyz', 'breaka_boyz', 'flash_gitz', 'lootas', 'mek_gunz', 'nobz', 'tankbustas'] },
+    big_mek_shokk: { r: 'leader', to: ['boyz', 'lootas', 'mek_gunz', 'nobz', 'tankbustas'] },
+    snikrot: { r: 'leader', to: ['kommandos'] },
+    deffkilla: { r: 'leader', to: ['warbikers'] },
+    nazdreg: { r: 'leader', to: ['meganobz'] },
+    painboss: { r: 'support', to: ['beast_snagga', 'squighogs'] },
+    runtherd: { r: 'support', to: ['gretchin'] },
+    zodgrod: { r: 'leader', to: ['gretchin'] }
   },
   tau: {
     farsight: { r: 'leader', to: ['sunforge'], x: '危機火刃／星鐮戰鬥服（核心單位內建領袖，請在 ⚙️ 構築設定）' },
@@ -7485,7 +7777,7 @@ const STRAT_FX_V125 = {
   counteroffensive: { sc: 'one', el: SFX_U.any, on: 'm', mods: { notes: ['獲【先攻】，且必須是你下一個戰鬥的單位'] }, lv: 'partial' },
   // ── 鈦：蒙特卡 ──
   focused_fire: { sc: 'n', n: 2, el: SFX_U.any, on: 'r', mods: { ap: 1, notes: ['兩隊只能以同一個敵方單位為目標'] }, noR: [4, 5], lv: 'full' },
-  pinpoint: { sc: 'army', el: SFX_U.any, en: () => '不含克魯特（本工具未收錄）', on: 'b', dur: 'battle', mods: { rr: ['攻擊「摧毀該單位的敵方單位」時重骰命中'] }, lv: 'partial' },
+  pinpoint: { sc: 'army', el: SFX_U.any, en: () => '不含克魯特', on: 'b', dur: 'battle', mods: { rr: ['攻擊「摧毀該單位的敵方單位」時重骰命中'] }, lv: 'partial' },
   aggressive_mobility: SFX_D('衝刺改為移動 +6"，工具不模擬移動。', 'unit'),
   combat_debarkation: { sc: 'one', el: SFX_U.inf, en: () => '須為本回合剛下車的步兵', on: 'r', mods: { rr: ['攻擊最近的敵方單位時重骰造傷'] }, lv: 'partial' },
   pulse_onslaught: SFX_D('壓制敵方單位（移動與衝刺／衝鋒 -2），工具不模擬敵方移動。', 'enemy'),
@@ -7545,11 +7837,11 @@ const STRAT_FX_V125 = {
   signal_pox: SFX_D('據點內敵單位受折磨，請在目標條件按「受折磨」。', 'enemy'),
   mortarion_teach: { sc: 'one', el: SFX_U.tag('terminator'), on: 'r', mods: { kws: ['assault', 'heavy'] }, lv: 'full' },
   sickening_impact: SFX_D('擲骰造成致命傷，請直接擲骰。', 'enemy'),
-  persistent_pests: SFX_D('納垢小魔重新加入預備隊（本工具未收錄）。', 'unit'),
+  persistent_pests: SFX_D('納垢小魔重新加入預備隊。', 'unit'),
   clutching_corr: { sc: 'one', el: SFX_U.any, on: 'm', mods: { rr: ['攻擊與惡魔軍團交戰中的敵單位時重骰命中'] }, lv: 'partial' },
-  all_is_rot: SFX_D('惡魔軍團單位（本工具未收錄）。', 'unit'),
+  all_is_rot: SFX_D('惡魔軍團單位。', 'unit'),
   fleshy_aval: SFX_D('移動穿過地形，工具不模擬移動。', 'unit'),
-  avatars_decay: SFX_D('惡魔軍團單位 6" 內敵人受折磨（本工具未收錄惡魔單位）。', 'unit'),
+  avatars_decay: SFX_D('惡魔軍團單位 6" 內敵人受折磨。', 'unit'),
   mireslick: SFX_D('敵方撤退時 Ld 檢定，工具不模擬敵方。', 'enemy'),
   nauseating: SFX_D('敵方戰震擲骰 -1，工具不模擬敵方。', 'enemy'),
   droning_horror: { sc: 'one', el: SFX_U.tag('plague_marines'), on: 'r', mods: { rr: ['命中擲 1 可重骰'], crr: [{ f: (u, w, T, d) => SFX_HALF(w, d), t: '半射程內：造傷擲 1 可重骰' }] }, lv: 'full' },
@@ -7589,7 +7881,7 @@ const STRAT_FX_V125 = {
   keep_runnin: SFX_D('直接上車，工具不模擬。', 'unit'),
   readied_brawlers: SFX_D('搭載單位突擊下車，工具不模擬。', 'unit'),
   impending_krunch: SFX_D('敵方戰震擲骰 -1，工具不模擬敵方。', 'enemy'),
-  eating_squigs: SFX_D('鬆鼠越野車（本工具未收錄）。', 'unit'),
+  eating_squigs: SFX_D('鬆鼠越野車。', 'unit'),
   dakkastorm: { sc: 'one', el: SFX_U.tag('speed_freeks'), on: 'r', mods: { kws: ['sustained_hits'] }, lv: 'full' },
   speediest: { sc: 'one', el: SFX_U.tag('speed_freeks'), def: ['被遠程攻擊時，命中原始擲骰 1–3 直接失敗'], lv: 'partial' },
   flyin_headbutt: SFX_D('取消致命毀滅改擲 8D6，請直接擲骰。', 'enemy'),
@@ -8821,6 +9113,143 @@ const BV128_TAU = {
   if (BV.mounted && BV.mode() === 'browse') BV.render();
 })();
 
+// v12.20：補上官方 MFM v1.7 鈦帝國 16 個單位（資料：Wahapedia 11 版資料表 2026-12-27 取得；點數：build1214/points_compare.json 官方 v1.7）
+(() => {
+  const kw = suf => packKw(String(suf || '').toLowerCase());
+  const R = (zh, rng, a, bs, s, ap, d, suf, ex) => { const p = kw(suf); return [zh, rng, a, bs, s, ap, d, p.k, Object.assign({}, p.ex, ex || {})]; };
+  const M = (zh, a, ws, s, ap, d, suf, ex) => { const p = kw(suf); return [zh, a, ws, s, ap, d, p.k, Object.assign({}, p.ex, ex || {})]; };
+  const mul = n => ({ mul: n });
+  const units = {
+    kroot_carnivores: { n: '克魯特食肉者', en: 'Kroot Carnivores', cost: { first: 65 }, t: 'infantry', mv: '7"', fly: false, cnt: 10,
+      sub: '步兵・克魯特・斥候 7"／潛行・M7" T3 Sv6+ W1 Ld7+ OC2・10 或 20 名',
+      ab: ['斥候 7"', '潛行', '原野技能：你的指揮階段結束時，若本單位在你控制的目標標記範圍內，該標記維持由你控制，直到對手在某階段結束時的控制等級高於你', '20 名時可附屬至多 2 名領袖（不可重複）', '裝備選項：長羽的克魯特步槍可換成克魯特卡賓槍；每 10 名可有 1 名把步槍換成纏結炸彈發射器'],
+      r: [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1'), R('克魯特手槍（長羽）', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 1 })],
+      m: [M('近戰武器', 2, 3, 4, 0, 1, '')] },
+    kroot_farstalkers: { n: '克魯特遠行獵手', en: 'Kroot Farstalkers', cost: { first: 75, later: 85, after: 2 }, t: 'infantry', mv: '7"', fly: false, cnt: 12,
+      sub: '步兵・克魯特・滲透／潛行・M7" T3 Sv6+ W1 Ld7+ OC1・12 名（殺戮掮客＋9 遠行獵手＋2 克魯特獵犬）・75（前 2 隊）／85',
+      ab: ['滲透', '潛行', '賞金獵人：戰鬥開始時選對手 1 個單位；本單位模型攻擊該單位時，該攻擊獲【致命打擊】與【精準】', '佩奇拉：持有者單位的遠程武器獲【無視掩體】（需裝備佩奇拉）', '裝備選項：殺戮掮客的遠行獵手火器可換成鈦科技步槍；1 名遠行獵手可換成德沃吉特剝皮器或隆達西部族弩'],
+      r: [R('遠行獵手火器', '24"', 1, 4, 4, 0, 1, 'rapid fire 1', { qty: 10 }), R('克魯特手槍', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 10 })],
+      m: [M('儀式刃（殺戮掮客）', 3, 3, 5, 0, 1, '', { qty: 1 }), M('近戰武器', 2, 3, 4, 0, 1, '', { qty: 9 }), M('撕裂尖牙（克魯特獵犬）', 3, 3, 3, 0, 1, '', { qty: 2 })] },
+    kroot_flesh_shaper: { n: '克魯特血肉塑形師', en: 'Kroot Flesh Shaper', cost: { first: 45 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
+      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
+      ab: ['滲透', '領袖', '斥候 7"', '潛行', '儀式屠戮：帶領單位時，該單位模型的近戰武器獲【持續命中 1】', '饗宴儀式：帶領單位時，該單位模型獲忽略痛苦 6+；若該單位在肉搏階段摧毀 1 個以上敵單位，改為忽略痛苦 5+ 直到戰鬥結束'],
+      r: [R('克魯特散射槍', '12"', 2, 4, 4, 0, 1, 'assault')],
+      m: [M('雙儀式刃', 4, 2, 5, -1, 1, 'twin-linked')] },
+    kroot_trail_shaper: { n: '克魯特追蹤塑形師', en: 'Kroot Trail Shaper', cost: { first: 50 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
+      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
+      ab: ['滲透', '領袖', '斥候 7"', '潛行', '尋跡：對手移動階段，若敵單位在本單位 8" 內結束移動且本單位未交戰，本單位可做至多 D6" 的一般移動', '克魯特伏擊：雙方部署完成後，可重新部署本模型的單位與另 1 個友軍克魯特單位，並可將其放入戰略預備隊'],
+      r: [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1')],
+      m: [M('塑形師之刃', 4, 2, 5, 0, 1, '')] },
+    kroot_war_shaper: { n: '克魯特戰爭塑形師', en: 'Kroot War Shaper', cost: { first: 60 }, t: 'infantry', mv: '7"', fly: false, char: true, hp: 3,
+      sub: '角色・克魯特・塑形師・領袖・M7" T3 Sv6+ W3 Ld7+ OC1・可帶領：克魯特食肉者／克魯特遠行獵手',
+      ab: ['滲透', '領袖', '斥候 7"', '潛行', '戰術領袖（每戰鬥輪全軍 1 次）：以核心計謀指定本單位時，該次 -1CP', '榮譽之根：每場 1 次，任何階段開始時，可選 12" 內 1 個處於戰震的友軍克魯特單位，使其不再戰震', '裝備選項：鏢弓與三刃可換成刃杖與獵物鉤'],
+      r: [R('鏢弓與三刃', '24"', 'D3+1', 4, 4, 0, 2, 'anti-infantry 3+ assault heavy'), R('克魯特手槍', '12"', 1, 4, 4, 0, 1, 'pistol')],
+      m: [M('塑形師之刃', 4, 2, 5, 0, 1, '')] },
+    kroot_hounds: { n: '克魯特獵犬', en: 'Kroot Hounds', cost: { first: 45 }, t: 'beast', mv: '12"', fly: false, cnt: 5,
+      sub: '野獸・克魯特・斥候 7"／潛行・M12" T3 Sv6+ W1 Ld8+ OC0・5 或 10 隻',
+      ab: ['斥候 7"', '潛行', '躍撲：你的指揮階段開始時，若本單位在 1 個以上友軍克魯特步兵單位 6" 內，直到回合結束，本單位衝刺後仍可宣告衝鋒', '狩獵獵犬：本單位在 1 個以上友軍克魯特角色模型 12" 內時，OC 為 1'],
+      r: [],
+      m: [M('撕裂尖牙', 3, 3, 3, 0, 1, '')] },
+    kroot_lone_spear: { n: '克魯特孤矛', en: 'Kroot Lone-Spear', cost: { first: 80 }, t: 'mounted', mv: '12"', fly: false, char: true, hp: 6,
+      sub: '騎乘・角色・克魯特・孤狼・M12" T5 Sv5+ W6 Ld7+ OC2',
+      ab: ['孤狼', '斥候 7"', '潛行', '先進偵察：本模型遠程攻擊命中敵單位後，直到回合結束，你軍隊中其他克魯特模型攻擊該單位時可重擲命中', '射後撤離：你的射擊階段，本模型射擊後若未交戰，可做至多 6" 一般移動，且直到回合結束不能宣告衝鋒', '裝備選項：克魯特長槍可換成爆裂標槍＋狩獵標槍'],
+      r: [R('克魯特長槍', '36"', 1, 3, 6, -2, 3, 'heavy precision')],
+      m: [M('近戰武器', 3, 3, 5, 0, 1, ''), M('卡拉曼德拉之噬', 4, 4, 5, -1, 1, 'extra attacks')] },
+    krootox_rampagers: { n: '狂暴克魯特獸', en: 'Krootox Rampagers', cost: { first: 85, later: 95, after: 2 }, t: 'mounted', mv: '7"', fly: false, cnt: 3,
+      sub: '騎乘・克魯特・斥候 7"・M7" T6 Sv5+ W5 Ld7+ OC2・3 或 6 名',
+      ab: ['斥候 7"', '克魯特破陣者：本單位結束衝鋒移動時，選 1 個交戰中的敵單位，本單位每名與該敵單位交戰的模型擲 D6，每個 4+ 造成 D3 致命傷；若因此摧毀敵模型，該敵單位須做戰震檢定'],
+      r: [R('克魯特手槍與狩獵標槍', '12"', 2, 4, 4, 0, 1, 'assault pistol')],
+      m: [M('狩獵刃', 3, 3, 4, -1, 1, 'lance'), M('狂暴者拳', 4, 3, 6, -1, 2, 'extra attacks sustained hits 1')] },
+    krootox_riders: { n: '克魯特獸騎手', en: 'Krootox Riders', cost: { first: 45 }, t: 'mounted', mv: '7"', fly: false, cnt: 1,
+      sub: '騎乘・克魯特・斥候 7"・M7" T6 Sv5+ W5 Ld7+ OC2・1、2 或 3 名',
+      ab: ['斥候 7"', '克魯特群伴：每回合 1 次，對手射擊階段，6" 內友軍克魯特步兵單位被選為攻擊目標時，本單位可在該敵方單位完成攻擊後，如同你的射擊階段般射擊，但只能以該敵方單位為目標', '裝備選項：任何數量的模型可把連發砲換成纏結砲'],
+      r: [R('連發砲', '36"', 2, 4, 7, -1, 2, 'rapid fire 2')],
+      m: [M('近戰武器', 2, 3, 4, 0, 1, ''), M('克魯特獸拳', 4, 3, 6, -1, 2, 'extra attacks')] },
+    ax_tiger_shark: { n: 'AX-1-0 虎鯊', en: 'AX-1-0 Tiger Shark', cost: { first: 315, later: 375, after: 1 }, t: 'vehicle', mv: '-', fly: true, hp: 18, dmg: 6, dd: 'D6+2',
+      sub: '載具・飛行器・飛行・M- T11 Sv3+／5++ W18 Ld7+ OC-・315（第 1 隊）／375',
+      ab: ['致命毀滅 D6+2', '受損 1–6 血：命中 -1', '泰坦獵手：雙聯重型磁軌砲與追蹤飛彈攻擊半射程內的巨型單位時獲【反巨型 3+】', '裝備選項：可裝至多 6 枚追蹤飛彈；2 連發砲可換成 2 循環離子爆裂槍'],
+      r: [R('連發砲 ×2', '18"', 4, 4, 5, 0, 1, '', mul(2)), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2)), R('雙聯重型磁軌砲', '120"', 1, 4, 26, -5, 12, 'devastating wounds twin-linked')],
+      m: [M('裝甲艦體', 3, 5, 6, 0, 1, '')] },
+    tiger_shark: { n: '虎鯊戰鬥轟炸機', en: 'Tiger Shark', cost: { first: 395, later: 445, after: 1 }, t: 'vehicle', mv: '-', fly: true, hp: 18, dmg: 6, dd: 'D6+2',
+      sub: '載具・飛行器・飛行・運輸・M- T11 Sv3+／5++ W18 Ld7+ OC-・395（第 1 隊）／445',
+      ab: ['致命毀滅 D6+2', '受損 1–6 血：命中 -1', '掃射：你的射擊階段，本模型射擊後，選 1 個被其命中且不能飛行的敵單位，該單位須做戰震檢定', '運輸艙：具運輸關鍵字，可載 12 個戰術無人機模型', '裝備選項：2 連發砲可換成 2 循環離子爆裂槍；2 離子砲可換成 2 迅擊連發砲或 2 迅擊磁軌砲；可裝至多 6 枚追蹤飛彈；運輸艙可換成 2 天矛飛彈架'],
+      r: [R('連發砲 ×2', '18"', 4, 4, 5, 0, 1, '', mul(2)), R('離子砲（標準）×2', '60"', 'D6+3', 4, 7, -1, 2, 'blast', Object.assign(mul(2), { oc: { s: 8, ap: -2, d: '3', kws: ['hazardous'] } })), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2))],
+      m: [M('裝甲艦體', 3, 5, 6, 0, 1, '')] },
+    manta: { n: '蝠鱝', en: 'Manta', cost: { first: 2100 }, t: 'vehicle', mv: '40"', fly: true, hp: 60, dmg: 20, dd: '3D6',
+      sub: '載具・飛行器・飛行・巨型・運輸・M40" T14 Sv2+／5++ W60 Ld7+ OC-・2100',
+      ab: ['致命毀滅 3D6', '懸停', '受損 1–20 血：命中 -1', '積極部署：你的射擊階段，本模型射擊後選 1 個被命中的敵單位；直到階段結束，本回合從本運輸工具下船的友軍模型攻擊該單位時可重擲造傷', '空境巨像：以計謀指定本模型時，須支付該計謀標示 CP 的三倍', '運輸：200 個鈦帝國步兵或戰術無人機、4 台魔鬼魚／天鰩／錘頭鯊、8 個 W9 以下的戰鬥服模型'],
+      r: [R('重型磁軌砲 ×2', '120"', 1, 4, 26, -5, 12, 'devastating wounds', mul(2)), R('離子砲（標準）×6', '60"', 'D6+3', 4, 7, -1, 2, 'blast', Object.assign(mul(6), { oc: { s: 8, ap: -2, d: '3', kws: ['hazardous'] } })), R('長管連發砲陣 ×2', '24"', 32, 4, 6, -1, 1, '', mul(2)), R('飛彈莢 ×2', '30"', 2, 4, 7, -1, 2, '', mul(2)), R('追蹤飛彈 ×10', '48"', 1, 4, 14, -3, 'D6+1', 'one shot', mul(10))],
+      m: [M('裝甲艦體', 8, 5, 6, 0, 1, '')] },
+    taunar: { n: '塔’烏納至高機甲', en: 'Ta’unar Supremacy Armour', cost: { first: 790, later: 890, after: 1 }, t: 'vehicle', mv: '8"', fly: false, hp: 30, dmg: 10, dd: 'D6+3',
+      sub: '載具・步行者・巨型・高聳・M8" T13 Sv2+／5++ W30 Ld7+ OC10・790（第 1 隊）／890',
+      ab: ['致命毀滅 D6+3', '超重型步行者', '受損 1–10 血：OC -5，且命中 -1', '協調打擊：本模型為引導單位時，攻擊其標記單位可重擲命中 1', '裝備選項：三軸離子砲可與融合殲滅者互換；3 脈衝軍械驅動器可換成 2 連結飛彈發射器，或 1 重型磁軌砲陣＋1 破片集束砲彈發射器'],
+      r: [R('連發砲 ×4', '18"', 4, 4, 5, 0, 1, '', mul(4)), R('融合殲滅者', '24"', 5, 4, 10, -4, 'D6', 'melta 3'), R('脈衝軍械驅動器 ×3', '60"', 8, 4, 5, -1, 3, 'anti-infantry 2+', mul(3)), R('智慧飛彈系統 ×4', '30"', 3, 4, 5, 0, 1, 'indirect fire', mul(4)), R('三軸離子砲（標準）', '36"', 'D6+3', 4, 8, -2, 2, 'blast', { oc: { s: 9, ap: -3, d: '3', kws: ['hazardous'] } })],
+      m: [M('碾壓足', 6, 5, 8, -1, 2, '')] },
+    tidewall_droneport: { n: '潮汐壁壘無人機港', en: 'Tidewall Droneport', cost: { first: 85 }, t: 'vehicle', mv: '4"', fly: true, hp: 10, dd: 'D3',
+      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+ W10 Ld7+ OC0',
+      ab: ['致命毀滅 D3', '射擊平台 11', '無人機港：本工事被選為射擊時，其無人機防衛武器會對每個合格目標分別結算攻擊', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
+      r: [R('無人機防衛者', '20"', 8, 5, 5, 0, 1, 'assault twin-linked')],
+      m: [] },
+    tidewall_gunrig: { n: '潮汐壁壘砲臺', en: 'Tidewall Gunrig', cost: { first: 90 }, t: 'vehicle', mv: '4"', fly: true, hp: 14, dd: 'D3',
+      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+ W14 Ld7+ OC0',
+      ab: ['致命毀滅 D3', '射擊平台 11', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
+      r: [R('至高磁軌砲', '72"', 1, 5, 20, -5, 'D6+6', 'devastating wounds twin-linked')],
+      m: [] },
+    tidewall_shieldline: { n: '潮汐壁壘防線', en: 'Tidewall Shieldline', cost: { first: 85 }, t: 'vehicle', mv: '4"', fly: true, hp: 10, dd: 'D3',
+      sub: '工事・載具・運輸・飛行・M4" T8 Sv3+／5++ W10 Ld7+ OC0・85；加裝防禦平台為 105（防禦平台 +20）',
+      ab: ['致命毀滅 D3', '射擊平台 20', '工事：只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1', '潮汐壁壘掩體：因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益', '潮汐壁壘防禦平台：若裝備，W 變為 15，運輸容量變為 22', '運輸：11 個鈦帝國步兵模型，不可載戰鬥服、克魯特或胡蜂翼兵'],
+      r: [],
+      m: [] }
+  };
+  if (IS_TAU) Object.assign(UNIT_CATALOG, units);
+  const sizeOpt = (sizes, after) => ({ k: 'size', t: 'radio', label: '👥 單位人數', ch: sizes.map(z => ({ v: z[0], l: z[0] + ' 名', s: z[1] + (z[2] ? '／第 ' + (after + 1) + ' 隊起 ' + z[2] : '') + ' 分' })) });
+  const sizedCfg = (sizes, after, extra) => {
+    const cf = Object.assign({ def: { size: sizes[0][0] }, opts: sizes.length > 1 ? [sizeOpt(sizes, after || 0)] : [],
+      sized: (c, nth) => { const row = sizes.find(z => z[0] === Number(c.size)) || sizes[0]; return (after && nth > after && row[2]) ? row[2] : row[1]; },
+      cnt: c => Number(c.size) || sizes[0][0],
+      label: sizes.map(z => z[0] + '人 ' + z[1] + (z[2] ? '/' + z[2] : '')).join('・') }, extra || {});
+    return cf;
+  };
+  CAT_CFG.kroot_carnivores = sizedCfg([[10, 65], [20, 130]], 0, {
+    r: c => [R('克魯特步槍', '24"', 1, 4, 4, 0, 1, 'rapid fire 1'), R('克魯特手槍（長羽）', '12"', 1, 4, 4, 0, 1, 'pistol', { qty: 1 })],
+    m: () => [M('近戰武器', 2, 3, 4, 0, 1, '')],
+    ab: () => units.kroot_carnivores.ab
+  });
+  CAT_CFG.kroot_hounds = sizedCfg([[5, 45], [10, 65]], 0, {
+    r: () => [], m: () => [M('撕裂尖牙', 3, 3, 3, 0, 1, '')], ab: () => units.kroot_hounds.ab
+  });
+  CAT_CFG.krootox_riders = sizedCfg([[1, 45], [2, 60], [3, 90]], 0, {
+    r: () => [R('連發砲', '36"', 2, 4, 7, -1, 2, 'rapid fire 2')],
+    m: () => [M('近戰武器', 2, 3, 4, 0, 1, ''), M('克魯特獸拳', 4, 3, 6, -1, 2, 'extra attacks')],
+    ab: () => units.krootox_riders.ab
+  });
+  CAT_CFG.krootox_rampagers = sizedCfg([[3, 85, 95], [6, 170, 180]], 2, {
+    r: () => [R('克魯特手槍與狩獵標槍', '12"', 2, 4, 4, 0, 1, 'assault pistol')],
+    m: () => [M('狩獵刃', 3, 3, 4, -1, 1, 'lance'), M('狂暴者拳', 4, 3, 6, -1, 2, 'extra attacks sustained hits 1')],
+    ab: () => units.krootox_rampagers.ab
+  });
+  CAT_CFG.kroot_farstalkers = sizedCfg([[12, 75, 85]], 2, {
+    r: () => units.kroot_farstalkers.r, m: () => units.kroot_farstalkers.m, ab: () => units.kroot_farstalkers.ab
+  });
+
+  ATT_LEADERS.tau.kroot_flesh_shaper = { r: 'leader', to: ['kroot_carnivores', 'kroot_farstalkers'] };
+  ATT_LEADERS.tau.kroot_trail_shaper = { r: 'leader', to: ['kroot_carnivores', 'kroot_farstalkers'] };
+  ATT_LEADERS.tau.kroot_war_shaper = { r: 'leader', to: ['kroot_carnivores', 'kroot_farstalkers'] };
+
+  BV128_TAU.noFly.push('kroot_carnivores', 'kroot_farstalkers', 'kroot_flesh_shaper', 'kroot_trail_shaper', 'kroot_war_shaper', 'kroot_hounds', 'kroot_lone_spear', 'krootox_rampagers', 'krootox_riders', 'taunar');
+  BV128_TAU.order.push('kroot_carnivores', 'kroot_farstalkers', 'kroot_flesh_shaper', 'kroot_trail_shaper', 'kroot_war_shaper', 'kroot_hounds', 'kroot_lone_spear', 'krootox_rampagers', 'krootox_riders', 'tidewall_shieldline', 'tidewall_gunrig', 'tidewall_droneport', 'tiger_shark', 'ax_tiger_shark', 'taunar', 'manta');
+
+  Object.assign(BV128.prod.tau, {
+    kroot_flesh_shaper: { img: '99070113008_KrootFleshShaper1.jpg', slug: 'tau-empire-kroot-flesh-shaper-2024' },
+    kroot_hounds: { img: '99120113090_KrootHounds1.jpg', slug: 'tau-empire-kroot-hounds-2024' },
+    kroot_trail_shaper: { img: '99070113007_KrootTrailShaper1.jpg', slug: 'tau-empire-kroot-trail-shaper-2024' },
+    kroot_war_shaper: { img: '99120113093_KrootWarShaper1.jpg', slug: 'tau-empire-kroot-war-shaper-2024' },
+    krootox_riders: { img: '99120113087_KrootRider1.jpg', slug: 'tau-empire-krootox-rider-2024' }
+  });
+  if (typeof BV !== 'undefined') BV._cat = null;
+})();
+
+
 // ==========================================
 // v12.11：Warhammer Legends 資料卡用不同外框＋「Legends」標籤標示（資料卡格狀、詳細頁、➕ 新增單位、建軍分頁單位列）
 // 排序不變（角色 → 戰線 → 其他單位），不另開分區、不移到最下面。
@@ -8952,7 +9381,7 @@ const CORE_URL_V1214 = 'https://40k-rules.warhammer-community.com/zh/core-rules#
     tip: '本工具：戰帥具此能力且未陣亡時，按「下一階段」進入新的戰鬥輪會自動 +1CP（第 1 戰鬥輪開始時請自行 +1CP；戰帥已陣亡時本工具不自動加，若對手同意可用 CP 按鈕手動調整）。' };
   ADD.tactical_leader = { cat: '單位技能', title: '戰術領袖（Tactical Leader）', short: '戰術領袖',
     summary: '每戰鬥輪全軍 1 次：你以核心計謀指定此單位為目標時，該次計謀 -1CP。',
-    detail: 'v1.7 勘誤：取代死亡守衛納垢惡魔親王的「狂熱戰略家」、鈦帝國遠見指揮官的「純潮的教誨」（克魯特戰爭塑形師的「戰爭領袖」亦同，但本工具未收錄該單位）。',
+    detail: 'v1.7 勘誤：取代死亡守衛納垢惡魔親王的「狂熱戰略家」、鈦帝國遠見指揮官的「純潮的教誨」（克魯特戰爭塑形師的「戰爭領袖」亦同）。',
     tip: '只對核心計謀有效（不含分遣隊計謀）。' };
   if (FID === 'orks') { delete ADD.strategic_commander; delete ADD.tactical_leader; }   // 歐克 v1.7 未加入戰略指揮官
   Object.keys(ADD).forEach(k => { if (!GLOSSARY[k]) GLOSSARY[k] = ADD[k]; });
@@ -10000,6 +10429,7 @@ function v1214SetSize(k, n) {
 // ==========================================
 (() => {
   const V = window.V1219 = { version: 'v12.19' };
+  const V1220 = window.V1220 = { version: 'v12.20' };
 
   // ---------- ① 鈦帝國資料卡點數：顯示官方 MFM v1.7 的模型數選項與第 3 隊起價格 ----------
   // 來源：build1214/points_compare.json（官方 MFM v1.7）
@@ -10494,6 +10924,116 @@ function v1214SetSize(k, n) {
       return r;
     };
   }
+
+// v12.20：新單位能力列補上詞條，並把只有名稱的核心能力改成既有詞條可解析的名稱
+(() => {
+  const FIX = {
+    '20 名時可附屬至多 2 名領袖（不可重複）': '附屬限制：20 名時可附屬至多 2 名領袖（不可重複）',
+    '客製爆破 X 有三個遠程剖面，每次攻擊可選其一': '客製爆破 X：有三個遠程剖面，每次攻擊可選其一',
+    '超重型步行者': '超重步行者'
+  };
+  const fix = l => {
+    if (FIX[l]) return FIX[l];
+    if (typeof l === 'string' && l.startsWith('射擊平台 ')) return '射擊甲板 ' + l.slice('射擊平台 '.length);
+    return l;
+  };
+  const fixArr = arr => Array.isArray(arr) ? arr.map(fix) : arr;
+  Object.keys(UNIT_CATALOG || {}).forEach(k => { const c = UNIT_CATALOG[k]; if (c && c.ab) c.ab = fixArr(c.ab); });
+  Object.keys(CAT_CFG || {}).forEach(k => {
+    const cf = CAT_CFG[k]; if (!cf || typeof cf.ab !== 'function') return;
+    const orig = cf.ab;
+    cf.ab = c => fixArr(orig(c));
+  });
+  if (IS_TAU && typeof GLOSS_V123_SHARED !== 'undefined') {
+    ['transport', 'support', 'leader'].forEach(k => { if (!GLOSSARY[k] && GLOSS_V123_SHARED[k]) GLOSSARY[k] = GLOSS_V123_SHARED[k]; });
+    // 鈦帝國詞典不可出現 firing_deck／super_heavy_walker 這兩個 key（t12f 視為外洩），改用鈦帝國自己的 key，內容沿用共用核心詞條
+    if (!GLOSSARY.tau_firing_deck && GLOSS_V123_SHARED.firing_deck) GLOSSARY.tau_firing_deck = Object.assign({}, GLOSS_V123_SHARED.firing_deck);
+    if (!GLOSSARY.tau_super_heavy_walker && GLOSS_V123_SHARED.super_heavy_walker) GLOSSARY.tau_super_heavy_walker = Object.assign({}, GLOSS_V123_SHARED.super_heavy_walker);
+  }
+  if (!GLOSSARY.hover) GLOSSARY.hover = { cat: '核心關鍵字', title: '懸停（Hover）', short: '懸停', summary: '此單位升空時，最大移動距離不減 2"。', detail: '核心規則 24.17。', tip: '' };
+  const ENTRIES = {"tau": {"原野技能": {"key": "v1220_tau_0", "title": "原野技能", "summary": "你的指揮階段結束時，若本單位在你控制的目標標記範圍內，該標記維持由你控制，直到對手在某階段結束時的控制等級高於你"}, "附屬限制": {"key": "v1220_tau_1", "title": "附屬限制", "summary": "20 名時可附屬至多 2 名領袖（不可重複）"}, "裝備選項": {"key": "v1220_tau_28", "title": "裝備選項", "summary": "三軸離子砲可與融合殲滅者互換；3 脈衝軍械驅動器可換成 2 連結飛彈發射器，或 1 重型磁軌砲陣＋1 破片集束砲彈發射器"}, "賞金獵人": {"key": "v1220_tau_3", "title": "賞金獵人", "summary": "戰鬥開始時選對手 1 個單位；本單位模型攻擊該單位時，該攻擊獲【致命打擊】與【精準】"}, "佩奇拉": {"key": "v1220_tau_4", "title": "佩奇拉", "summary": "持有者單位的遠程武器獲【無視掩體】（需裝備佩奇拉）"}, "儀式屠戮": {"key": "v1220_tau_6", "title": "儀式屠戮", "summary": "帶領單位時，該單位模型的近戰武器獲【持續命中 1】"}, "饗宴儀式": {"key": "v1220_tau_7", "title": "饗宴儀式", "summary": "帶領單位時，該單位模型獲忽略痛苦 6+；若該單位在肉搏階段摧毀 1 個以上敵單位，改為忽略痛苦 5+ 直到戰鬥結束"}, "尋跡": {"key": "v1220_tau_8", "title": "尋跡", "summary": "對手移動階段，若敵單位在本單位 8\" 內結束移動且本單位未交戰，本單位可做至多 D6\" 的一般移動"}, "克魯特伏擊": {"key": "v1220_tau_9", "title": "克魯特伏擊", "summary": "雙方部署完成後，可重新部署本模型的單位與另 1 個友軍克魯特單位，並可將其放入戰略預備隊"}, "戰術領袖": {"key": "v1220_tau_10", "title": "戰術領袖（每戰鬥輪全軍 1 次）", "summary": "以核心計謀指定本單位時，該次 -1CP"}, "榮譽之根": {"key": "v1220_tau_11", "title": "榮譽之根", "summary": "每場 1 次，任何階段開始時，可選 12\" 內 1 個處於戰震的友軍克魯特單位，使其不再戰震"}, "躍撲": {"key": "v1220_tau_13", "title": "躍撲", "summary": "你的指揮階段開始時，若本單位在 1 個以上友軍克魯特步兵單位 6\" 內，直到回合結束，本單位衝刺後仍可宣告衝鋒"}, "狩獵獵犬": {"key": "v1220_tau_14", "title": "狩獵獵犬", "summary": "本單位在 1 個以上友軍克魯特角色模型 12\" 內時，OC 為 1"}, "先進偵察": {"key": "v1220_tau_15", "title": "先進偵察", "summary": "本模型遠程攻擊命中敵單位後，直到回合結束，你軍隊中其他克魯特模型攻擊該單位時可重擲命中"}, "射後撤離": {"key": "v1220_tau_16", "title": "射後撤離", "summary": "你的射擊階段，本模型射擊後若未交戰，可做至多 6\" 一般移動，且直到回合結束不能宣告衝鋒"}, "克魯特破陣者": {"key": "v1220_tau_18", "title": "克魯特破陣者", "summary": "本單位結束衝鋒移動時，選 1 個交戰中的敵單位，本單位每名與該敵單位交戰的模型擲 D6，每個 4+ 造成 D3 致命傷；若因此摧毀敵模型，該敵單位須做戰震檢定"}, "克魯特群伴": {"key": "v1220_tau_19", "title": "克魯特群伴", "summary": "每回合 1 次，對手射擊階段，6\" 內友軍克魯特步兵單位被選為攻擊目標時，本單位可在該敵方單位完成攻擊後，如同你的射擊階段般射擊，但只能以該敵方單位為目標"}, "泰坦獵手": {"key": "v1220_tau_21", "title": "泰坦獵手", "summary": "雙聯重型磁軌砲與追蹤飛彈攻擊半射程內的巨型單位時獲【反巨型 3+】"}, "掃射": {"key": "v1220_tau_23", "title": "掃射", "summary": "你的射擊階段，本模型射擊後，選 1 個被其命中且不能飛行的敵單位，該單位須做戰震檢定"}, "積極部署": {"key": "v1220_tau_25", "title": "積極部署", "summary": "你的射擊階段，本模型射擊後選 1 個被命中的敵單位；直到階段結束，本回合從本運輸工具下船的友軍模型攻擊該單位時可重擲造傷"}, "空境巨像": {"key": "v1220_tau_26", "title": "空境巨像", "summary": "以計謀指定本模型時，須支付該計謀標示 CP 的三倍"}, "協調打擊": {"key": "v1220_tau_27", "title": "協調打擊", "summary": "本模型為引導單位時，攻擊其標記單位可重擲命中 1"}, "無人機港": {"key": "v1220_tau_29", "title": "無人機港", "summary": "本工事被選為射擊時，其無人機防衛武器會對每個合格目標分別結算攻擊"}, "工事": {"key": "v1220_tau_30", "title": "工事", "summary": "只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1"}, "潮汐壁壘掩體": {"key": "v1220_tau_31", "title": "潮汐壁壘掩體", "summary": "因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益"}, "潮汐壁壘防禦平台": {"key": "v1220_tau_32", "title": "潮汐壁壘防禦平台", "summary": "若裝備，W 變為 15，運輸容量變為 22"}}, "dg": {"突擊坡道": {"key": "v1220_dg_0", "title": "突擊坡道", "summary": "本模型一般移動後下車的單位，該次下車視為突擊下車"}, "裝備選項": {"key": "v1220_dg_24", "title": "裝備選項", "summary": "瘟疫連枷可換成膽汁刃；膽汁劍可換成末日鐘"}, "噬金屬感染": {"key": "v1220_dg_2", "title": "噬金屬感染", "summary": "你的射擊階段，本模型射擊後選 1 個被命中的敵方怪獸或載具，擲 D6（若該單位受折磨則 +1），5+ 造成 D3 致命傷"}, "腐蝕疾病彈幕": {"key": "v1220_dg_4", "title": "腐蝕疾病彈幕", "summary": "你的射擊階段，本模型射擊後選 1 個被命中的敵單位（怪獸與載具除外）；直到階段結束，友軍死亡守衛單位對其遠程攻擊的穿甲改善 1"}, "戰略指揮官": {"key": "v1220_dg_6", "title": "戰略指揮官", "summary": "戰帥時，每戰鬥輪開始 +1CP（v1.7 軍隊規則）"}, "駭人面容": {"key": "v1220_dg_7", "title": "駭人面容", "summary": "本模型結束衝鋒移動時，選 1 個交戰中的敵單位，該單位須做戰震檢定，且該檢定 -1"}, "衰弱瘴氣": {"key": "v1220_dg_8", "title": "衰弱瘴氣（光環）", "summary": "6\" 內敵單位（怪獸與載具除外）被選為撤退時，其模型須做絕望逃脫檢定；若該單位戰震，這些檢定 -1"}, "病惡": {"key": "v1220_dg_9", "title": "病惡", "summary": "本模型攻擊受折磨單位時，造傷 +1"}, "口沫狂亂": {"key": "v1220_dg_10", "title": "口沫狂亂", "summary": "若本模型除近戰武器外還裝備兩把近戰武器，那兩把武器的攻擊次數 +2"}, "不潔聖像": {"key": "v1220_dg_12", "title": "不潔聖像", "summary": "帶領單位時，該單位模型的目標控制 +1"}, "疾病祝福聖像": {"key": "v1220_dg_13", "title": "疾病祝福聖像", "summary": "每場 1 次，任何階段開始時，可選 12\" 內 1 個處於戰震的友軍死亡守衛單位，使其不再戰震"}, "腐臭霧": {"key": "v1220_dg_14", "title": "腐臭霧（光環）", "summary": "以增援方式部署的敵單位不能部署在本模型 12\" 內"}, "疾病掩體": {"key": "v1220_dg_15", "title": "疾病掩體", "summary": "因本工事而未被完全看見的模型，對該遠程攻擊獲掩體效益"}, "工事": {"key": "v1220_dg_16", "title": "工事", "summary": "只與工事交戰的敵單位仍可被遠程攻擊，但非手槍攻擊命中 -1"}, "污染醫療器": {"key": "v1220_dg_17", "title": "污染醫療器", "summary": "帶領單位時，你的指揮階段可讓該單位 1 名被摧毀的護衛模型歸隊"}, "發炎感染": {"key": "v1220_dg_18", "title": "發炎感染", "summary": "肉搏階段開始時選 1 個交戰中的敵單位；直到階段結束，本模型攻擊該單位時未修正命中 5+ 即暴擊，若該單位低於半數兵力則改為 4+"}, "惡意計算": {"key": "v1220_dg_19", "title": "惡意計算", "summary": "帶領單位時，該單位模型攻擊時可忽略對彈道技術、武器技術或命中擲骰的任何修正"}, "七重詠唱": {"key": "v1220_dg_20", "title": "七重詠唱", "summary": "你的指揮階段，若本模型在戰場上，擲 2D6，7+ 獲得 1CP"}, "怪誕再生": {"key": "v1220_dg_21", "title": "怪誕再生", "summary": "每個階段結束時，若本單位中的納垢獸失去傷口但未被摧毀，該模型回復所有失去的傷口"}, "納垢惡魔領主": {"key": "v1220_dg_22", "title": "納垢惡魔領主（光環）", "summary": "6\" 內友軍瘟疫軍團單位的韌性 +1"}, "納垢之腐": {"key": "v1220_dg_23", "title": "納垢之腐（靈能）", "summary": "你的移動階段結束時，可選 12\" 內 1 個敵單位，直到你下個移動階段開始，該單位韌性 -1"}, "惡作劇": {"key": "v1220_dg_25", "title": "惡作劇", "summary": "與具此能力單位交戰的敵單位（巨型除外）被選為肉搏時，直到階段結束，該敵單位模型的近戰攻擊命中 -1"}, "感染爆發": {"key": "v1220_dg_26", "title": "感染爆發", "summary": "你的指揮階段結束時，若本單位在你控制的目標標記範圍內，該標記維持由你控制，直到對手在某階段結束時的控制等級高於你"}, "惡魔聖像": {"key": "v1220_dg_27", "title": "惡魔聖像", "summary": "持有者單位的領導力為 6+"}, "混沌樂器": {"key": "v1220_dg_28", "title": "混沌樂器", "summary": "持有者單位的衝鋒擲骰 +1"}, "死亡之首": {"key": "v1220_dg_29", "title": "死亡之首", "summary": "你的射擊階段，本單位射擊後選 1 個被命中的敵單位；直到回合結束，友軍瘟疫軍團單位攻擊該單位時可重擲造傷"}, "惡毒祝福": {"key": "v1220_dg_30", "title": "惡毒祝福（靈能）", "summary": "肉搏階段開始時，可選 24\" 內可見的 1 個敵單位；直到階段結束，瘟疫軍團模型對該單位的攻擊傷害 +1"}, "納垢洪流": {"key": "v1220_dg_31", "title": "納垢洪流（光環）", "summary": "6\" 內敵單位的移動 -2\"，目標控制 -1"}}, "orks": {"Waaagh! 旗幟": {"key": "v1220_orks_0", "title": "Waaagh! 旗幟", "summary": "本單位衝鋒擲骰 +1"}, "雷鳴踐踏": {"key": "v1220_orks_1", "title": "雷鳴踐踏（光環）", "summary": "6\" 內友軍野獸獵手單位衝鋒擲骰 +1"}, "繼續獵！": {"key": "v1220_orks_2", "title": "繼續獵！（每戰鬥輪全軍 1 次）", "summary": "移動階段開始或結束時，可選 6\" 內 1 個友軍野獸獵手單位，使其不再戰震，並激昂至你下回合開始"}, "狩獵老大": {"key": "v1220_orks_3", "title": "狩獵老大", "summary": "3\" 內有友軍野獸獵手單位（怪獸角色除外）時獲孤狼"}, "裝備選項": {"key": "v1220_orks_63", "title": "裝備選項", "summary": "雙聯瓦茲邦超級加農砲可換成雙聯傳送超級爆破槍；可裝爆破噴射機力場；可裝雙聯超級射手槍"}, "有待證明": {"key": "v1220_orks_5", "title": "有待證明", "summary": "本單位近戰命中 +1"}, "喧鬧乘客": {"key": "v1220_orks_6", "title": "喧鬧乘客", "summary": "本模型在己方本陣目標範圍內時，將搭載模型的目標控制加到本模型"}, "工事": {"key": "v1220_orks_7", "title": "工事", "summary": "只與工事交戰的敵單位仍可被遠程攻擊，但非近距離攻擊命中 -1"}, "簡陋掩體": {"key": "v1220_orks_8", "title": "簡陋掩體", "summary": "因本工事而未被完全看見的單位，對該遠程攻擊獲掩體效益"}, "更多火力": {"key": "v1220_orks_10", "title": "更多火力", "summary": "本單位遠程獲【忽略掩體】；激昂時再獲【持續命中 1】"}, "震擊推進器": {"key": "v1220_orks_11", "title": "震擊推進器", "summary": "衝刺時可將衝刺擲骰改為 6，並可穿過所有模型；結束該衝刺時，本單位每個模型做危險擲骰"}, "更多更多火力": {"key": "v1220_orks_13", "title": "更多更多火力", "summary": "激昂時，本單位遠程獲【持續命中 1】"}, "轟掉那些傢伙！": {"key": "v1220_orks_14", "title": "轟掉那些傢伙！", "summary": "射擊階段，若閃電砲以非怪獸／載具為目標，該武器 A +6"}, "轟隆炸彈": {"key": "v1220_orks_15", "title": "轟隆炸彈", "summary": "對手肉搏階段結束時，選 24\" 內 1 個可見敵單位（孤狼除外）擲 D6：1–3 受 D3 致命傷；4–5 受 3 致命傷；6 受 D3+3 致命傷"}, "狡猾滲透者": {"key": "v1220_orks_16", "title": "狡猾滲透者", "summary": "對手肉搏階段結束時，若本單位每個模型都隱藏且未交戰，可將本單位放入戰略預備隊"}, "暗影殺機": {"key": "v1220_orks_17", "title": "暗影殺機（第 1 戰鬥輪起）", "summary": "對手移動階段結束時，若本單位在戰略預備隊，可做進場移動"}, "炸彈鬆鼠": {"key": "v1220_orks_18", "title": "炸彈鬆鼠（每回合 1 次、每場 2 次）", "summary": "一般移動結束時，選 12\" 內 1 個可見敵單位擲 D6，3+ 受 D3 致命傷"}, "戰利品獵手": {"key": "v1220_orks_19", "title": "戰利品獵手", "summary": "本單位衝鋒擲骰 +1"}, "燃燒彈": {"key": "v1220_orks_21", "title": "燃燒彈", "summary": "對手肉搏階段結束時，選 36\" 內 1 個可見敵單位（孤狼與怪獸／載具除外）擲 D6，2+ 受 D3 致命傷，且直到你下回合結束不能隱藏，對其遠程攻擊獲【忽略掩體】"}, "掃射": {"key": "v1220_orks_23", "title": "掃射", "summary": "射擊階段，本單位以不能飛行的單位為目標的遠程攻擊命中 +1"}, "回到賽道！": {"key": "v1220_orks_25", "title": "回到賽道！（每戰鬥輪全軍 1 次）", "summary": "移動階段開始或結束時，可選 6\" 內 1 個友軍速度狂徒單位，使其（及搭載單位）不再戰震，並激昂至你下回合開始"}, "燃料混合小鬼": {"key": "v1220_orks_26", "title": "燃料混合小鬼", "summary": "本單位衝刺擲骰 +1"}, "從天而降": {"key": "v1220_orks_27", "title": "從天而降", "summary": "射擊階段，若本單位本回合做過進場移動，遠程命中 +1"}, "空中機動": {"key": "v1220_orks_28", "title": "空中機動", "summary": "對手肉搏階段結束時，若本單位未交戰，可放入戰略預備隊"}, "誰找到就是誰的": {"key": "v1220_orks_30", "title": "誰找到就是誰的", "summary": "射擊階段，若本單位在目標範圍內，或該次攻擊的目標在目標範圍內，本單位遠程穿甲改善 1"}, "行走堡壘": {"key": "v1220_orks_31", "title": "行走堡壘", "summary": "本單位攻擊可忽略對彈道技術／武器技術與命中擲骰的修正"}, "腸艙門": {"key": "v1220_orks_33", "title": "腸艙門", "summary": "移動階段，本單位結束一般移動時，搭載單位可做突擊下車"}, "又大又跺": {"key": "v1220_orks_34", "title": "又大又跺", "summary": "本單位近戰可重擲命中 1"}, "移動軍火庫": {"key": "v1220_orks_35", "title": "移動軍火庫", "summary": "射擊階段，本單位遠程可重擲命中 1"}, "滿載屠宰": {"key": "v1220_orks_37", "title": "滿載屠宰", "summary": "搭載的每個模型使屠夫小子武器 A +2（最多 +22）"}, "踐踏鬆鼠衝鋒": {"key": "v1220_orks_38", "title": "踐踏鬆鼠衝鋒", "summary": "以碾壓衝擊計謀指定本單位時，該次使用 -1CP"}, "惡毒得勢": {"key": "v1220_orks_39", "title": "惡毒得勢", "summary": "本單位攻擊沒有任何 T7+ 模型的單位時，命中 +1"}, "巫小子": {"key": "v1220_orks_40", "title": "巫小子（靈能等級 1）", "summary": "本模型具靈能能力"}, "又大又射": {"key": "v1220_orks_41", "title": "又大又射", "summary": "射擊階段，本單位遠程可重擲命中 1"}, "最後一殺": {"key": "v1220_orks_42", "title": "最後一殺", "summary": "肉搏階段本模型被摧毀時，若本單位本階段尚未被選為戰鬥，擲 D6，2+ 則暫不移除；戰鬥後或階段結束時移除"}, "越大越好…": {"key": "v1220_orks_43", "title": "越大越好…", "summary": "本單位以怪獸／載具為目標的近戰可重擲造傷"}, "野獸獵手追隨者": {"key": "v1220_orks_44", "title": "野獸獵手追隨者", "summary": "3\" 內有友軍野獸獵手單位（怪獸角色除外）時獲孤狼"}, "威嚇激勵": {"key": "v1220_orks_45", "title": "威嚇激勵（每戰鬥輪全軍 1 次）", "summary": "移動階段開始或結束時，可選 6\" 內 1 個友軍歐克單位，使其不再戰震並激昂至你下回合開始"}, "納茲德雷格的訣竅": {"key": "v1220_orks_46", "title": "納茲德雷格的訣竅", "summary": "本單位具深度打擊，遠程獲【忽略掩體】"}, "至高狡猾": {"key": "v1220_orks_47", "title": "至高狡猾（每階段全軍 1 次）", "summary": "對手移動階段，敵單位在本單位 8\" 內結束移動且本單位未交戰時，可一般移動至多 D6\"；若激昂則改為至多 5\""}, "客製爆破 X": {"key": "v1220_orks_48", "title": "客製爆破 X", "summary": "有三個遠程剖面，每次攻擊可選其一"}, "把那塊塞回去": {"key": "v1220_orks_49", "title": "把那塊塞回去（每場每單位 1 次）", "summary": "指揮階段選 6\" 內 1 個友軍野獸獵手單位，回復 3 傷口"}, "堅韌仿生": {"key": "v1220_orks_50", "title": "堅韌仿生", "summary": "S 大於本單位 T 的攻擊，造傷 -1"}, "與獸群同行": {"key": "v1220_orks_51", "title": "與獸群同行", "summary": "附屬於騎乘單位時，本模型不再是步兵，改為機動與騎乘，且 M +4\""}, "鬆鼠彈幕": {"key": "v1220_orks_52", "title": "鬆鼠彈幕", "summary": "射擊後，選 1 個被鬆鼠發射器命中的敵單位（怪獸／載具除外）；直到你下回合開始，該單位被鬆鼠覆蓋，其攻擊命中 -1"}, "這就教訓你": {"key": "v1220_orks_53", "title": "這就教訓你（每戰鬥輪每單位 1 次）", "summary": "本單位戰震時，若含 4 名以上格雷欽，擲 D3，摧毀該數量的格雷欽，本單位不再戰震"}, "好戰偶像": {"key": "v1220_orks_54", "title": "好戰偶像", "summary": "移動階段，搭載單位被選為下車時，該單位激昂至你下回合開始"}, "Waaagh! 雕像": {"key": "v1220_orks_55", "title": "Waaagh! 雕像", "summary": "本單位激昂"}, "高速屠殺": {"key": "v1220_orks_56", "title": "高速屠殺", "summary": "若本單位本回合做過衝鋒移動，近戰 S 與 D +1"}, "駛過灼燒": {"key": "v1220_orks_57", "title": "駛過灼燒", "summary": "移動階段可選 6\" 內 1 個可見敵單位（怪獸／載具除外）；直到回合結束，該單位不能成為警戒射擊計謀的目標"}, "速度頭目支援": {"key": "v1220_orks_59", "title": "速度頭目支援", "summary": "本單位每個模型都在友軍速度狂徒單位（戰爭履帶車除外）3\" 內時獲孤狼"}, "轟掉他們": {"key": "v1220_orks_60", "title": "轟掉他們", "summary": "射擊後選 1 個被命中的敵單位，直到回合結束該單位被轟擊；友軍速度狂徒攻擊被轟擊單位時獲【致命打擊】"}, "找弱點": {"key": "v1220_orks_61", "title": "找弱點", "summary": "射擊階段，本單位以怪獸／載具為目標的遠程造傷 +1"}, "爆破噴射機力場": {"key": "v1220_orks_62", "title": "爆破噴射機力場", "summary": "模型具 5+ 特保，且不具煙霧"}, "全速前進": {"key": "v1220_orks_64", "title": "全速前進", "summary": "指揮階段選擇一項油門火箭震擊引擎能力，直到你下個指揮階段開始"}, "超級小鬼": {"key": "v1220_orks_65", "title": "超級小鬼", "summary": "本單位激昂；本單位撿來的小刀 A、WS 與 S +1"}}};
+  const fid = FID;
+  const pack = ENTRIES[fid] || {};
+  Object.keys(pack).forEach(name => {
+    const e = pack[name];
+    // 「裝備選項」各資料卡內容不同：詞典本身不放某一張卡的選項；從能力列開啟時由下方改用該列自己的文字
+    const generic = name === '裝備選項';
+    const summary = generic ? '各資料卡的武器替換與加裝，以該資料卡列出的選項為準。' : e.summary;
+    if (!GLOSSARY[e.key]) GLOSSARY[e.key] = { cat: '單位技能', title: e.title, short: name, summary, detail: summary, tip: '' };
+    if (typeof AB_MAP_V123 !== 'undefined') {
+      AB_MAP_V123[fid] = AB_MAP_V123[fid] || {};
+      AB_MAP_V123[fid][name] = e.key;
+    }
+  });
+  if (typeof AB_MAP_V123 !== 'undefined') {
+    const core = AB_MAP_V123.core;
+    const add = (zh, key) => { if (!core.some(x => x[0] === zh)) core.push([zh, key]); };
+    add('領袖', 'leader');
+    add('支援', 'support');
+    add('懸停', 'hover');
+  }
+  if (IS_TAU && V1215 && V1215.UNIT_AB) {
+    Object.keys(pack).forEach(name => { V1215.UNIT_AB[name] = pack[name].key; });
+    V1215.UNIT_AB['懸停'] = 'hover';
+    V1215.UNIT_AB['支援'] = 'support';
+    V1215.UNIT_AB['射擊甲板'] = 'tau_firing_deck';
+    V1215.UNIT_AB['超重步行者'] = 'tau_super_heavy_walker';
+    V1215.UNIT_AB['運輸'] = 'transport';
+  }
+  if (IS_TAU && !GLOSSARY.v1220_tau_transport_bay) {
+    GLOSSARY.v1220_tau_transport_bay = { cat: '單位技能', title: '運輸艙', short: '運輸艙', summary: '具運輸關鍵字，可載 12 個戰術無人機模型', detail: '具運輸關鍵字，可載 12 個戰術無人機模型', tip: '' };
+    if (V1215 && V1215.UNIT_AB) V1215.UNIT_AB['運輸艙'] = 'v1220_tau_transport_bay';
+  }
+  if (IS_TAU && typeof BV !== 'undefined' && typeof BV.sheets === 'function') {
+    const _sh = BV.sheets;
+    BV.sheets = function () {
+      const list = _sh.apply(this, arguments);
+      list.forEach(s => (s.abilities || []).forEach(a => {
+        if (a.key) return;
+        const name = String(a.label || '').split(/[：:]/)[0].trim();
+        if (/^受損/.test(name) && GLOSSARY.damaged) a.key = 'damaged';
+        else if (/^射擊甲板/.test(name) && GLOSSARY.tau_firing_deck) a.key = 'tau_firing_deck';
+        else if (name === '超重步行者' && GLOSSARY.tau_super_heavy_walker) a.key = 'tau_super_heavy_walker';
+        else if (name === '運輸艙' && GLOSSARY.v1220_tau_transport_bay) a.key = 'v1220_tau_transport_bay';
+      }));
+      return list;
+    };
+  }
+  if (typeof BV !== 'undefined') BV._cat = null;
+})();
+
+// v12.20：「裝備選項」從能力列開啟時，彈窗內容改為該列自己的選項，讓 v12.15 去重後與其他行內能力一致（只剩「不再重複」提示）
+(() => {
+  const EQ = new Set(['v1220_tau_28', 'v1220_dg_24', 'v1220_orks_63']);
+  let eqSrc = null;
+  window.addEventListener('click', e => {
+    const el = e.target && e.target.closest && e.target.closest('[onclick*="openGlossary("], [data-g]');
+    eqSrc = el || null;
+  }, true);
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target && e.target.closest && e.target.closest('[data-g]');
+    if (el) eqSrc = el;
+  }, true);
+  const _og = openGlossary;
+  openGlossary = function (key) {
+    const g = GLOSSARY[key];
+    let saved = null;
+    if (g && EQ.has(key) && eqSrc && eqSrc.isConnected) {
+      const row = eqSrc.closest('.bv-ab, .ability-btn') || eqSrc;
+      const txt = String(row.innerText || row.textContent || '').replace(/\s+/g, ' ').trim();
+      const m = /^裝備選項\s*[：:]\s*(.+)$/.exec(txt);
+      if (m && m[1].trim()) {
+        saved = { summary: g.summary, detail: g.detail };
+        g.summary = m[1].trim();
+        g.detail = m[1].trim();
+      }
+    }
+    try { return _og.apply(this, arguments); }
+    finally { if (saved && g) { g.summary = saved.summary; g.detail = saved.detail; } }
+  };
+})();
+
   try { render(); } catch (e) { console.warn('v12.19', e); }
 
   // 更新詞條提示：第 1 戰鬥輪改為自動加入

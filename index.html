@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.17・更新 2026-12-21<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.18・更新 2026-12-27<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -763,7 +763,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.17・更新 2026-12-21<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.18・更新 2026-12-27<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -807,7 +807,7 @@ function packKw(suf) {
   if (/one shot/.test(n)) add('one_shot');
   if (/hazardous/.test(n)) add('hazardous');
   if (/ignores cover/.test(n)) add('ignores_cover');
-  if ((m = /\bblast(?: (\d))?\b/.exec(n))) { add('blast'); ex.blast = m[1] ? Number(m[1]) : 1; }
+  if ((m = /\bblast(?: (\d))?\b/.exec(n))) { add('blast'); ex.blast = m[1] ? Number(m[1]) : 1; ex.blastX = m[1] ? m[1] : ''; } // v12.18：blastX＝官方印出的爆破 X（未印數字為 ''）
   if (/precision/.test(n)) add('precision');
   if (/extra attacks/.test(n)) add('extra_attacks');
   if (/psychic/.test(n)) add('psychic');
@@ -2419,8 +2419,8 @@ const ENFORCER_SLOTS_CATALOG = [
   { id: 'flamer', name: '鈦星火焰噴射器', en: "T'au flamer", max: 4, stat: '12"・D6 發・自動命中【洪流】・力量 4・穿甲 0・傷害 1', range: '12"', bs: 0, attacks: 'D6', s: 4, ap: 0, d: '1', kws: ['torrent'], note: '自動命中（警戒射擊神武）' },
   { id: 'plasma', name: '電漿步槍', en: 'Plasma rifle', max: 4, stat: '18"・1 發・命中 3+・力量 8・穿甲 -3・傷害 3', range: '18"', bs: 3, attacks: 1, s: 8, ap: -3, d: '3', kws: [] },
   { id: 'missile', name: '飛彈莢艙', en: 'Missile pod', max: 4, stat: '30"・2 發・命中 3+・力量 7・穿甲 -1・傷害 2', range: '30"', bs: 3, attacks: 2, s: 7, ap: -1, d: '2', kws: [] },
-  { id: 'fusion', name: '融合槍', en: 'Fusion blaster', max: 4, stat: '12"・1 發・命中 3+・力量 9・穿甲 -4・傷害 D6【熔融 2】', range: '12"', bs: 3, attacks: 1, s: 9, ap: -4, d: 'D6', kws: ['melta'], note: '熔融 2（6 吋內傷害 +2）' },
-  { id: 'afp', name: '空爆碎片砲', en: 'Airbursting fragmentation projector', max: 4, stat: '24"・D6 發・命中 3+・力量 3・穿甲 0・傷害 1【爆破／曲射】', range: '24"', bs: 3, attacks: 'D6', s: 3, ap: 0, d: '1', kws: ['blast','indirect_fire'] },
+  { id: 'fusion', name: '融合槍', en: 'Fusion blaster', max: 4, stat: '12"・1 發・命中 3+・力量 9・穿甲 -4・傷害 D6【熔融 2】', range: '12"', bs: 3, attacks: 1, s: 9, ap: -4, d: 'D6', kws: ['melta'], mx: 2, note: '熔融 2（6 吋內傷害 +2）' },
+  { id: 'afp', name: '空爆碎片砲', en: 'Airbursting fragmentation projector', max: 4, stat: '24"・D6 發・命中 3+・力量 3・穿甲 0・傷害 1【爆破／曲射】', range: '24"', bs: 3, attacks: 'D6', s: 3, ap: 0, d: '1', kws: ['blast','indirect_fire'], blastX: '' },
   { id: 'shield_gen', name: '盾牌產生器（支援系統）', en: 'Shield generator', max: 1, isSystem: true, stat: '賦予執法者指揮官 4+ 特殊保護（佔用 1 個武器槽）' },
   { id: 'wss', name: '武器支援系統（支援系統）', en: 'Weapon support system', max: 1, isSystem: true, stat: '忽略所有命中擲骰懲罰（佔用 1 個武器槽）' }
 ];
@@ -2623,12 +2623,12 @@ function buildCoreUnits(lo) {
     breacherRanged.push({ id: 'pp', name: '脈衝手槍（攻堅小隊）', range: '12"', bs: 4, s: 5, ap: 0, d: '1', kws: ['pistol'],
       getQty: u => u.models[1].val, getAttacks: u => u.models[1].val * (1 + vol(u)) });
   } else {
-    breacherRanged.push({ id: 'sr', name: '脈衝步槍（突擊小隊）', range: '30"', bs: 4, s: 5, ap: 0, d: '1', kws: ['rapid_fire'],
+    breacherRanged.push({ id: 'sr', name: '脈衝步槍（突擊小隊）', range: '30"', bs: 4, s: 5, ap: 0, d: '1', kws: ['rapid_fire'], rf: 1,
       getQty: u => u.models[1].val, getAttacks: u => u.models[1].val * (1 + vol(u)), note: () => '15 吋內速射額外 +1 發' });
     breacherRanged.push({ id: 'sp', name: '脈衝手槍（突擊小隊）', range: '12"', bs: 4, s: 5, ap: 0, d: '1', kws: ['pistol'],
       getQty: u => u.models[1].val, getAttacks: u => u.models[1].val * (1 + vol(u)) });
   }
-  if (isFB) breacherRanged.push({ id: 'fb_r', name: '火刃脈衝步槍（火刃首領）', range: '30"', bs: 3, s: 5, ap: 0, d: '2', kws: ['rapid_fire'],
+  if (isFB) breacherRanged.push({ id: 'fb_r', name: '火刃脈衝步槍（火刃首領）', range: '30"', bs: 3, s: 5, ap: 0, d: '2', kws: ['rapid_fire'], rf: 1,
     getQty: u => u.models[0].val > 0 ? 1 : 0, getAttacks: u => u.models[0].val > 0 ? 2 : 0, note: () => '15 吋內速射額外 +1 發' });
   if (fbGuns > 0 || brHasGun) {
     breacherRanged.push({
@@ -2693,6 +2693,7 @@ function buildCoreUnits(lo) {
         name: `${item.name}${cnt > 1 ? ' ×' + cnt : ''}（${cmdShort(lo)}）`,
         range: item.range, bs: item.bs, s: item.s, ap: item.ap, d: item.d,
         kws: [...item.kws],
+        mx: item.mx, rf: item.rf, blastX: item.blastX, anti: item.anti,
         overcharge: item.overcharge || null,
         hasWSS: cmdHasWSS,
         getQty: u => u.models[0].val > 0 ? cnt : 0,
@@ -2725,7 +2726,7 @@ function buildCoreUnits(lo) {
     if (p > 0) stRanged.push({ id: 'suit_pl', name: `電漿步槍 ×${p}（火刃）`, range: '18"', bs: 4, s: 8, ap: -3, d: '3', kws: [], getQty: u => Math.round(p * aliveS(u) / 3), getAttacks: u => Math.round(p * aliveS(u) / 3) });
     if (q > 0) stRanged.push({ id: 'suit_mp', name: `飛彈莢艙 ×${q}（火刃）`, range: '30"', bs: 4, s: 7, ap: -1, d: '2', kws: [], getQty: u => Math.round(q * aliveS(u) / 3), getAttacks: u => Math.round(q * aliveS(u) / 3) * 2 });
   } else if (lo.starscythe.suitType === 'sunforge') {
-    stRanged.push({ id: 'suit_fu', name: '融合槍 ×6（陽炎）', range: '12"', bs: 4, s: 9, ap: -4, d: 'D6', kws: ['melta'], getQty: u => aliveS(u) * 2, getAttacks: u => aliveS(u) * 2, note: () => '熔融 2（6 吋內傷害 +2）' });
+    stRanged.push({ id: 'suit_fu', name: '融合槍 ×6（陽炎）', range: '12"', bs: 4, s: 9, ap: -4, d: 'D6', kws: ['melta'], mx: 2, getQty: u => aliveS(u) * 2, getAttacks: u => aliveS(u) * 2, note: () => '熔融 2（6 吋內傷害 +2）' });
   }
   const totalStGuns = cmdGuns + lo.starscythe.suitGunDrones;
   if (totalStGuns > 0) {
@@ -2754,7 +2755,7 @@ function buildCoreUnits(lo) {
       { key: 'deep_strike', label: '深度打擊', req: u => u.models.some(m => m.val > 0) }
     ],
     ranged: [
-      { id: 'fe', name: '融合消除者（瑞蘭塔爾）', range: '18"', bs: 2, s: 10, ap: -4, d: 'D6', kws: ['melta'], getQty: u => u.models[0].val > 0 ? 1 : 0, getAttacks: u => u.models[0].val > 0 ? 2 : 0, note: () => '熔融 2（9 吋內傷害 +2）' },
+      { id: 'fe', name: '融合消除者（瑞蘭塔爾）', range: '18"', bs: 2, s: 10, ap: -4, d: 'D6', kws: ['melta'], mx: 2, getQty: u => u.models[0].val > 0 ? 1 : 0, getAttacks: u => u.models[0].val > 0 ? 2 : 0, note: () => '熔融 2（9 吋內傷害 +2）' },
       { id: 'is', name: '離子散射砲（瑞洛凱）', range: '18"', bs: 2, s: 7, ap: -2, d: '2', kws: ['rapid_fire'], rf: 2,
         overcharge: { s: 8, ap: -3, d: '3', kws: ['rapid_fire','hazardous'], targetModelIdx: 1 },
         getQty: u => u.models[1].val > 0 ? 1 : 0, getAttacks: u => u.models[1].val > 0 ? 4 : 0, note: () => '9 吋內速射額外 +2 發' },
@@ -2826,7 +2827,7 @@ function buildCoreUnits(lo) {
   if (lo.pathfinders.grenadeLauncher) {
     pfRanged.push({
       id: 'pf_emp', name: '半自動榴彈發射器（EMP）', range: '18"', bs: 4, s: 3, ap: 0, d: '1',
-      kws: ['anti_vehicle','devastating_wounds'],
+      kws: ['anti_vehicle','devastating_wounds'], anti: 4,
       altMode: { name: '半自動榴彈發射器（融合）', btnOff: '⚡ 目前 EMP（點切融合）', btnOn: '🔥 目前融合（點回 EMP）', s: 6, ap: -1, d: '3', kws: [] },
       getQty: u => (pfGetByKey(u, 'shasui') + pfGetByKey(u, 'carb')) > 0 ? 1 : 0,
       getAttacks: u => (pfGetByKey(u, 'shasui') + pfGetByKey(u, 'carb')) > 0 ? 1 : 0,
@@ -2874,7 +2875,7 @@ function buildCoreUnits(lo) {
   const stRangedStealth = [];
   if (stFus > 0) {
     stRangedStealth.push({
-      id: 'st_fb', name: `融合槍 ×${stFus}`, range: '12"', bs: 4, s: 9, ap: -4, d: 'D6', kws: ['melta'],
+      id: 'st_fb', name: `融合槍 ×${stFus}`, range: '12"', bs: 4, s: 9, ap: -4, d: 'D6', kws: ['melta'], mx: 2,
       getQty: u => u.models.filter((m, idx) => (idx === 0 || m.key.startsWith('fus_')) && m.val > 0).length,
       getAttacks: u => u.models.filter((m, idx) => (idx === 0 || m.key.startsWith('fus_')) && m.val > 0).length,
       note: () => '熔融 2（6 吋內傷害 +2）'
@@ -3424,7 +3425,9 @@ const UNIT_CATALOG_STATIC = {
      "heavy",
      "blast"
     ],
-    {}
+    {
+     "blastX": ""
+    }
    ],
    [
     "毀滅者飛彈",
@@ -3451,7 +3454,9 @@ const UNIT_CATALOG_STATIC = {
      "heavy",
      "blast"
     ],
-    {}
+    {
+     "blastX": ""
+    }
    ],
    [
     "雙聯智慧飛彈系統 ×2",
@@ -4165,7 +4170,7 @@ let CAT_CFG = {
       const sp = c.size === 10 ? (c.flamer ? 1 : 0) + (c.gl ? 1 : 0) + (c.rail ? 1 : 0) : 0, out = [];
       out.push(W('中子爆矢槍', '18"', 2, 4, 5, -2, '2', ['assault'], { restOf: sp }));
       if (c.size === 10 && c.flamer) out.push(W('鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['torrent', 'ignores_cover'], { qty: 1 }));
-      if (c.size === 10 && c.gl) out.push(W('中子榴彈發射器', '18"', 'D6', 4, 4, -1, '2', ['blast', 'anti_infantry'], { qty: 1 }));
+      if (c.size === 10 && c.gl) out.push(W('中子榴彈發射器', '18"', 'D6', 4, 4, -1, '2', ['blast', 'anti_infantry'], { qty: 1, anti: 3, blastX: '' }));
       if (c.size === 10 && c.rail) out.push(W('中子磁軌步槍', '30"', 1, 4, 10, -4, '3', ['devastating_wounds'], { qty: 1 }));
       return out;
     },
@@ -4225,11 +4230,11 @@ function catalogUnit(k, idx, loArg) {
       const ex = w[8] || {}, one = (w[7] || []).includes('one_shot');
       const q = u => qtyOf(ex, alive(u));
       const oc = ex.oc ? { s: ex.oc.s, ap: ex.oc.ap, d: ex.oc.d, kws: [...(w[7] || []), ...(ex.oc.kws || [])], targetModelIdx: 0 } : null;
-      return { id: `${k}_r${i}`, name: w[0], en: ex.en, extraNote: wNote(ex), range: w[1], bs: w[3], s: w[4], ap: w[5], d: w[6], kws: w[7] || [], rf: ex.rf, mx: ex.mx, oneShot: one, overcharge: oc,
+      return { id: `${k}_r${i}`, name: w[0], en: ex.en, extraNote: wNote(ex), range: w[1], bs: w[3], s: w[4], ap: w[5], d: w[6], kws: w[7] || [], rf: ex.rf, mx: ex.mx, anti: ex.anti, sh: ex.sh, blast: ex.blast, blastX: ex.blastX, cleave: ex.cleave, oneShot: one, overcharge: oc,
         getQty: u => q(u), getAttacks: u => scaleAtt(w[2], q(u)) };
     }),
     melee: mList.map((w, i) => { const ex = w[7] || {}, q = u => qtyOf(ex, alive(u));
-      return { id: `${k}_m${i}`, name: w[0], en: ex.en, extraNote: wNote(ex), ws: w[2], s: w[3], ap: w[4], d: w[5], kws: w[6] || [], getQty: u => q(u), getAttacks: u => scaleAtt(w[1], q(u)) }; })
+      return { id: `${k}_m${i}`, name: w[0], en: ex.en, extraNote: wNote(ex), ws: w[2], s: w[3], ap: w[4], d: w[5], kws: w[6] || [], anti: ex.anti, sh: ex.sh, blast: ex.blast, blastX: ex.blastX, cleave: ex.cleave, getQty: u => q(u), getAttacks: u => scaleAtt(w[1], q(u)) }; })
   };
 }
 function buildExtraUnits(lo) {
@@ -5019,74 +5024,33 @@ if (!IS_TAU) {
   META_DATA = META_BY_FACTION[FID];
   activeBuilderTab = '';
 }
-// v12.17：武器關鍵字帶參數顯示（熔融 X／速射 X／持續命中 X／反-X Y+／劈砍 X／爆破 X）；數值取自 Wahapedia 第 11 版資料表（research/ds_all.json）
+// v12.17：武器關鍵字帶參數顯示（熔融 X／速射 X／持續命中 X／反-X Y+／劈砍 X／爆破 X）
+// v12.18：數值只讀武器物件上的結構化欄位 rf／mx／anti／sh／cleave／blastX（由資料與 packKw 解析一路帶到戰鬥武器與資料卡），
+//   不再用以武器中文名為鍵的對照表，也不再從附註文字用正則反查。
 (function () {
-  const MAP = {"tau": {"高能融合槍": {"melta": "2"}, "融合消除者（瑞蘭塔爾）": {"melta": "2"}, "融合槍": {"melta": "2"}, "融合對撞砲": {"melta": "2"}, "雙聯融合槍": {"melta": "2"}, "融合瀑流": {"melta": "4"}, "食人魚融合槍": {"melta": "4"}, "離子散射砲（瑞洛凱）": {"rapid_fire": "2"}, "XV 脈衝手槍": {"rapid_fire": "2"}, "火刃脈衝步槍": {"rapid_fire": "1"}, "脈衝步槍": {"rapid_fire": "1"}, "半自動榴彈發射器（EMP）": {"anti": "4+"}, "中子榴彈發射器": {"anti": "3+", "blast": ""}, "空爆破片投射器": {"blast": ""}, "空爆碎片砲": {"blast": ""}, "脈衝驅動砲": {"blast": ""}, "集束火箭系統": {"blast": ""}}, "dg": {"組合武器": {"rapid_fire": "1", "anti": "4+"}, "瘟疫組合爆矢槍": {"rapid_fire": "2"}, "雙聯瘟疫噴射器": {"anti": "2+"}, "超枯萎手榴彈": {"blast": ""}, "注射手槍": {"anti": "2+"}, "瘟疫噴灑器": {"anti": "2+"}, "提燈手槍": {"sustained": "D3"}, "腐風": {"blast": ""}, "寂靜（橫掃）": {"sustained": "1"}, "熔融槍": {"melta": "2"}, "瘟疫噴射器": {"anti": "2+"}, "枯萎發射器": {"blast": ""}, "電漿槍": {"rapid_fire": "1"}, "榴彈（破片）": {"blast": ""}, "重機槍": {"rapid_fire": "3"}, "組合爆矢槍": {"rapid_fire": "2"}, "收割者自動砲": {"sustained": "1"}, "瘟疫噴濺手套": {"anti": "4+"}, "瘟疫噴濺手套（冠軍額外）": {"anti": "4+"}, "瘟疫爆裂迫擊砲": {"blast": ""}, "羅泰爾齊射砲": {"rapid_fire": "3"}, "瘟疫噴吐器": {"anti": "4+"}, "重型枯萎發射器": {"blast": ""}, "多管熔融砲": {"melta": "2"}, "飛彈（破片）": {"blast": ""}, "浩劫發射器": {"blast": ""}, "詛咒瘟疫鐘": {"anti": "2+"}, "哈迪斯戰砲": {"blast": ""}, "重型飛彈（破片）": {"blast": ""}, "重型收割者自動砲": {"sustained": "1"}, "電擊鞭": {"sustained": "2"}, "熔融切割器": {"melta": "2"}, "幽質毀滅砲": {"blast": ""}, "惡魔吐息熔融槍": {"melta": "2"}, "浩劫飛彈莢": {"blast": ""}, "地獄風暴自動砲": {"anti": "2+"}, "惡魔吐息熱能砲": {"melta": "6", "blast": ""}, "毀滅者戰砲": {"rapid_fire": "D6+3", "blast": ""}, "迪亞波羅重機槍": {"rapid_fire": "3"}, "瘟疫噴吐器 ×2": {"anti": "2+"}}, "orks": {"客製射手槍": {"rapid_fire": "2"}, "客製砍刀": {"cleave": "2"}, "組合火箭：射手槍": {"rapid_fire": "1"}, "組合火焰：火焰": {"blast": "1"}, "組合火焰：射手槍": {"rapid_fire": "1"}, "大射手槍": {"rapid_fire": "2"}, "巨大砍刀": {"cleave": "2"}, "莫克之吼（瞄準）": {"rapid_fire": "4"}, "戈克之爪": {"cleave": "2"}, "射手槍": {"rapid_fire": "1"}, "野獸爪與野獸砍刀": {"sustained": "2"}, "客製射手槍（瞄準）": {"rapid_fire": "2"}, "組合武器：射手槍": {"rapid_fire": "1"}, "組合武器：近距離": {"blast": "1"}, "傳送爆破槍": {"blast": "1"}, "力量嘔吐": {"blast": "1"}, "痛痛針筒": {"anti": "4+"}, "頭目組合火焰：火焰": {"blast": "1"}, "頭目組合火焰：射手槍": {"rapid_fire": "1"}, "頭目客製砍刀": {"cleave": "2"}, "燃燒器": {"blast": "1"}, "火箭發射器（爆破）": {"blast": "2"}, "頭目組合火箭：射手槍": {"rapid_fire": "1"}, "頭目客製射手槍": {"rapid_fire": "2"}, "頭目大砍刀": {"cleave": "2"}, "頭目動力咬顎": {"anti": "4+"}, "重擊槍": {"anti": "4+"}, "大砍刀": {"cleave": "2"}, "大火焰": {"blast": "2"}, "死亡槍": {"rapid_fire": "1"}, "扳手：大射手槍": {"rapid_fire": "2"}, "扳手：火箭（爆破）": {"blast": "2"}, "刺矛（投擲）": {"anti": "4+"}, "刺矛": {"anti": "4+"}, "火焰": {"blast": "1"}, "無畏爪": {"cleave": "1"}, "火箭（爆破）": {"blast": "2"}, "碾壓車體": {"cleave": "1"}, "破壞球": {"cleave": "2"}, "雙聯大射手槍": {"rapid_fire": "4"}, "尖刺衝角": {"cleave": "1"}, "電鋸": {"cleave": "1"}, "粉碎炮": {"blast": "1"}, "泡泡炮": {"blast": "3"}, "客製超級加農砲": {"blast": "1"}, "牽引炮": {"anti": "2+"}}};
-  const FIDK = (typeof FID !== 'undefined') ? FID : 'tau';
   const PARAM = new Set(['melta', 'rapid_fire', 'sustained_hits', 'sustained_hits_mv', 'cleave', 'blast', 'anti_infantry', 'anti_vehicle', 'anti_mv', 'anti_psyker', 'anti_fly']);
-  function baseName(nm) {
-    let s = String(nm || '').trim();
-    s = s.replace(/（超載）$/, '');
-    s = s.replace(/（(?:執法者|寒星|陽炎|火刃首領|突擊小隊|遠見)）$/, '');
-    return s.trim();
-  }
-  function entry(nm) {
-    const M = MAP[FIDK] || {};
-    const s0 = String(nm || '').trim().replace(/（超載）$/, '');
-    const cands = [s0, baseName(s0), s0.replace(/\s*×\d+/, '').trim(), baseName(s0).replace(/\s*×\d+/, '').trim()];
-    for (const c of cands) if (M[c]) return M[c];
-    return null;
-  }
-  function noteOf(w) {
-    if (!w) return '';
-    let n = '';
-    if (typeof w.extraNote === 'string') n += ' ' + w.extraNote;
-    if (typeof w.note === 'string') n += ' ' + w.note;
-    return n;
-  }
   // 回傳該武器此關鍵字的參數文字；'' 表示官方無數字（如一般【爆破】）；null 表示非參數型或不適用
-  function value(k, w, nm) {
+  function value(k, w) {
     if (!PARAM.has(k)) return null;
-    const e = entry(nm != null ? nm : (w && w.name));
-    if (k === 'melta') {
-      if (e && e.melta) return e.melta;
-      if (w && w.mx != null) return String(w.mx);
-      const m = /熔融 (\d+)/.exec(noteOf(w)); if (m) return m[1];
-      return '待確認';
-    }
+    w = w || {};
+    if (k === 'melta') return w.mx != null ? String(w.mx) : '待確認';
     if (k === 'rapid_fire') {
-      if (w && w._rfBuff && w.rf != null) return String(w.rf);
-      if (w && w._rfNow) return w._rfNow; // 計算實際採用的速射值（含計謀加成）
-      if (w && w._sfxBefore && Array.isArray(w._sfxBefore.kws) && !w._sfxBefore.kws.includes('rapid_fire') && !(e && e.rapid_fire)) return '1'; // 計謀賦予【速射 1】
-      if (e && e.rapid_fire) return e.rapid_fire;
-      if (w && w.rf != null) return String(w.rf);
+      if (w._rfBuff && w.rf != null) return String(w.rf);
+      if (w._rfNow != null) return String(w._rfNow); // 計算實際採用的速射值（含計謀加成）
+      if (w.rf != null) return String(w.rf);
+      if (w._sfxBefore && Array.isArray(w._sfxBefore.kws) && !w._sfxBefore.kws.includes('rapid_fire')) return '1'; // 計謀賦予【速射 1】
       return '待確認';
     }
-    if (k === 'sustained_hits' || k === 'sustained_hits_mv') {
-      if (e && e.sustained) return e.sustained;
-      const m = /持續命中 (\S+?)(?:・|$)/.exec(noteOf(w)); if (m) return m[1];
-      return '1'; // 武器本身的持續命中值已列於官方對照表；其餘為技能／分遣隊／計謀賦予的【持續命中 1】 // 技能／分遣隊／計謀賦予的【持續命中】皆為持續命中 1
-    }
-    if (k === 'cleave') {
-      if (e && e.cleave) return e.cleave;
-      const m = /劈砍 (\d+)/.exec(noteOf(w)); if (m) return m[1];
-      return '待確認';
-    }
-    if (k === 'blast') {
-      if (e && 'blast' in e) return e.blast;
-      return '';
-    }
-    if (k.startsWith('anti')) {
-      if (e && e.anti) return e.anti;
-      const m = /反制 (\d\+)/.exec(noteOf(w)); if (m) return m[1];
-      return '待確認';
-    }
+    if (k === 'sustained_hits' || k === 'sustained_hits_mv') return w.sh != null ? String(w.sh) : '1'; // 技能／分遣隊／計謀賦予的【持續命中】皆為持續命中 1
+    if (k === 'cleave') return w.cleave != null ? String(w.cleave) : '待確認';
+    if (k === 'blast') return w.blastX != null ? String(w.blastX) : '';
+    if (k.startsWith('anti')) return w.anti != null ? w.anti + '+' : '待確認';
     return null;
   }
-  function label(k, w, nm) {
+  function label(k, w) {
     const g = GLOSSARY[k];
     let s = g ? (g.short || g.title) : k;
-    const v = value(k, w, nm);
+    const v = value(k, w);
     if (v == null || v === '') return s;
     if (k.startsWith('anti')) { s = s.replace(/\s*\d\+$/, ''); return s + ' ' + v; }
     if (/\s(\d+|D\d(\+\d)?)$/i.test(s)) return s;
@@ -5095,15 +5059,10 @@ if (!IS_TAU) {
   // 計算用：每把武器的速射 X／熔融 X
   function rfOf(w) {
     if (w && w._rfBuff && w.rf != null) return w.rf;
-    const v = value('rapid_fire', w);
-    if (v && v !== '待確認') return /^\d+$/.test(v) ? Number(v) : v;
-    return (w && w.rf) || 1;
+    if (w && w.rf != null) return w.rf;
+    return 1; // 計謀賦予的【速射 1】
   }
-  function mxOf(w) {
-    const v = value('melta', w);
-    if (v && /^\d+$/.test(v)) return Number(v);
-    return (w && w.mx) || 2;
-  }
+  function mxOf(w) { return (w && w.mx != null) ? Number(w.mx) : 2; }
   function addDice(a, x, q) {
     // 骰數型攻擊次數 + 速射 D6+3（每把）
     const mm = /^(\d*)D(\d+)(?:\+(\d+))?$/i.exec(String(x));
@@ -5113,14 +5072,13 @@ if (!IS_TAU) {
     if (am && am[2] === faces) { const n2 = Number(am[1] || 1) + n, p2 = Number(am[3] || 0) + plus; return `${n2}D${faces}${p2 ? '+' + p2 : ''}`; }
     return `${a}＋${n > 1 ? n : ''}D${faces}${plus ? '+' + plus : ''}`;
   }
-  function noteText(note, w, nm) {
+  function noteText(note, w) {
     // 爆破附註：官方為【爆破 X】時寫出 X（原本一律寫 +1 發）
-    const v = value('blast', w, nm);
+    const v = value('blast', w);
     if (v && /^\d+$/.test(v) && v !== '1') return String(note).replace(/爆破：目標每 5 名模型 \+1 發/g, `爆破 ${v}：目標每 5 名模型 +${v} 發`);
     return note;
   }
-  window.KWV1217 = { MAP, entry, value, label, rfOf, mxOf, addDice, noteText, PARAM, version: 'v12.17' };
-
+  window.KWV1217 = { value, label, rfOf, mxOf, addDice, noteText, PARAM, version: 'v12.17' };
 })();
 const FX = IS_TAU ? {} : (FX_PACKS[FID] || {});
 function defDet() { return IS_TAU ? 'montka' : FP.defaultDet; }
@@ -5265,6 +5223,15 @@ function applyFactionChrome() {
   if (!ACTIVE_FACTION) openHome();
 }
 
+// v12.18：速射／熔融共用計算（鈦帝國 applyAuras 與 DG／歐克 G_applyAuras 共用）；inHalf 由呼叫端依原本的射程基準判斷
+function applyRfMelta(w, c, inHalf, N) {
+  if (c.kws.includes('rapid_fire') && inHalf) {
+    const rfx = KWV1217.rfOf(w); c.rfUsed = rfx;
+    if (typeof c.attacks === 'number') c.attacks += c.qty * rfx; else c.attacks = KWV1217.addDice(c.attacks, rfx, c.qty);
+    N(`速射 ${rfx}：半射程內每把 +${rfx} 發`);
+  }
+  if (c.kws.includes('melta') && inHalf) { const mx = KWV1217.mxOf(w); c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
+}
 // ---------- v12：非鈦陣營的射擊／近戰／提醒 ----------
 function G_applyAuras(u, w, c, T, dist) {
   c.range = w.range; c.detNotes = []; c.woundMod = 0;
@@ -5272,9 +5239,7 @@ function G_applyAuras(u, w, c, T, dist) {
   if (FX.aura) FX.aura(u, w, c, T, dist, N);
   G_condKws(c, T, N);
   const inHalf = dist <= rangeNum(c.range) / 2;
-  if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks === 'number') { const rfx = KWV1217.rfOf(w); c.attacks += c.qty * rfx; N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
-    else if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks !== 'number') { const rfx = KWV1217.rfOf(w); c.attacks = KWV1217.addDice(c.attacks, rfx, c.qty); N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
-  if (c.kws.includes('melta') && inHalf) { const mx = KWV1217.mxOf(w); c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
+  applyRfMelta(w, c, inHalf, N); // v12.18：速射／熔融共用計算
   if (w.extraNote) N(w.extraNote);
 }
 function G_checklistItems(items, phase, hydrated, alive) {
@@ -6237,9 +6202,7 @@ function applyAuras(u, w, c, T, dist, lo) {
   if (u.id === 'stealth' || u.id === 'pathfinders') { /* 標記光束由導引設定處理 */ }
   if (T.sun && u.extraKey !== 'shadowsun' && unitAlive('x_shadowsun_1')) rr.push('暗影太陽光環：重骰命中 1');
   // 武器關鍵字：速射、熔融
-  if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks === 'number') { const rfx = KWV1217.rfOf(w); c.attacks += c.qty * rfx; N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
-    else if (c.kws.includes('rapid_fire') && inHalf && typeof c.attacks !== 'number') { const rfx = KWV1217.rfOf(w); c.attacks = KWV1217.addDice(c.attacks, rfx, c.qty); N(`速射 ${rfx}：半射程內每把 +${rfx} 發`); }
-  if (c.kws.includes('melta') && inHalf) { const mx = KWV1217.mxOf(w); c.d = /^\d+$/.test(String(c.d)) ? String(Number(c.d) + mx) : `${c.d}+${mx}`; N(`熔融 ${mx}：半射程內傷害 +${mx}`); }
+  applyRfMelta(w, c, inHalf, N); // v12.18：速射／熔融共用計算
   c.detNotes.push(...rr);
 }
 function calcRangedWeaponBase(u, w) {
@@ -6561,10 +6524,10 @@ function renderUnitCard(u, phaseId) {
         if (us.ftgg === 'guided' && isMontkaActive(u) && !c.isTorrent && !dynKws.includes('lethal_hits')) dynKws.push('lethal_hits');
         if (us.ftgg === 'guided' && us.guidedMarker && !dynKws.includes('ignores_cover')) dynKws.push('ignores_cover');
 
-        const kwW = { ...(c.isOv && w.overcharge ? { ...w, kws: w.overcharge.kws, rf: w.overcharge.rf != null ? w.overcharge.rf : w.rf } : w), _sfxBefore: c.sfxBefore || null, _rfNow: (c.detNotes || []).map(t => /^速射 (\S+?)：/.exec(t)).filter(Boolean).map(m => m[1])[0] || null };
+        const kwW = { ...(c.isOv && w.overcharge ? { ...w, kws: w.overcharge.kws, rf: w.overcharge.rf != null ? w.overcharge.rf : w.rf } : w), _sfxBefore: c.sfxBefore || null, _rfNow: c.rfUsed != null ? c.rfUsed : null };
         const kwHtml = dynKws.map(k => {
           const g = GLOSSARY[k];
-          return `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${KWV1217.label(k, kwW, c.displayName)}</button>`;
+          return `<button class="kw-btn" onclick="event.stopPropagation(); openGlossary('${k}')">${KWV1217.label(k, kwW)}</button>`;
         }).join('');
 
         const ovBtn = w.overcharge ? `
@@ -8049,8 +8012,8 @@ const BV = {
       key: k || u.id, ext: !!k, uid: k ? null : u.id, name: k ? c.n : u.name, en: k ? (c.en || '') : (u.en || ''), sub: u.sub || '',
       pts: k ? catCostLabel(k) : String(u.pts), ptsN: u.pts, type: u.type, fly: !!(c.fly || u.fly), lg: !!c.lg, bl: !!(c.battleline || c.dt || u.isBattleline), isChar, tags, st,
       cnt: u.models && u.models[0] ? (u.models[0].isHp ? 1 : u.models[0].max) : 1, unverified: c.unverified || '',
-      ranged: (u.ranged || []).map(w => ({ name: w.name, range: w.range, a: W(w), bs: w.bs, s: w.s, ap: w.ap, d: w.d, kws: w.kws || [], note: w.extraNote || '', oc: w.overcharge })),
-      melee: (u.melee || []).map(w => ({ name: w.name, a: W(w), ws: w.ws, s: w.s, ap: w.ap, d: w.d, kws: w.kws || [], note: w.extraNote || '' })),
+      ranged: (u.ranged || []).map(w => ({ name: w.name, range: w.range, a: W(w), bs: w.bs, s: w.s, ap: w.ap, d: w.d, kws: w.kws || [], note: w.extraNote || '', oc: w.overcharge, rf: w.rf, mx: w.mx, anti: w.anti, sh: w.sh, blast: w.blast, blastX: w.blastX, cleave: w.cleave })),
+      melee: (u.melee || []).map(w => ({ name: w.name, a: W(w), ws: w.ws, s: w.s, ap: w.ap, d: w.d, kws: w.kws || [], note: w.extraNote || '', anti: w.anti, sh: w.sh, blast: w.blast, blastX: w.blastX, cleave: w.cleave })),
       abilities: (u.abilities || []).map(a => ({ key: a.key, label: a.label }))
     };
   },
@@ -8289,7 +8252,7 @@ const BV = {
       const hit = melee ? w.ws : w.bs; const hitT = (!hit || hit === 0) ? 'N/A' : hit + '+';
       const ap = w.ap === 0 ? '0' : w.ap;
       const cells = `<td>${melee ? '近戰' : esc(String(w.range))}</td><td>${esc(String(w.a))}</td><td>${hitT}</td><td>${w.s}</td><td>${ap}</td><td>${esc(String(w.d))}</td>`;
-      const kw = BV.kwBtns(w.kws, w, nm) + (w.note ? `<span style="font-size:11px;color:var(--muted)">${esc(KWV1217.noteText(w.note, w, nm))}</span>` : '');
+      const kw = BV.kwBtns(w.kws, w, nm) + (w.note ? `<span style="font-size:11px;color:var(--muted)">${esc(KWV1217.noteText(w.note, w))}</span>` : '');
       return `<tr class="wr"><td colspan="7" class="wn">${esc(nm)}</td></tr><tr><td class="wn dk">${esc(nm)}</td>${cells}<td class="wk dk">${kw}</td></tr>${kw ? `<tr class="mk"><td colspan="7" class="wk">${kw}</td></tr>` : ''}`;
     };
     const rows = ws.map(w => row(w, w.name) + (w.oc ? row({ ...w, s: w.oc.s, ap: w.oc.ap, d: w.oc.d, kws: w.oc.kws || w.kws, note: '' }, w.name + '（超載）') : '')).join('');
@@ -8534,7 +8497,7 @@ const BV128_TAU = {
   virt: {
     t_fireblade: { name: '火刃首領', en: 'Cadre Fireblade', pts: '40', type: 'infantry', isChar: true, sub: '步兵・手榴彈',
       st: { M: '6"', T: 3, Sv: '4+', W: 3, Ld: '7+', OC: 1 },
-      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['火刃脈衝步槍', '30"', 1, 3, 5, 0, '2', ['rapid_fire']]],
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['火刃脈衝步槍', '30"', 1, 3, 5, 0, '2', ['rapid_fire'], { rf: 1 }]],
       melee: [['近戰武器', 3, 4, 3, 0, '1']],
       abilities: [['volley_fire', '齊射火力：帶領單位時，該單位模型的遠程武器攻擊次數 +1'], [null, '精準射擊：本模型遠程攻擊造成致命傷時，該攻擊穿甲 -3']] },
     t_breacher: { name: '攻堅小隊', en: 'Breacher Team', pts: '80', type: 'infantry', bl: true, sub: '10 人・步兵・戰線・手榴彈・標記光束',
@@ -8544,14 +8507,14 @@ const BV128_TAU = {
       abilities: [['breach_clear', '破陣清場：遠程攻擊目標位於目標標記範圍內時，可重骰造傷'], [null, 'DS8 支援砲塔：移動階段若本單位保持靜止，直到你下個回合開始，隊長裝備支援砲塔']] },
     t_enforcer: { name: '執法者戰鬥服指揮官', en: 'Commander in Enforcer Battlesuit', pts: '80', type: 'vehicle', isChar: true, fly: true, sub: '戰鬥服・載具・步行者・飛行',
       st: { M: '8"', T: 5, Sv: '2+', W: 6, Ld: '7+', OC: 2 },
-      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['空爆破片投射器', '24"', 'D6', 3, 3, 0, '1', ['blast', 'indirect_fire']], ['連發砲', '18"', 4, 3, 5, 0, '1', []],
-        ['循環離子槍（標準）', '18"', 3, 3, 7, -1, '1', [], { oc: { s: 8, ap: -2, d: '2', kws: ['hazardous'] } }], ['融合槍', '12"', 1, 3, 9, -4, 'D6', ['melta']], ['飛彈莢艙', '30"', 2, 3, 7, -1, '2', []], ['電漿步槍', '18"', 1, 3, 8, -3, '3', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['空爆破片投射器', '24"', 'D6', 3, 3, 0, '1', ['blast', 'indirect_fire'], { blastX: '' }], ['連發砲', '18"', 4, 3, 5, 0, '1', []],
+        ['循環離子槍（標準）', '18"', 3, 3, 7, -1, '1', [], { oc: { s: 8, ap: -2, d: '2', kws: ['hazardous'] } }], ['融合槍', '12"', 1, 3, 9, -4, 'D6', ['melta'], { mx: 2 }], ['飛彈莢艙', '30"', 2, 3, 7, -1, '2', []], ['電漿步槍', '18"', 1, 3, 8, -3, '3', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
       melee: [['戰鬥服鐵拳', 3, 4, 5, 0, '1']],
       abilities: [['enforcer_armour', '執法者指揮官：帶領單位時，對該單位的遠程攻擊穿甲減少 1 點'], ['deep_strike', '深度打擊']] },
     t_coldstar: { name: '寒星戰鬥服指揮官', en: 'Commander in Coldstar Battlesuit', pts: '95', type: 'vehicle', isChar: true, fly: true, sub: '戰鬥服・載具・步行者・飛行',
       st: { M: '12"', T: 5, Sv: '3+', W: 6, Ld: '7+', OC: 2 },
-      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['空爆破片投射器', '24"', 'D6', 3, 3, 0, '1', ['blast', 'indirect_fire']], ['連發砲', '18"', 4, 3, 5, 0, '1', []],
-        ['循環離子槍（標準）', '18"', 3, 3, 7, -1, '1', [], { oc: { s: 8, ap: -2, d: '2', kws: ['hazardous'] } }], ['融合槍', '12"', 1, 3, 9, -4, 'D6', ['melta']], ['高輸出連發砲', '18"', 8, 3, 5, 0, '1', []], ['飛彈莢艙', '30"', 2, 3, 7, -1, '2', []], ['電漿步槍', '18"', 1, 3, 8, -3, '3', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
+      ranged: [['雙聯脈衝卡賓槍', '20"', 2, 5, 5, 0, '1', ['assault', 'twin_linked']], ['空爆破片投射器', '24"', 'D6', 3, 3, 0, '1', ['blast', 'indirect_fire'], { blastX: '' }], ['連發砲', '18"', 4, 3, 5, 0, '1', []],
+        ['循環離子槍（標準）', '18"', 3, 3, 7, -1, '1', [], { oc: { s: 8, ap: -2, d: '2', kws: ['hazardous'] } }], ['融合槍', '12"', 1, 3, 9, -4, 'D6', ['melta'], { mx: 2 }], ['高輸出連發砲', '18"', 8, 3, 5, 0, '1', []], ['飛彈莢艙', '30"', 2, 3, 7, -1, '2', []], ['電漿步槍', '18"', 1, 3, 8, -3, '3', []], ['鈦星火焰噴射器', '12"', 'D6', 0, 4, 0, '1', ['ignores_cover', 'torrent']]],
       melee: [['戰鬥服鐵拳', 3, 4, 5, 0, '1']],
       abilities: [['coldstar_commander', '寒星指揮官：帶領單位時，該單位模型移動 12"，遠程武器獲得【突擊】'], ['deep_strike', '深度打擊']] },
     t_starscythe: { name: '危機星鐮戰鬥服', en: 'Crisis Starscythe Battlesuits', pts: '100（前 2 隊）／110', type: 'vehicle', fly: true, sub: '3 機・載具・戰鬥服・步行者・飛行',
@@ -8598,8 +8561,10 @@ const BV128_TAU = {
   },
   virtSheet(k) {
     const v = BV128_TAU.virt[k];
-    const W = w => ({ name: w[0], range: w[1], a: w[2], bs: w[3], s: w[4], ap: w[5], d: w[6], kws: w[7] || [], note: '', oc: (w[8] || {}).oc });
-    const M = w => ({ name: w[0], a: w[1], ws: w[2], s: w[3], ap: w[4], d: w[5], kws: w[6] || [], note: '' });
+    const KP = ['rf', 'mx', 'anti', 'sh', 'blast', 'blastX', 'cleave'];
+    const kp = ex => { const o = {}; KP.forEach(k => { if (ex && ex[k] !== undefined) o[k] = ex[k]; }); return o; };
+    const W = w => ({ name: w[0], range: w[1], a: w[2], bs: w[3], s: w[4], ap: w[5], d: w[6], kws: w[7] || [], note: '', oc: (w[8] || {}).oc, ...kp(w[8]) });
+    const M = w => ({ name: w[0], a: w[1], ws: w[2], s: w[3], ap: w[4], d: w[5], kws: w[6] || [], note: '', ...kp(w[7]) });
     return { key: k, ext: false, virt: true, uid: null, name: v.name, en: v.en, sub: v.sub, pts: v.pts, type: v.type, fly: !!v.fly, lg: !!v.lg, bl: !!v.bl, isChar: !!v.isChar, tags: [],
       st: { ...v.st }, ranged: v.ranged.map(W), melee: v.melee.map(M), abilities: v.abilities.map(([key, label]) => ({ key, label })), unverified: '' };
   },
@@ -9885,11 +9850,7 @@ function v1214SetSize(k, n) {
   };
 
   // ---------- 排程 ----------
-  let timer = null, running = false;
-  function schedule() {
-    if (timer) return;
-    timer = setTimeout(() => { timer = null; run(); }, 30);
-  }
+  let running = false;
   function run() {
     if (running) return; running = true;
     try { linkifyAll(); } catch (e) { console.warn('v12.15 linkify', e); }
@@ -9901,13 +9862,7 @@ function v1214SetSize(k, n) {
     .v1215-dupnote { font-size: 11px; color: var(--muted); margin: 6px 0 0; }
   `;
   document.head.appendChild(css);
-  const mo = new MutationObserver(muts => {
-    if (running) return;
-    if (muts.every(m => m.target && m.target.closest && m.target.closest('#glossary-modal'))) return;
-    schedule();
-  });
-  mo.observe(document.body, { childList: true, subtree: true });
-  run();
+  // v12.18：不再用 MutationObserver 監看整個畫面；改由 V1218 在各繪製函式完成後同步執行 run()
   V.run = run; V.linkBrackets = linkBrackets;
 })();
 
@@ -9989,18 +9944,54 @@ function v1214SetSize(k, n) {
       b.textContent = `✦ ${name}：${eff}`;
     });
   }
-  let timer = null, running = false;
+  let running = false;
   function run() { if (running) return; running = true; try { fmtSheet(); fmtBattle(); } catch (e) { console.warn('v12.16', e); } running = false; }
-  function schedule() { if (timer) return; timer = setTimeout(() => { timer = null; run(); }, 45); }
-  new MutationObserver(muts => {
-    if (running) return;
-    if (muts.every(m => m.target && m.target.closest && m.target.closest('#glossary-modal'))) return;
-    schedule();
-  }).observe(document.body, { childList: true, subtree: true });
+  // v12.18：不再用 MutationObserver；由 V1218 在 v12.15 連結之後同步執行
+  V.run = run;
   const css = document.createElement('style'); css.id = 'v1216-css';
   css.textContent = '.bv-ab > button.bv-kw, .bv-ab > .v1215-kl { margin-right: 0 !important; } .ability-btn.v1216-row { display: block; width: 100%; }';
   document.head.appendChild(css);
   run();
+})();
+
+// ==========================================
+// v12.18：v12.15 詞條連結與 v12.16 能力列格式改在繪製完成後同步處理（取代兩個監看整個 body 的 MutationObserver）
+// ・包住所有會改寫畫面內容的繪製函式，原函式執行完立即依序執行 V1215.run()、V1216.run()。
+// ・同步執行：畫面更新後不會先出現未連結／未格式化的內容，也不會在 30～45 ms 後再重掃一次。
+// ==========================================
+(() => {
+  const D = window.V1218 = { version: 'v12.18', passes: 0, wrapped: [] };
+  let busy = false;
+  D.decorate = function () {
+    if (busy) return;
+    busy = true;
+    try { if (window.V1215 && V1215.run) V1215.run(); } catch (e) { console.warn('v12.18 v1215', e); }
+    try { if (window.V1216 && V1216.run) V1216.run(); } catch (e) { console.warn('v12.18 v1216', e); }
+    // v12.16 會重寫能力列內容；再跑一次 v12.15，讓新寫入的效果文字也加上詞條連結（與舊版觀察器的先後結果一致）
+    try { if (window.V1215 && V1215.run) V1215.run(); } catch (e) { console.warn('v12.18 v1215', e); }
+    busy = false;
+    D.passes++;
+  };
+  // 巢狀呼叫（例如 render() 內部再呼叫其他繪製函式）只在最外層結束後處理一次，避免同一次畫面更新重複掃描整個 DOM。
+  let depth = 0;
+  const wrapFn = (obj, name, label) => {
+    if (!obj || typeof obj[name] !== 'function' || obj[name].__v1218) return;
+    const orig = obj[name];
+    const w = function () {
+      depth++;
+      try { return orig.apply(this, arguments); }
+      finally { depth--; if (depth === 0) D.decorate(); }
+    };
+    w.__v1218 = true;
+    obj[name] = w;
+    D.wrapped.push(label || name);
+  };
+  ['render', 'renderAddUnitModal', 'renderHome', 'renderBuilderModal', 'renderHpModal', 'checkDeadlyDemise', 'openWoundTable',
+   'toggleWeaponFired', 'renderTgtPanel', 'renderDetBanner', 'renderGlossaryList', 'openStratDrawer', 'renderRosterModal',
+   'renderBrandSub', 'renderMetaBody', 'SFX_renderPicker', 'openGlossary', 'G_detBanner'].forEach(n => { try { wrapFn(window, n); } catch (e) {} });
+  if (typeof BV !== 'undefined') ['render', 'sheet', 'rUnits', 'rGloss', 'confirm', 'mount', 'setMode', 'go', 'drawer'].forEach(n => wrapFn(BV, n, 'BV.' + n));
+  if (typeof BV128 !== 'undefined') ['comboSheet'].forEach(n => wrapFn(BV128, n, 'BV128.' + n));
+  D.decorate();
 })();
 
 </script>

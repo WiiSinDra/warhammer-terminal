@@ -522,7 +522,7 @@
       <div>
         <div class="brand-title"><span id="brand-faction">鈦帝國</span> <span id="total-pts-val">945</span> 分 <span id="brand-det">蒙特卡</span>終端</div>
         <div class="brand-sub" id="brand-sub" onclick="openRosterModal()" style="cursor:pointer;">第 11 版規則・互動構築器・離線存檔</div>
-        <div id="app-build"><!-- APP_BUILD -->v12.25・更新 2026-12-28<!-- /APP_BUILD --></div>
+        <div id="app-build"><!-- APP_BUILD -->v12.26・更新 2026-12-28<!-- /APP_BUILD --></div>
       </div>
     </div>
     <div class="top-actions">
@@ -765,7 +765,7 @@
     <div class="home-head"><div><div class="home-title">⚔️ 戰鎚 40K 戰場終端</div><div class="home-sub">第 11 版・選擇你的陣營（各陣營存檔分開保存）</div></div>
       <button class="btn-chip" id="home-close" onclick="closeHome()">返回 ✕</button></div>
     <div id="home-grid"></div>
-    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.25・更新 2026-12-28<!-- /APP_BUILD --></div>
+    <div class="home-foot">點左上角陣營徽章或「⇄ 陣營」隨時回到這裡。資料：Wahapedia 11 版；Meta：Cadetcraft／Listhammer。　版本 <!-- APP_BUILD -->v12.26・更新 2026-12-28<!-- /APP_BUILD --></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -11269,9 +11269,10 @@ window.V1222 = { version: 'v12.22' };
     let guard = 0;
     while (c && c.pend === 'must_shuffle' && guard++ < 20) {
       M.active = M.active.filter(x => x.uid !== c.uid);
-      M.deck.push(c.id); shuffle(M.deck);
-      logIt('固守要塞於第 1 輪抽到，洗回牌庫並補抽');
+      logIt('固守要塞於第 1 輪抽到，補抽後洗回牌庫');
+      // v12.26：規則原文為「draw one new Secondary Mission card and shuffle this card back」：先補抽，再把這張洗回牌庫，因此不會補抽回同一張
       c = drawOne();
+      M.deck.push('defend_stronghold'); shuffle(M.deck);
     }
   }
   V.needsDraw = () => M.mode === 'tactical' && M.drawnRound !== round() && phaseId() === 'command';
@@ -11291,10 +11292,13 @@ window.V1222 = { version: 'v12.22' };
   V.whenDrawn = function (uid, act) {
     const c = findActive(uid); if (!c || !c.pend) return;
     if (act === 'keep') { c.pend = null; save(); refresh(); return; }
-    if (c.pend === 'opt_discard') { M.discard.push(c.id); logIt(CARD[c.id].zh + '：沒有有效目標，棄掉並補抽'); }
-    else { M.deck.push(c.id); shuffle(M.deck); logIt(CARD[c.id].zh + '：洗回牌庫並補抽'); }
+    const back = c.pend !== 'opt_discard';
+    if (!back) { M.discard.push(c.id); logIt(CARD[c.id].zh + '：沒有有效目標，棄掉並補抽'); }
+    else logIt(CARD[c.id].zh + '：補抽後洗回牌庫');
     M.active = M.active.filter(x => x.uid !== uid);
+    // v12.26：先補抽（補抽若是第 1 輪的固守要塞也先處理完），再把洗回的這張放回牌庫洗牌，不會補抽回同一張
     const n = drawOne(); resolveMust(n);
+    if (back) { M.deck.push(c.id); shuffle(M.deck); }
     save(); refresh();
   };
 
@@ -11398,13 +11402,69 @@ window.V1222 = { version: 'v12.22' };
       + '<button class="btn-chip ' + (M.eventCap ? 'ochre' : '') + '" onclick="V1223.setEventCap(' + (M.eventCap ? 'false' : 'true') + ')">' + (M.eventCap ? '☑' : '☐') + ' 賽事 CP 上限（每輪額外 +1 CP）</button></div>'
       + '</div>';
   }
+
+  // ---------- v12.24 說明（v12.26 併入本模組的渲染模板，不再於繪製後攔截 innerHTML 補上） ----------
+  const INFO = {
+    no_prisoners: { when: '任一回合結束', tac: '這個回合每有 1 個敵方單位被消滅得 2 VP，最多 5 VP。', special: '' },
+    overwhelming_force: { when: '任一回合結束', tac: '這個回合每有 1 個「回合開始時位於據點範圍內」的敵方單位被消滅得 3 VP，最多 5 VP。', special: '' },
+    plunder: { when: '己方回合結束', tac: '本回合有地形區被掠奪得 5 VP。', special: '動作卡：你的射擊階段，位於「不在己方半場」的地形區內的 1 個單位可執行掠奪，立即完成，每回合一次。抽到時若「淨化」已在手上，可洗回牌庫並補抽。' },
+    display_of_might: { when: '己方回合結束 2 VP／對手回合結束 5 VP', tac: '無人區內的己方單位多於敵方（飛行器與戰震單位不算）：你的回合結束時得 2 VP，對手回合結束時得 5 VP。', special: '' },
+    outflank: { when: '己方回合結束', tac: '有己方單位在戰場邊緣 6" 內且不在己方半場得 3 VP；有 2 個以上己方單位分別靠近相對的兩條邊緣、且至少 1 個不在己方半場得 5 VP。', special: '' },
+    beacon: { when: '對手回合結束（或第 5 輪結束）', tac: '信標仍在場且不在己方部署區得 3 VP，不在己方半場得 5 VP。', special: '抽到時指定 1 個己方單位（可在運輸工具內）作為信標；信標被消滅後不能改選，建議之後棄掉換 CP。' },
+    cleanse: { when: '己方回合結束', tac: '本回合淨化 1 個據點得 2 VP，2 個以上得 5 VP。', special: '動作卡：你的射擊階段，位於非本陣據點範圍內的單位可淨化該據點；回合結束時仍控制該據點才算完成。抽到時若「掠奪」已在手上，可洗回牌庫並補抽。' },
+    grievous_blow: { when: '任一回合結束', fixed: '這個回合每有 1 個起始兵力 13 以上的敵方單位被消滅得 4 VP，每回合最多 5 VP。', tac: '這個回合每有 1 個起始兵力 13 以上的敵方單位被消滅得 5 VP，每回合最多 5 VP。', special: '戰術模式抽到時，若戰場上沒有起始兵力 13 以上的敵方單位，可棄掉並補抽。起始兵力包含附屬的角色。' },
+    defend_stronghold: { when: '對手回合結束（或第 5 輪結束），第 2 輪起', tac: '你仍控制己方本陣據點得 3 VP；己方部署區內沒有敵方單位再加 2 VP。', special: '第 1 輪抽到時必須洗回牌庫並補抽。' },
+    engage: { when: '己方回合結束', fixed: '在 3 個戰場象限有存在得 2 VP；4 個象限都有得 4 VP。', tac: '在 3 個戰場象限有存在得 3 VP；4 個象限都有得 5 VP。', special: '「有存在」指有己方單位整個在該象限內，且離戰場中心超過 6"（飛行器與戰震單位不算）。' },
+    secure_nml: { when: '己方回合結束', tac: '控制無人區內 2 個以上據點（己方本陣據點不算）得 5 VP。', special: '' },
+    forward_position: { when: '己方回合結束', tac: '控制對手的本陣據點，或控制每一個擴張據點，得 5 VP。', special: '第 1 輪抽到時可洗回牌庫並補抽。' },
+    centre_ground: { when: '己方回合結束', tac: '有己方單位在戰場中心 3" 內，且沒有敵方單位在中心 3" 內得 3 VP；沒有敵方單位在中心 6" 內得 5 VP。', special: '' },
+    assassination: { when: '任一回合結束', fixed: '這個回合每消滅 1 個敵方角色模型得 3 VP，該模型 W 4 以上再加 1 VP。', tac: '這個回合消滅了 1 個以上敵方角色模型，或敵方角色已全部被消滅，得 5 VP。', special: '' },
+    tempting_target: { when: '己方回合結束', tac: '你控制對手指定的那個據點得 5 VP。', special: '抽到時由對手指定無人區內 1 個非本陣據點作為目標。' },
+    behind_enemy_lines: { when: '己方回合結束', tac: '每個整個位於對手部署區內的己方單位得 3 VP，最多 5 VP。', special: '第 1 輪抽到時可洗回牌庫並補抽。' },
+    bring_it_down: { when: '任一回合結束', fixed: '這個回合每有 1 個 W 10 以上的敵方模型被消滅得 4 VP，每回合最多 5 VP。', tac: '這個回合每有 1 個 W 10 以上的敵方模型被消滅得 5 VP，每回合最多 5 VP。', special: '戰術模式抽到時，若戰場上沒有 W 10 以上的敵方模型，可棄掉並補抽。' },
+    burden_of_trust: { when: '對手回合結束（或第 5 輪結束）', tac: '每個仍被你的單位守衛的據點得 2 VP，最多 5 VP。', special: '抽到時及你每回合開始時，可為每個據點指定 1 個己方單位守衛；該單位在據點範圍內且你控制該據點期間，視為被守衛。' }
+  };
+  V.INFO = INFO;
+  let refOpen = false;
+
+  function refHtml() {
+    return '<details class="v1224-ref" id="v1224-ref"' + (refOpen ? ' open' : '') + '><summary>📖 查看全部 18 張次要任務卡說明</summary>'
+      + '<div class="v1224-ref-note">說明為本工具自行整理的摘要，以實體卡為準。共 ' + CARDS.length + ' 張，其中 4 張可選為固定任務。</div>'
+      + CARDS.map((c, i) => {
+        const inf = INFO[c.id] || {};
+        let h = '<div class="v1224-ref-card" data-ref="' + c.id + '">'
+          + '<div class="v1224-ref-head"><span class="v1224-num">' + (i + 1) + '</span><strong>' + E(c.zh) + '</strong> <span class="v1223-en">' + E(c.en) + '</span>'
+          + '<span class="v1224-tag ' + (c.fixed ? 'fx' : '') + '">' + (c.fixed ? '可固定' : '僅戰術') + '</span></div>'
+          + '<div class="v1224-when">⏱ 判定時機：' + E(inf.when || '') + '</div>';
+        if (c.fixed) h += '<div class="v1224-line"><b>固定模式：</b>' + E(inf.fixed || '') + '（每張上限 20 VP）</div>';
+        h += '<div class="v1224-line"><b>戰術模式：</b>' + E(inf.tac || c.sum || '') + '</div>';
+        if (inf.special) h += '<div class="v1224-line v1224-special"><b>特殊規則：</b>' + E(inf.special) + '</div>';
+        return h + '</div>';
+      }).join('')
+      + '</details>';
+  }
+
+  function fixedCardsHtml() {
+    const pick = M.fixedPick || [];
+    return '<div class="v1224-fixed-list" id="v1224-fixed-list">' + CARDS.filter(c => c.fixed).map(c => {
+      const on = pick.includes(c.id), inf = INFO[c.id] || {};
+      return '<button type="button" class="v1224-fixed-card' + (on ? ' on' : '') + '" data-fixed="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="V1223.toggleFixedPick(\'' + c.id + '\')">'
+        + '<div class="v1224-fixed-head"><span class="v1224-check">' + (on ? '☑' : '☐') + '</span><strong>' + E(c.zh) + '</strong> <span class="v1223-en">' + E(c.en) + '</span>'
+        + '<span class="v1224-tag fx">每張上限 20 VP</span></div>'
+        + '<div class="v1224-when">⏱ 判定時機：' + E(inf.when || '') + '</div>'
+        + '<div class="v1224-line"><b>固定模式得分：</b>' + E(inf.fixed || '') + '</div>'
+        + (inf.special ? '<div class="v1224-line v1224-special"><b>備註：</b>' + E(inf.special) + '</div>' : '')
+        + '</button>';
+    }).join('') + '</div>';
+  }
+
   function setupHtml() {
     const pick = M.fixedPick || [];
     return '<div class="cfg-group"><div class="cfg-title"><span>🃏 選擇次要任務方式</span></div>'
       + '<div class="cfg-opt-stat">開局秘密選擇，之後公開。戰術：每輪指揮階段抽 2 張；固定：選 2 張，全程有效。</div>'
       + '<div class="v1223-btns"><button class="btn-chip green" id="v1223-tactical" onclick="V1223.setupTactical()">🎲 戰術任務（抽牌）</button></div>'
       + '<div class="cfg-opt-stat" style="margin-top:8px;">固定任務：從下列 4 張選 2 張（已選 ' + pick.length + '／2）</div>'
-      + '<div class="v1223-btns">' + FIXED_IDS.map(id => '<button class="btn-chip ' + (pick.includes(id) ? 'ochre' : '') + '" data-fixed="' + id + '" onclick="V1223.toggleFixedPick(\'' + id + '\')">' + (pick.includes(id) ? '☑' : '☐') + ' ' + CARD[id].zh + '</button>').join('') + '</div>'
+      + fixedCardsHtml()
       + '<div class="v1223-btns"><button class="btn-chip purple" id="v1223-fixed-ok" onclick="V1223.confirmFixed()"' + (pick.length === 2 ? '' : ' disabled') + '>📌 確認固定任務</button></div>'
       + '</div>';
   }
@@ -11483,7 +11543,9 @@ window.V1222 = { version: 'v12.22' };
   function renderModal() {
     const b = document.getElementById('v1223-mission-body'); if (!b) return;
     const st = b.scrollTop;
-    b.innerHTML = modalHtml();
+    const oldRef = b.querySelector('#v1224-ref');
+    if (oldRef) refOpen = oldRef.open; // 重新繪製時保留 18 張說明清單的展開狀態
+    b.innerHTML = modalHtml() + refHtml();
     b.scrollTop = st;
   }
   V.renderModal = renderModal;
@@ -11671,7 +11733,23 @@ window.V1222 = { version: 'v12.22' };
     '.v1223-note { min-height: 36px; flex: 1 1 120px; min-width: 100px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 4px 8px; }',
     '.v1223-more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
     '.v1223-more-item { justify-content: flex-start; font-size: 13px; padding: 8px 12px; }',
-    '.v1223-log { font-size: 11.5px; color: var(--muted); margin-top: 8px; }'
+    '.v1223-log { font-size: 11.5px; color: var(--muted); margin-top: 8px; }',
+    '.v1224-fixed-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }',
+    '.v1224-fixed-card { display: block; width: 100%; min-height: 44px; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--panel); color: var(--text); }',
+    '.v1224-fixed-card.on { border-color: var(--ochre); background: rgba(245,158,11,.12); box-shadow: 0 0 0 1px rgba(245,158,11,.45) inset; }',
+    '.v1224-fixed-head, .v1224-ref-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }',
+    '.v1224-check { font-size: 16px; line-height: 1; }',
+    '.v1224-fixed-card.on .v1224-check { color: #fde68a; }',
+    '.v1224-tag { font-size: 10px; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 0 6px; white-space: nowrap; }',
+    '.v1224-tag.fx { border-color: rgba(245,158,11,.55); color: #fde68a; }',
+    '.v1224-when { font-size: 11.5px; color: var(--muted); margin-top: 3px; }',
+    '.v1224-line { font-size: 12px; line-height: 1.55; margin-top: 3px; overflow-wrap: anywhere; }',
+    '.v1224-special { color: #bfdbfe; }',
+    '.v1224-ref { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 4px 10px 8px; background: var(--panel-2); }',
+    '.v1224-ref > summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; font-weight: 800; font-size: 13px; color: var(--accent); }',
+    '.v1224-ref-note { font-size: 11px; color: var(--muted); margin-bottom: 4px; }',
+    '.v1224-ref-card { border-top: 1px solid var(--border); padding: 7px 0; }',
+    '.v1224-num { display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 999px; background: var(--panel); font-size: 10.5px; color: var(--muted); }'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -11716,126 +11794,10 @@ window.V1222 = { version: 'v12.22' };
 })();
 
 
-// ==========================================
-// v12.24：固定任務選項卡加上得分說明，並提供全部 18 張次要任務卡的說明清單
-// ==========================================
-(() => {
-  const V = window.V1224 = { version: 'v12.24' };
-  const B = window.V1223;
-  if (!B || !Array.isArray(B.CARDS)) return;
-  const E = s => esc(s == null ? '' : s);
-  const INFO = {
-    no_prisoners: { when: '任一回合結束', tac: '這個回合每有 1 個敵方單位被消滅得 2 VP，最多 5 VP。', special: '' },
-    overwhelming_force: { when: '任一回合結束', tac: '這個回合每有 1 個「回合開始時位於據點範圍內」的敵方單位被消滅得 3 VP，最多 5 VP。', special: '' },
-    plunder: { when: '己方回合結束', tac: '本回合有地形區被掠奪得 5 VP。', special: '動作卡：你的射擊階段，位於「不在己方半場」的地形區內的 1 個單位可執行掠奪，立即完成，每回合一次。抽到時若「淨化」已在手上，可洗回牌庫並補抽。' },
-    display_of_might: { when: '己方回合結束 2 VP／對手回合結束 5 VP', tac: '無人區內的己方單位多於敵方（飛行器與戰震單位不算）：你的回合結束時得 2 VP，對手回合結束時得 5 VP。', special: '' },
-    outflank: { when: '己方回合結束', tac: '有己方單位在戰場邊緣 6" 內且不在己方半場得 3 VP；有 2 個以上己方單位分別靠近相對的兩條邊緣、且至少 1 個不在己方半場得 5 VP。', special: '' },
-    beacon: { when: '對手回合結束（或第 5 輪結束）', tac: '信標仍在場且不在己方部署區得 3 VP，不在己方半場得 5 VP。', special: '抽到時指定 1 個己方單位（可在運輸工具內）作為信標；信標被消滅後不能改選，建議之後棄掉換 CP。' },
-    cleanse: { when: '己方回合結束', tac: '本回合淨化 1 個據點得 2 VP，2 個以上得 5 VP。', special: '動作卡：你的射擊階段，位於非本陣據點範圍內的單位可淨化該據點；回合結束時仍控制該據點才算完成。抽到時若「掠奪」已在手上，可洗回牌庫並補抽。' },
-    grievous_blow: { when: '任一回合結束', fixed: '這個回合每有 1 個起始兵力 13 以上的敵方單位被消滅得 4 VP，每回合最多 5 VP。', tac: '這個回合每有 1 個起始兵力 13 以上的敵方單位被消滅得 5 VP，每回合最多 5 VP。', special: '戰術模式抽到時，若戰場上沒有起始兵力 13 以上的敵方單位，可棄掉並補抽。起始兵力包含附屬的角色。' },
-    defend_stronghold: { when: '對手回合結束（或第 5 輪結束），第 2 輪起', tac: '你仍控制己方本陣據點得 3 VP；己方部署區內沒有敵方單位再加 2 VP。', special: '第 1 輪抽到時必須洗回牌庫並補抽。' },
-    engage: { when: '己方回合結束', fixed: '在 3 個戰場象限有存在得 2 VP；4 個象限都有得 4 VP。', tac: '在 3 個戰場象限有存在得 3 VP；4 個象限都有得 5 VP。', special: '「有存在」指有己方單位整個在該象限內，且離戰場中心超過 6"（飛行器與戰震單位不算）。' },
-    secure_nml: { when: '己方回合結束', tac: '控制無人區內 2 個以上據點（己方本陣據點不算）得 5 VP。', special: '' },
-    forward_position: { when: '己方回合結束', tac: '控制對手的本陣據點，或控制每一個擴張據點，得 5 VP。', special: '第 1 輪抽到時可洗回牌庫並補抽。' },
-    centre_ground: { when: '己方回合結束', tac: '有己方單位在戰場中心 3" 內，且沒有敵方單位在中心 3" 內得 3 VP；沒有敵方單位在中心 6" 內得 5 VP。', special: '' },
-    assassination: { when: '任一回合結束', fixed: '這個回合每消滅 1 個敵方角色模型得 3 VP，該模型 W 4 以上再加 1 VP。', tac: '這個回合消滅了 1 個以上敵方角色模型，或敵方角色已全部被消滅，得 5 VP。', special: '' },
-    tempting_target: { when: '己方回合結束', tac: '你控制對手指定的那個據點得 5 VP。', special: '抽到時由對手指定無人區內 1 個非本陣據點作為目標。' },
-    behind_enemy_lines: { when: '己方回合結束', tac: '每個整個位於對手部署區內的己方單位得 3 VP，最多 5 VP。', special: '第 1 輪抽到時可洗回牌庫並補抽。' },
-    bring_it_down: { when: '任一回合結束', fixed: '這個回合每有 1 個 W 10 以上的敵方模型被消滅得 4 VP，每回合最多 5 VP。', tac: '這個回合每有 1 個 W 10 以上的敵方模型被消滅得 5 VP，每回合最多 5 VP。', special: '戰術模式抽到時，若戰場上沒有 W 10 以上的敵方模型，可棄掉並補抽。' },
-    burden_of_trust: { when: '對手回合結束（或第 5 輪結束）', tac: '每個仍被你的單位守衛的據點得 2 VP，最多 5 VP。', special: '抽到時及你每回合開始時，可為每個據點指定 1 個己方單位守衛；該單位在據點範圍內且你控制該據點期間，視為被守衛。' }
-  };
-  V.INFO = INFO;
-  const CARDS = B.CARDS;
-  const FIXED = CARDS.filter(c => c.fixed);
-  let refOpen = false;
-
-  function refHtml() {
-    return '<details class="v1224-ref" id="v1224-ref"' + (refOpen ? ' open' : '') + '><summary>📖 查看全部 18 張次要任務卡說明</summary>'
-      + '<div class="v1224-ref-note">說明為本工具自行整理的摘要，以實體卡為準。共 ' + CARDS.length + ' 張，其中 4 張可選為固定任務。</div>'
-      + CARDS.map((c, i) => {
-        const inf = INFO[c.id] || {};
-        let h = '<div class="v1224-ref-card" data-ref="' + c.id + '">'
-          + '<div class="v1224-ref-head"><span class="v1224-num">' + (i + 1) + '</span><strong>' + E(c.zh) + '</strong> <span class="v1223-en">' + E(c.en) + '</span>'
-          + '<span class="v1224-tag ' + (c.fixed ? 'fx' : '') + '">' + (c.fixed ? '可固定' : '僅戰術') + '</span></div>'
-          + '<div class="v1224-when">⏱ 判定時機：' + E(inf.when || '') + '</div>';
-        if (c.fixed) h += '<div class="v1224-line"><b>固定模式：</b>' + E(inf.fixed || '') + '（每張上限 20 VP）</div>';
-        h += '<div class="v1224-line"><b>戰術模式：</b>' + E(inf.tac || c.sum || '') + '</div>';
-        if (inf.special) h += '<div class="v1224-line v1224-special"><b>特殊規則：</b>' + E(inf.special) + '</div>';
-        return h + '</div>';
-      }).join('')
-      + '</details>';
-  }
-
-  function fixedCardsHtml() {
-    const pick = (B.state().fixedPick) || [];
-    return '<div class="v1224-fixed-list" id="v1224-fixed-list">' + FIXED.map(c => {
-      const on = pick.includes(c.id), inf = INFO[c.id] || {};
-      return '<button type="button" class="v1224-fixed-card' + (on ? ' on' : '') + '" data-fixed="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="V1223.toggleFixedPick(\'' + c.id + '\')">'
-        + '<div class="v1224-fixed-head"><span class="v1224-check">' + (on ? '☑' : '☐') + '</span><strong>' + E(c.zh) + '</strong> <span class="v1223-en">' + E(c.en) + '</span>'
-        + '<span class="v1224-tag fx">每張上限 20 VP</span></div>'
-        + '<div class="v1224-when">⏱ 判定時機：' + E(inf.when || '') + '</div>'
-        + '<div class="v1224-line"><b>固定模式得分：</b>' + E(inf.fixed || '') + '</div>'
-        + (inf.special ? '<div class="v1224-line v1224-special"><b>備註：</b>' + E(inf.special) + '</div>' : '')
-        + '</button>';
-    }).join('') + '</div>';
-  }
-
-  function enhance() {
-    const body = document.getElementById('v1223-mission-body');
-    if (!body) return;
-    const old = body.querySelector('#v1224-ref');
-    if (old) refOpen = old.open;
-    // 固定任務選項：把只有名稱的按鈕換成含說明的整列選項卡
-    const chips = [...body.querySelectorAll('.v1223-btns > button[data-fixed]')];
-    if (chips.length) {
-      const row = chips[0].parentElement;
-      const tmp = document.createElement('div');
-      tmp.innerHTML = fixedCardsHtml();
-      row.replaceWith(tmp.firstChild);
-    }
-    if (!body.querySelector('#v1224-ref')) body.insertAdjacentHTML('beforeend', refHtml());
-    const det = body.querySelector('#v1224-ref');
-    if (det && !det._v1224) { det._v1224 = true; det.addEventListener('toggle', () => { refOpen = det.open; }); }
-  }
-  V.enhance = enhance;
-
-  const css = document.createElement('style');
-  css.id = 'v1224-css';
-  css.textContent = [
-    '.v1224-fixed-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }',
-    '.v1224-fixed-card { display: block; width: 100%; min-height: 44px; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--panel); color: var(--text); }',
-    '.v1224-fixed-card.on { border-color: var(--ochre); background: rgba(245,158,11,.12); box-shadow: 0 0 0 1px rgba(245,158,11,.45) inset; }',
-    '.v1224-fixed-head, .v1224-ref-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }',
-    '.v1224-check { font-size: 16px; line-height: 1; }',
-    '.v1224-fixed-card.on .v1224-check { color: #fde68a; }',
-    '.v1224-tag { font-size: 10px; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 0 6px; white-space: nowrap; }',
-    '.v1224-tag.fx { border-color: rgba(245,158,11,.55); color: #fde68a; }',
-    '.v1224-when { font-size: 11.5px; color: var(--muted); margin-top: 3px; }',
-    '.v1224-line { font-size: 12px; line-height: 1.55; margin-top: 3px; overflow-wrap: anywhere; }',
-    '.v1224-special { color: #bfdbfe; }',
-    '.v1224-ref { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 4px 10px 8px; background: var(--panel-2); }',
-    '.v1224-ref > summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; font-weight: 800; font-size: 13px; color: var(--accent); }',
-    '.v1224-ref-note { font-size: 11px; color: var(--muted); margin-bottom: 4px; }',
-    '.v1224-ref-card { border-top: 1px solid var(--border); padding: 7px 0; }',
-    '.v1224-num { display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 999px; background: var(--panel); font-size: 10.5px; color: var(--muted); }'
-  ].join('\n');
-  document.head.appendChild(css);
-
-  // 模組內部直接呼叫自己的 renderModal，所以攔截任務視窗內容的 innerHTML 寫入，寫入後補上說明。
-  // 不用 MutationObserver：既有檢查要求全檔只保留 NH 返回鍵的觀察器。
-  const body = document.getElementById('v1223-mission-body');
-  if (body) {
-    const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-    let busy = false;
-    const run = () => { if (busy) return; busy = true; try { enhance(); } catch (e) { console.warn('v12.24', e); } finally { busy = false; } };
-    Object.defineProperty(body, 'innerHTML', {
-      configurable: true,
-      get() { return desc.get.call(this); },
-      set(v) { desc.set.call(this, v); run(); }
-    });
-    run();
-  }
-})();
+// v12.24：固定任務選項卡說明與全部 18 張次要任務卡說明清單。
+// v12.26：已直接併入 v12.23 任務模組的渲染模板（setupHtml／renderModal），不再於繪製後攔截 #v1223-mission-body 的 innerHTML。
+// 保留版本標記供既有回歸檢查辨識。
+window.V1224 = { version: 'v12.24' };
 
 // ==========================================
 // v12.25：陣營首頁直接顯示各陣營 Meta 摘要，並可從首頁開啟任一陣營的完整 Meta 報告
@@ -11962,6 +11924,9 @@ window.V1222 = { version: 'v12.22' };
 
   try { renderHome(); } catch (e) { console.warn('v12.25 init', e); }
 })();
+
+// v12.26：任務卡說明直接由 v12.23 任務模組繪製；洗回牌庫的卡改為先補抽、再洗回
+window.V1226 = { version: 'v12.26' };
 
 </script>
 
